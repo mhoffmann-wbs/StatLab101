@@ -7,7 +7,7 @@
 Du willst wissen, wie hoch das durchschnittliche monatliche Nettoeinkommen in einer Stadt ist, und fragst Leute –
 aber vor allem die, die leicht zu erreichen sind: Studierende auf dem Campus oder alle, die bei einer
 Online-Umfrage mitmachen. Diese Gruppe ist kein verkleinertes Abbild der Stadt. Unten kannst du an einer Stadt mit
-10 000 Erwachsenen in vier Gruppen sehen, was das mit deiner Schätzung macht.
+10.000 Erwachsenen in vier Gruppen sehen, was das mit deiner Schätzung macht.
 
 <Simulation />
 
@@ -17,7 +17,7 @@ Online-Umfrage mitmachen. Diese Gruppe ist kein verkleinertes Abbild der Stadt. 
   Schätzungen) mit der gestrichelten Linie (wahrer Mittelwert μ). Wie groß ist die Verzerrung?
 - Wechsle zur **Umfrage auf dem Campus** bei n = 100 und zieh wieder 200 Stichproben. Schau auf die Balken: Welche
   Gruppe füllt den größten Teil der Stichprobe, und in welche Richtung wandert die Schätzung?
-- Stell jetzt für die Campus-Umfrage n = 2 000 ein und zieh noch einmal 200 Stichproben. Wird die Verzerrung kleiner?
+- Stell jetzt für die Campus-Umfrage n = 2.000 ein und zieh noch einmal 200 Stichproben. Wird die Verzerrung kleiner?
   Was wird stattdessen kleiner?
 - Probiere die **Online-Umfrage** aus und sieh dir die Tabelle an: Welche Gruppen sind im Vergleich zur Bevölkerung
   über-, welche unterrepräsentiert?

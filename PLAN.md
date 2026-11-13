@@ -120,7 +120,7 @@ Modules in this order (each one shippable by itself):
 Population vs. sample, sampling bias, Law of Large Numbers, confidence intervals (stack of 100 intervals),
 full hypothesis testing, Type I/II errors & power. These reuse the Phase 1 primitives, and the A/B modules link back to them.
 
-### Phase 5 – Probability distributions (chapter 3)
+### Phase 5 – Probability distributions (chapter 3) ✅ (2026-11-13)
 
 Distribution explorer, binomial, normal (68–95–99.7), Poisson (arrivals animation), CLT.
 

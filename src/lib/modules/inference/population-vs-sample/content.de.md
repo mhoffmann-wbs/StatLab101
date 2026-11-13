@@ -6,7 +6,7 @@
 
 Du kannst selten alle fragen. Also fragst du einige und schließt daraus auf alle: Die **Grundgesamtheit** sind alle, die dich interessieren, die **Stichprobe** sind die wenigen, die du tatsächlich gemessen hast. Eine Zahl, die die Grundgesamtheit beschreibt (ein **Parameter**, etwa der Mittelwert μ), ist fest, aber meist unbekannt. Dieselbe Zahl aus einer Stichprobe berechnet (eine **Statistik**, etwa der Stichprobenmittelwert x̄) kennst du, aber sie ändert sich mit jeder neuen Stichprobe.
 
-Hier ist die Grundgesamtheit eine Stadt mit 5 000 Pendlern und ihrer Pendelzeit pro Fahrt. Die meisten pendeln kurz, einige sehr lange – die Verteilung ist rechtsschief.
+Hier ist die Grundgesamtheit eine Stadt mit 5.000 Pendlern und ihrer Pendelzeit pro Fahrt. Die meisten pendeln kurz, einige sehr lange – die Verteilung ist rechtsschief.
 
 <Simulation />
 

@@ -70,7 +70,8 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build. On `main` 
   `'greater'` means B > A. Distributions expose `sf` (1 − cdf) so tiny p-values keep their precision.
 - **`src/lib/viz/`** – `Chart` (responsive SVG frame that passes `innerWidth/innerHeight` to a snippet) plus layer
   components rendered inside it that take d3 scales as props: axes, Line, Area, RuleX/RuleY, Histogram, DensityCurve
-  (with shaded tail regions), IntervalStack, HoverLayer + Tooltip; Legend is HTML. Svelte renders the SVG; d3 supplies only
+  (with shaded tail regions), IntervalStack, HoverLayer + Tooltip; Legend is HTML
+  (items can be `kind: 'line' | 'swatch' | 'dot'`). Svelte renders the SVG; d3 supplies only
   scales/shapes/math. All primitives are shown in the dev-only gallery `/dev/viz` (404 in production builds).
 - **`src/lib/ui/`** – `Slider`, `NumberInput` (locale-aware), `SegmentedControl`, `Button`, `TryThis`, `Formula` (KaTeX),
   `ThemeToggle`.

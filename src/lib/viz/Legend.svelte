@@ -1,24 +1,47 @@
+<script lang="ts" module>
+	export interface LegendItem {
+		label: string;
+		color: string;
+		/** Dashed line sample (for reference lines). */
+		dashed?: boolean;
+		/** 'line' (default) for lines/curves, 'swatch' for filled areas and bars, 'dot' for point marks. */
+		kind?: 'line' | 'swatch' | 'dot';
+		/** Fill opacity for swatches, to match a translucent area in the chart. */
+		opacity?: number;
+	}
+</script>
+
 <script lang="ts">
-	let {
-		items
-	}: {
-		items: { label: string; color: string; dashed?: boolean }[];
-	} = $props();
+	let { items }: { items: LegendItem[] } = $props();
 </script>
 
 <ul class="legend">
 	{#each items as item (item.label)}
 		<li>
-			<svg width="18" height="10" aria-hidden="true">
-				<line
-					x1="0"
-					x2="18"
-					y1="5"
-					y2="5"
-					stroke={item.color}
-					stroke-width="2.5"
-					stroke-dasharray={item.dashed ? '4 3' : undefined}
-				/>
+			<svg width="18" height="12" aria-hidden="true">
+				{#if item.kind === 'swatch'}
+					<rect
+						x="1"
+						y="1"
+						width="16"
+						height="10"
+						rx="2"
+						fill={item.color}
+						fill-opacity={item.opacity ?? 1}
+					/>
+				{:else if item.kind === 'dot'}
+					<circle cx="9" cy="6" r="4" fill={item.color} />
+				{:else}
+					<line
+						x1="0"
+						x2="18"
+						y1="6"
+						y2="6"
+						stroke={item.color}
+						stroke-width="2.5"
+						stroke-dasharray={item.dashed ? '4 3' : undefined}
+					/>
+				{/if}
 			</svg>
 			<span>{item.label}</span>
 		</li>

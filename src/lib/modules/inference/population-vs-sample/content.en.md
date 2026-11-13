@@ -6,7 +6,7 @@
 
 You can rarely ask everyone. So you ask some people and generalise: the **population** is everybody you care about, the **sample** is the few you actually measured. A number that describes the population (a **parameter**, such as the mean μ) is fixed, but usually unknown. The same number computed from a sample (a **statistic**, such as the sample mean x̄) is known, but changes with every sample you draw.
 
-Here the population is a town of 5 000 commuters and their one-way commute time. Most people commute a short time, a few commute very long – the distribution is skewed to the right.
+Here the population is a town of 5,000 commuters and their one-way commute time. Most people commute a short time, a few commute very long – the distribution is skewed to the right.
 
 <Simulation />
 

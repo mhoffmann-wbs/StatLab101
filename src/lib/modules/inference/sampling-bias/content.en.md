@@ -6,7 +6,7 @@
 
 You want to know the average monthly net income in a city, so you ask people – but you ask the ones who are easy to
 reach: students on a campus, or whoever answers an online survey. Those people are not a miniature copy of the city.
-Below, a city of 10 000 adults with four groups lets you see what that does to your estimate.
+Below, a city of 10,000 adults with four groups lets you see what that does to your estimate.
 
 <Simulation />
 
@@ -16,7 +16,7 @@ Below, a city of 10 000 adults with four groups lets you see what that does to y
   dashed line (the true mean μ). How big is the bias?
 - Switch to **Campus survey** at n = 100 and draw 200 samples. Look at the composition bars: which group fills most of
   the sample, and which way does the estimate move?
-- Now set n = 2 000 for the campus survey and draw 200 samples again. Does the bias shrink? What does shrink?
+- Now set n = 2,000 for the campus survey and draw 200 samples again. Does the bias shrink? What does shrink?
 - Try the **Online survey** and check the table: which groups are over- and which are under-represented compared with
   the population?
 - A truly random sample is hard to get in real life, because you would need a list of everyone and each chosen person
