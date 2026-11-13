@@ -23,6 +23,11 @@ visitors, not the versions.
   Can you find traffic shares where B still wins overall?
 - Why does randomising visitors to A and B protect an A/B test from this? Check the shares after pressing
   **Randomise properly**.
+- Switch to the example **Trend reversal in a scatter plot**. With the defaults, which way does each group's line
+  slope, and which way does the dashed pooled line? Now drag **How far apart the groups are** down to 0 %. What
+  happens to the pooled slope, and where does the reversal go?
+- Back at 100 %, compare **Pooled** with **Pooled, adjusted for group**. Which of the two is close to the slopes
+  inside the groups? Press **New random run** a few times: do the signs hold, and how much do the numbers move?
 
 </TryThis>
 
@@ -41,6 +46,20 @@ So B is better within each segment, but most of its visitors come from the segme
 that drags its average down. The pooled comparison only fits when both variants have the same weights. Randomisation
 achieves this on average: every visitor has the same chance of seeing A or B, so both groups contain a similar
 share of desktop users.
+
+## A second example: reversal in a scatter plot
+
+The same effect appears with a continuous variable. In the scatter-plot example, each dot is a product, and the three
+groups are product categories. Within a category, pricier products sell a little more (the slope is about +0.8 units
+per week for each extra €1 in the model behind the data). Across categories the pattern flips: the cheap category
+sells the most units and the premium category the fewest. Fitting one line through all dots mixes both effects and
+gives a negative slope (about −0.9 with the default data).
+
+The category is a confounder: it drives price and sales at the same time. Once it enters the model as a variable
+(`y ~ x + C(group)` in the Python snippet), the slope for price is estimated from comparisons within categories
+only and comes back positive, close to the within-group slopes (about +0.7 here). Moving the separation to 0 removes the
+confounding, so the pooled and the within-group slopes then agree. Whether the pooled or the adjusted slope is the
+right one depends on the question and on the causal story, not on the data alone.
 
 **Takeaway:** compare like with like. When groups differ in their mix, either compare within segments or randomise
 properly. A hidden factor tied to the group (a confounder, here the device) can even reverse a trend.

@@ -23,6 +23,12 @@ sobald du alle Besucher zusammenwirfst. Schuld ist die Mischung der Besucher, ni
   3 %). Findest du Traffic-Anteile, bei denen B insgesamt trotzdem gewinnt?
 - Warum schützt die zufällige Zuteilung der Besucher auf A und B einen A/B-Test davor? Schau dir die Anteile an,
   nachdem du **Sauber randomisieren** gedrückt hast.
+- Wechsle zum Beispiel **Trendumkehr im Streudiagramm**. Wohin zeigt bei den Standardwerten die Gerade jeder
+  Gruppe und wohin die gestrichelte gepoolte Gerade? Ziehe jetzt **Wie weit die Gruppen auseinanderliegen** auf
+  0 %. Was passiert mit der gepoolten Steigung, und wo bleibt die Umkehr?
+- Vergleiche bei 100 % **Gepoolt** mit **Gepoolt, bereinigt um die Gruppe**. Welche der beiden liegt nahe an den
+  Steigungen innerhalb der Gruppen? Drücke ein paar Mal **Neuer Zufallslauf**: Bleiben die Vorzeichen gleich, und wie
+  stark schwanken die Zahlen?
 
 </TryThis>
 
@@ -42,6 +48,22 @@ B ist also in jedem Segment besser, aber die meisten B-Besucher stammen aus dem 
 und das zieht den Durchschnitt nach unten. Der Gesamtvergleich passt nur, wenn beide Varianten dieselben Gewichte
 haben. Randomisierung erreicht das im Schnitt: Jeder Besucher sieht mit gleicher Wahrscheinlichkeit A oder B, also
 enthalten beide Gruppen ungefähr gleich viele Desktop-Nutzer.
+
+## Ein zweites Beispiel: Umkehr im Streudiagramm
+
+Derselbe Effekt tritt auch bei einer stetigen Variable auf. Im Streudiagramm-Beispiel ist jeder Punkt ein Produkt, und
+die drei Gruppen sind Produktkategorien. Innerhalb einer Kategorie verkaufen sich teurere Produkte etwas besser (im
+Modell hinter den Daten steigt der Absatz um etwa 0,8 Stück pro Woche je zusätzlichem €1). Zwischen den Kategorien
+kehrt sich das Muster um: Die günstige Kategorie verkauft die meisten Stück, die Premium-Kategorie die wenigsten.
+Eine einzige Gerade durch alle Punkte vermischt beides und ergibt eine negative Steigung (bei den Standarddaten etwa
+−0,9).
+
+Die Kategorie ist ein Störfaktor: Sie beeinflusst Preis und Absatz gleichzeitig. Nimmst du sie als Variable ins Modell
+auf (`y ~ x + C(group)` im Python-Snippet), wird die Steigung für den Preis nur noch aus Vergleichen innerhalb der
+Kategorien geschätzt und ist wieder positiv, nahe an den Steigungen innerhalb der Gruppen (hier etwa +0,7). Setzt du
+den Abstand auf 0, verschwindet die Störung, und gepoolte und gruppeninterne Steigungen stimmen überein. Ob die
+gepoolte oder die bereinigte Steigung die richtige ist, hängt von der Fragestellung und der Kausalannahme ab, nicht
+allein von den Daten.
 
 **Fazit:** Vergleiche Gleiches mit Gleichem. Unterscheiden sich die Gruppen in ihrer Mischung, vergleiche innerhalb
 der Segmente oder randomisiere sauber. Ein versteckter Faktor, der an die Gruppe gekoppelt ist (ein Störfaktor,
