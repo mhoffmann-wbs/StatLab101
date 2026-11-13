@@ -9,6 +9,8 @@ export interface Rng {
 	bernoulli(p: number): boolean;
 	/** Standard normal via Box–Muller, scaled to mean / sd. */
 	normal(mean?: number, sd?: number): number;
+	/** Number of successes in n trials with probability p (exact; cost grows with n·min(p, 1−p)). */
+	binomial(n: number, p: number): number;
 }
 
 export function createRng(seed: number): Rng {
@@ -20,9 +22,24 @@ export function createRng(seed: number): Rng {
 		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
 		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 	};
+	// Counts successes by jumping from one to the next with geometric waiting times.
+	const binomial = (n: number, p: number): number => {
+		if (p <= 0 || n <= 0) return 0;
+		if (p >= 1) return n;
+		if (p > 0.5) return n - binomial(n, 1 - p);
+		const logQ = Math.log1p(-p);
+		let successes = 0;
+		let position = 0;
+		for (;;) {
+			position += Math.floor(Math.log(1 - next()) / logQ) + 1;
+			if (position > n) return successes;
+			successes++;
+		}
+	};
 	return {
 		next,
 		bernoulli: (p) => next() < p,
+		binomial,
 		normal: (mean = 0, sd = 1) => {
 			const u = 1 - next(); // (0, 1], avoids log(0)
 			const v = next();

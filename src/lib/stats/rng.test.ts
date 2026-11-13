@@ -25,6 +25,23 @@ describe('createRng', () => {
 		expect(sum / n).toBeCloseTo(0.5, 2);
 	});
 
+	it.each([
+		[20, 0.3],
+		[5000, 0.04],
+		[300, 0.9]
+	])('draws binomial(%i, %f) with the right mean and variance', (n, p) => {
+		const rng = createRng(5);
+		const runs = 40_000;
+		const xs = Array.from({ length: runs }, () => rng.binomial(n, p));
+		expect(xs.every((x) => Number.isInteger(x) && x >= 0 && x <= n)).toBe(true);
+		const mean = xs.reduce((s, x) => s + x, 0) / runs;
+		const variance = xs.reduce((s, x) => s + (x - mean) ** 2, 0) / (runs - 1);
+		const sdOfMean = Math.sqrt((n * p * (1 - p)) / runs);
+		expect(Math.abs(mean - n * p)).toBeLessThan(4 * sdOfMean);
+		expect(variance / (n * p * (1 - p))).toBeGreaterThan(0.96);
+		expect(variance / (n * p * (1 - p))).toBeLessThan(1.04);
+	});
+
 	it('produces normal values with the requested mean and sd', () => {
 		const rng = createRng(3);
 		const n = 100_000;
