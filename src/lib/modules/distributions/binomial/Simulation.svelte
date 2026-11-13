@@ -452,7 +452,7 @@
 		font-size: 12px;
 		font-weight: 700;
 		border: 1.5px solid var(--series-1);
-		color: var(--series-1);
+		color: var(--series-1-ink);
 	}
 	.shot.hit {
 		background: var(--series-1);

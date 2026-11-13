@@ -380,7 +380,7 @@
 			{#if last}
 				<table class="tabular">
 					<thead>
-						<tr><th></th><th>{L.trueValue}</th><th>{L.estimate}</th><th>{L.se}</th></tr>
+						<tr><td></td><th>{L.trueValue}</th><th>{L.estimate}</th><th>{L.se}</th></tr>
 					</thead>
 					<tbody>
 						{#each coefRows as c (c.key)}

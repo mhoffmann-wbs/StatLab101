@@ -311,7 +311,7 @@
 		font-size: 11px;
 		font-weight: 700;
 		border: 1.5px solid var(--series-1);
-		color: var(--series-1);
+		color: var(--series-1-ink);
 	}
 	.coin.heads {
 		background: var(--series-1);

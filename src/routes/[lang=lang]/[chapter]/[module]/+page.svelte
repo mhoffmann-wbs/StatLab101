@@ -19,6 +19,7 @@
 	</a>
 	<h1>{data.meta.title[lang]}</h1>
 
+	<h2 class="visually-hidden">{t(lang, 'module.content')}</h2>
 	<div class="content">
 		<Content />
 	</div>

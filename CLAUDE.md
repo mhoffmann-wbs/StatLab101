@@ -85,9 +85,17 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build. On `main` 
 
 ## Verifying UI changes
 
-After `npm run build` and `vite preview`, take screenshots with headless Chrome
-(`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --headless=new --screenshot=… --window-size=1300,1100 <url>`)
-and look at them. Check both languages and both themes.
+Run `npm run dev` (or build + `vite preview`), then use the headless-Chrome helpers:
+
+- `node scripts/screenshot.mjs <url> <out.png> "<js>" [waitMs]` – runs JS in the page (inside an async function; it
+  may `await` and must `return` a value, e.g. click buttons or dispatch synthetic PointerEvents to test dragging), then
+  saves a screenshot and prints the return value and console messages. Env: `W`/`H` window size, `CDP_PORT` when
+  running several at once. Use unique output file names.
+- `node scripts/a11y-audit.mjs http://localhost:4173 dark $(find build/en build/de -name index.html | sed -e 's#build##' -e 's#index.html##')`
+  – axe-core audit of all pages; run for `light` and `dark`. Keep it at zero violations. Text colours must use text
+  tokens (`--ink`, `--ink-2`, `--series-1-ink`, `--series-2-ink`, `--code-*`), never raw series colours.
+
+Check both languages, both themes and a narrow width (`W=500`).
 
 ## Subagents
 

@@ -626,7 +626,7 @@
 		color: var(--ink-2);
 	}
 	.verdict.yes {
-		color: var(--series-1);
+		color: var(--series-1-ink);
 	}
 	.readout {
 		background: var(--surface-2);

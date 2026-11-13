@@ -32,6 +32,9 @@
 	} = $props();
 
 	let width = $state(0);
+	let svg = $state<SVGSVGElement>();
+	// A chart with draggable points is a control group, not a picture; screen readers need to know.
+	const interactive = $derived(!!svg?.querySelector('[tabindex]'));
 	const size = $derived<ChartSize>({
 		width,
 		height,
@@ -42,7 +45,7 @@
 
 <div class="chart" bind:clientWidth={width} style:height="{height}px">
 	{#if width > 0}
-		<svg {width} {height} role="img" aria-label={label}>
+		<svg bind:this={svg} {width} {height} role={interactive ? 'group' : 'img'} aria-label={label}>
 			<g transform="translate({margin.left},{margin.top})">
 				{@render children(size)}
 			</g>

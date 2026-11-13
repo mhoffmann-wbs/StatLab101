@@ -280,7 +280,7 @@
 				<caption>{L.tableTitle}</caption>
 				<thead>
 					<tr>
-						<th></th>
+						<td></td>
 						{#each xKeys as xk (xk)}
 							<th>{X_UNITS[xk].label}</th>
 						{/each}
@@ -405,11 +405,11 @@
 		white-space: nowrap;
 		font-weight: 700;
 		line-height: 1.15;
-		color: var(--series-2);
+		color: var(--series-2-ink);
 		overflow-wrap: anywhere;
 	}
 	.big.r {
-		color: var(--series-1);
+		color: var(--series-1-ink);
 	}
 	.c-unit {
 		font-size: 0.82rem;
@@ -421,10 +421,10 @@
 		margin-top: 0.3rem;
 	}
 	.c-note.changes {
-		color: var(--series-2);
+		color: var(--series-2-ink);
 	}
 	.c-note.same {
-		color: var(--series-1);
+		color: var(--series-1-ink);
 	}
 	.eq {
 		display: grid;
@@ -473,7 +473,7 @@
 		font-weight: 700;
 	}
 	td.rcell {
-		color: var(--series-1);
+		color: var(--series-1-ink);
 		font-weight: 600;
 	}
 	@media (max-width: 720px) {

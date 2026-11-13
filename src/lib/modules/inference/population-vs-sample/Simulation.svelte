@@ -287,7 +287,7 @@
 			<table class="tabular">
 				<thead>
 					<tr>
-						<th></th>
+						<td></td>
 						<th>{L.colPop}</th>
 						<th>{L.colSample}</th>
 						<th>{L.colDiff}</th>

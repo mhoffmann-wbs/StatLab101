@@ -270,7 +270,7 @@
 		<table class="tabular">
 			<thead>
 				<tr>
-					<th></th>
+					<td></td>
 					<th>{L.group}</th>
 					<th>{L.population}</th>
 					<th>{L.lastSample}</th>

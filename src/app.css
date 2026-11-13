@@ -6,14 +6,24 @@
 	--surface-2: #f0efec;
 	--ink: #0b0b0b;
 	--ink-2: #52514e;
-	--muted: #6f6d68;
+	--muted: #67655f;
 	--grid: #e1e0d9;
 	--axis: #c3c2b7;
 	--border: rgba(11, 11, 11, 0.1);
 	--accent: #256abf;
 	--accent-ink: #ffffff;
+	/* Filled buttons: white text needs ≥ 4.5:1 on this blue in both themes. */
+	--accent-fill: #256abf;
+	/* Syntax highlighting (text colours, WCAG AA on the code background). */
+	/* Text-safe variants of the first two series colours (AA on page and surfaces). */
+	--series-1-ink: #1c5cab;
+	--series-2-ink: #a8431a;
+	--code-keyword: #5b45c9;
+	--code-string: #0b6b0b;
+	--code-number: #a8431a;
+	--code-title: #1c5cab;
 	--good: #006300;
-	--critical: #d03b3b;
+	--critical: #c03030;
 
 	--series-1: #2a78d6; /* blue  – group A / main series */
 	--series-2: #eb6834; /* orange – group B */
@@ -43,7 +53,13 @@
 		--grid: #2c2c2a;
 		--axis: #383835;
 		--border: rgba(255, 255, 255, 0.1);
-		--accent: #3987e5;
+		--accent: #5598e7;
+		--series-1-ink: #6da7ec;
+		--series-2-ink: #f08a5d;
+		--code-keyword: #a9a0f0;
+		--code-string: #4cc24c;
+		--code-number: #f08a5d;
+		--code-title: #6da7ec;
 		--good: #0ca30c;
 		--critical: #e66767;
 		--series-1: #3987e5;
@@ -68,7 +84,13 @@
 	--grid: #2c2c2a;
 	--axis: #383835;
 	--border: rgba(255, 255, 255, 0.1);
-	--accent: #3987e5;
+	--accent: #5598e7;
+	--series-1-ink: #6da7ec;
+	--series-2-ink: #f08a5d;
+	--code-keyword: #a9a0f0;
+	--code-string: #4cc24c;
+	--code-number: #f08a5d;
+	--code-title: #6da7ec;
 	--good: #0ca30c;
 	--critical: #e66767;
 	--series-1: #3987e5;

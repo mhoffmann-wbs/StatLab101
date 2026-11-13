@@ -62,8 +62,11 @@
 				</button>
 			</div>
 		</div>
+		<!-- Scrollable code must be keyboard-reachable (WCAG 2.1.1), hence the tabindex. -->
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<pre><code class="hljs">{@html html}</code></pre>
+		<pre tabindex="0" role="region" aria-label="Python code"><code class="hljs">{@html html}</code
+			></pre>
 		{#if run.kind !== 'idle'}
 			<div class="output" aria-live="polite">
 				<h4>{t(lang, 'python.output')}</h4>
@@ -77,12 +80,24 @@
 						<p class="error">⚠ {t(lang, 'python.error')}</p>
 					{/if}
 					{#if run.stdout.trim()}
-						<pre class="stdout">{run.stdout.trimEnd()}</pre>
+						<!-- Scrollable code must be keyboard-reachable (WCAG 2.1.1), hence the tabindex. -->
+						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+						<pre
+							class="stdout"
+							tabindex="0"
+							role="region"
+							aria-label={t(lang, 'python.output')}>{run.stdout.trimEnd()}</pre>
 					{:else if run.kind === 'done' && !run.images.length}
 						<p class="status">{t(lang, 'python.noOutput')}</p>
 					{/if}
 					{#if run.kind === 'error'}
-						<pre class="stdout error-text">{run.message
+						<!-- Scrollable code must be keyboard-reachable (WCAG 2.1.1), hence the tabindex. -->
+						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+						<pre
+							class="stdout error-text"
+							tabindex="0"
+							role="region"
+							aria-label={t(lang, 'python.error')}>{run.message
 								.trim()
 								.split('\n')
 								.slice(-6)
@@ -137,8 +152,8 @@
 		gap: 0.4rem;
 	}
 	.bar button.run {
-		background: var(--accent);
-		border-color: var(--accent);
+		background: var(--accent-fill);
+		border-color: var(--accent-fill);
 		color: var(--accent-ink);
 		font-weight: 600;
 	}
@@ -226,14 +241,14 @@
 	/* Syntax colours from the chart palette so both themes stay readable. */
 	pre :global(.hljs-keyword),
 	pre :global(.hljs-built_in) {
-		color: var(--series-7);
+		color: var(--code-keyword);
 	}
 	pre :global(.hljs-string) {
-		color: var(--series-6);
+		color: var(--code-string);
 	}
 	pre :global(.hljs-number),
 	pre :global(.hljs-literal) {
-		color: var(--series-2);
+		color: var(--code-number);
 	}
 	pre :global(.hljs-comment) {
 		color: var(--muted);
@@ -241,6 +256,6 @@
 	}
 	pre :global(.hljs-title),
 	pre :global(.hljs-params) {
-		color: var(--series-1);
+		color: var(--code-title);
 	}
 </style>

@@ -296,7 +296,7 @@
 		<table class="tabular" aria-label={L.tableCaption}>
 			<thead>
 				<tr>
-					<th scope="col"></th>
+					<td></td>
 					<th scope="col">{L.colBought}</th>
 					<th scope="col">{L.colNot}</th>
 					<th scope="col">{L.total}</th>
@@ -536,7 +536,7 @@
 		display: block;
 		font-size: 0.8rem;
 		font-weight: 600;
-		color: var(--series-2);
+		color: var(--series-2-ink);
 	}
 	.note {
 		margin: 0;

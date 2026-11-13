@@ -5,13 +5,13 @@
 	let { children }: { children: Snippet } = $props();
 </script>
 
-<aside>
+<section class="try">
 	<h2>{t(currentLang(), 'module.tryThis')}</h2>
 	{@render children()}
-</aside>
+</section>
 
 <style>
-	aside {
+	.try {
 		border-left: 4px solid var(--accent);
 		background: color-mix(in srgb, var(--accent) 7%, var(--surface));
 		border-radius: 0 var(--radius) var(--radius) 0;
@@ -23,12 +23,12 @@
 		margin: 0.25rem 0 0.25rem !important;
 		color: var(--accent);
 	}
-	aside :global(ul),
-	aside :global(ol) {
+	.try :global(ul),
+	.try :global(ol) {
 		margin: 0.25rem 0;
 		padding-left: 1.25rem;
 	}
-	aside :global(li) {
+	.try :global(li) {
 		margin: 0.35rem 0;
 	}
 </style>
