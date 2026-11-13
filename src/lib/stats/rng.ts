@@ -11,6 +11,10 @@ export interface Rng {
 	normal(mean?: number, sd?: number): number;
 	/** Number of successes in n trials with probability p (exact; cost grows with n·min(p, 1−p)). */
 	binomial(n: number, p: number): number;
+	/** Waiting time with the given rate (mean 1 / rate). */
+	exponential(rate: number): number;
+	/** Number of events in one time unit with rate lambda (counts exponential gaps; cost grows with lambda). */
+	poisson(lambda: number): number;
 }
 
 export function createRng(seed: number): Rng {
@@ -36,10 +40,22 @@ export function createRng(seed: number): Rng {
 			successes++;
 		}
 	};
+	const exponential = (rate: number) => -Math.log(1 - next()) / rate;
+	const poisson = (lambda: number): number => {
+		let count = 0;
+		let time = exponential(lambda);
+		while (time <= 1) {
+			count++;
+			time += exponential(lambda);
+		}
+		return count;
+	};
 	return {
 		next,
 		bernoulli: (p) => next() < p,
 		binomial,
+		exponential,
+		poisson,
 		normal: (mean = 0, sd = 1) => {
 			const u = 1 - next(); // (0, 1], avoids log(0)
 			const v = next();

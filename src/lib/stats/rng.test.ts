@@ -42,6 +42,25 @@ describe('createRng', () => {
 		expect(variance / (n * p * (1 - p))).toBeLessThan(1.04);
 	});
 
+	it.each([0.7, 4, 45])('draws poisson(%f) with mean ≈ variance ≈ λ', (lambda) => {
+		const rng = createRng(9);
+		const runs = 40_000;
+		const xs = Array.from({ length: runs }, () => rng.poisson(lambda));
+		const mean = xs.reduce((s, x) => s + x, 0) / runs;
+		const variance = xs.reduce((s, x) => s + (x - mean) ** 2, 0) / (runs - 1);
+		expect(Math.abs(mean - lambda)).toBeLessThan(4 * Math.sqrt(lambda / runs));
+		expect(variance / lambda).toBeGreaterThan(0.96);
+		expect(variance / lambda).toBeLessThan(1.04);
+	});
+
+	it('draws exponential waiting times with mean 1 / rate', () => {
+		const rng = createRng(4);
+		const runs = 40_000;
+		const xs = Array.from({ length: runs }, () => rng.exponential(2));
+		expect(xs.every((x) => x >= 0)).toBe(true);
+		expect(xs.reduce((s, x) => s + x, 0) / runs).toBeCloseTo(0.5, 2);
+	});
+
 	it('produces normal values with the requested mean and sd', () => {
 		const rng = createRng(3);
 		const n = 100_000;
