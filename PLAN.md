@@ -103,7 +103,7 @@ Each phase ends with a deployable state.
 
 Modules in this order (each one shippable by itself):
 
-1. Conversion simulator + z-test (visitors arrive over time; live conversion rates, CI of the difference, p-value trace)
+1. ✅ Conversion simulator + z-test (visitors arrive over time; live conversion rates, CI of the difference, p-value trace)
 2. Null distribution & p-value (a light hypothesis-testing view that the simulator links to)
 3. Sample size & power calculator + power curve
 4. Peeking / early stopping (many A/A runs, false positive rate vs. how often you look)

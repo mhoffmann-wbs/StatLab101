@@ -7,7 +7,8 @@
 		innerWidth,
 		label,
 		dashed = true,
-		color = 'var(--ink-2)'
+		color = 'var(--ink-2)',
+		labelAnchor = 'start'
 	}: {
 		value: number;
 		yScale: ContinuousScale;
@@ -15,6 +16,8 @@
 		label?: string;
 		dashed?: boolean;
 		color?: string;
+		/** Put the label at the left ('start') or right ('end') end of the rule. */
+		labelAnchor?: 'start' | 'end';
 	} = $props();
 
 	const y = $derived(yScale(value));
@@ -28,7 +31,11 @@
 	stroke={color}
 	stroke-dasharray={dashed ? '5 4' : undefined}
 />
-{#if label}<text x={4} y={y - 6}>{label}</text>{/if}
+{#if label}
+	<text x={labelAnchor === 'start' ? 4 : innerWidth - 4} y={y - 6} text-anchor={labelAnchor}
+		>{label}</text
+	>
+{/if}
 
 <style>
 	text {

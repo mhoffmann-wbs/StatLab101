@@ -19,7 +19,7 @@
 
 <svelte:head>
 	{#each langs as l (l)}
-		<link rel="alternate" hreflang={l} href={switchLangHref(page.url.pathname, l)} />
+		<link rel="alternate" hreflang={l} href={switchLangHref(page.params, l)} />
 	{/each}
 </svelte:head>
 
@@ -38,7 +38,7 @@
 	<nav class="langs" aria-label={t(lang, 'nav.language')}>
 		{#each langs as l (l)}
 			<a
-				href={switchLangHref(page.url.pathname, l)}
+				href={switchLangHref(page.params, l)}
 				hreflang={l}
 				lang={l}
 				aria-current={l === lang ? 'true' : undefined}
