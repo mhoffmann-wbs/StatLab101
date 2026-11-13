@@ -150,9 +150,23 @@ Covariance vs. correlation, regression with draggable points and residuals, resi
 
 Every module ships with one example first. More examples are added later as a switch inside the same module.
 
-| Module               | Further example ideas                                      |
-| -------------------- | ---------------------------------------------------------- |
-| Law of Large Numbers | one die (share of sixes), mean of two dice, roulette (red) |
+| Module                  | Further example ideas                                                                                      | Status         |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- | -------------- |
+| Law of Large Numbers    | one die (share of sixes, running mean of the pips), roulette (red)                                         | batch 1: die   |
+| Probability with dice   | drawing a card (events: heart, face card, ace of spades …), coin flips                                     | batch 1: cards |
+| Conditional probability | drawing two cards with vs without replacement (independence vs dependence)                                 | batch 1        |
+| Simpson's paradox       | scatter version: positive trend within each group, negative overall (regression lines per group vs pooled) | batch 1        |
+| Confidence intervals    | proportions (conversion rate): Wald vs Wilson coverage for small n / extreme p                             | batch 1        |
+| Correlation             | Anscombe's quartet (same r, very different data)                                                           | batch 1        |
+| Mean, median, mode      | shoe sizes (mode for discrete/categorical data), house prices                                              |                |
+| Bayes                   | spam filter (word in e-mail → spam?)                                                                       |                |
+| Poisson                 | website requests per second, goals per football match                                                      |                |
+| Normal distribution     | IQ-style scores (μ = 100, σ = 15), measurement error                                                       |                |
+| Binomial                | multiple-choice guessing (number of correct answers)                                                       |                |
+| A/B test simulator      | click-through rate of e-mail subject lines                                                                 |                |
+| Sample size             | continuous metric (revenue per user) via sampleSizeTwoMeans                                                |                |
+| Linear regression       | house size vs price, with a log transform option                                                           |                |
+| Central Limit Theorem   | real-world population (e.g. waiting times), sums instead of means                                          |                |
 
 ## Working with subagents
 

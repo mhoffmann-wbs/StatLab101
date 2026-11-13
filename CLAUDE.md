@@ -17,6 +17,9 @@ interactive simulation (with Python panel) → `<TryThis>` tasks → key formula
 A simulation may get several examples of the same idea (e.g. Law of Large Numbers with a coin, then one or more dice).
 Always ship a module with **one** example first. Note further example ideas in the "Additional examples" backlog in
 PLAN.md and add them later as a switch inside the same module.
+Pattern for a switch: a `SegmentedControl` labelled "Example"/"Beispiel" at the top of the simulation panel; the
+original example stays the default (first option); each example has its own scenario text, defaults and Python
+snippet variant; content.*.md gets a short paragraph and one or two Try-this tasks for the new example.
 
 ## Commands
 
