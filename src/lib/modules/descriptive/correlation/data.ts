@@ -1,4 +1,4 @@
-import { correlation, mean, sd } from '#lib/stats/descriptive.ts';
+import { correlation, covariance, mean, sd, variance } from '#lib/stats/descriptive.ts';
 import { createRng } from '#lib/stats/rng.ts';
 
 export interface Pt {
@@ -76,4 +76,37 @@ export function referenceThumbs(): Thumb[] {
 		points: u
 	});
 	return clouds;
+}
+
+// Second example: Anscombe's quartet (Anscombe 1973, "Graphs in Statistical Analysis"), exact published values.
+export const ANSCOMBE_X_DOMAIN: [number, number] = [2, 20];
+export const ANSCOMBE_Y_DOMAIN: [number, number] = [2, 14];
+
+const AX = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5];
+const AX4 = [8, 8, 8, 8, 8, 8, 8, 19, 8, 8, 8];
+const AY = [
+	[8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68],
+	[9.14, 8.14, 8.74, 8.77, 9.26, 8.1, 6.13, 3.1, 9.13, 7.26, 4.74],
+	[7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73],
+	[6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.5, 5.56, 7.91, 6.89]
+];
+
+/** Fresh copy of the four datasets (I–IV), so edits never touch the originals. */
+export function anscombeSets(): Pt[][] {
+	return AY.map((ys, k) => ys.map((y, i) => ({ x: (k === 3 ? AX4 : AX)[i], y })));
+}
+
+export interface LineFit {
+	slope: number;
+	intercept: number;
+}
+
+/** Least-squares line y = a + b·x; null when x has no spread (vertical stack of points). */
+export function fitLine(pts: Pt[]): LineFit | null {
+	const xs = pts.map((p) => p.x);
+	const ys = pts.map((p) => p.y);
+	const vx = variance(xs);
+	if (!(vx > 1e-12)) return null;
+	const slope = covariance(xs, ys) / vx;
+	return { slope, intercept: mean(ys) - slope * mean(xs) };
 }

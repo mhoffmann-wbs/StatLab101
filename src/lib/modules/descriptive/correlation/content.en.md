@@ -13,6 +13,11 @@ along.
 
 <Simulation />
 
+The second example, **Anscombe's quartet**, shows why you should always plot your data. Four datasets of 11 points
+each share almost exactly the same means, variances, r (about 0.82) and regression line ŷ ≈ 3.0 + 0.5·x, so these
+numbers alone cannot tell them apart. One is a clean linear trend, one is a curve, one is a line with a single
+outlier, and in one a single point far to the right creates the whole trend.
+
 <TryThis>
 
 - Set ρ to **0.3**, **0.7** and **−0.9** in turn and compare the clouds with the reference pictures below the plot.
@@ -25,6 +30,10 @@ along.
   about what r measures?
 - Watch the shaded quadrants while you drag a point from one quadrant into another. Which quadrants push r up,
   which push it down?
+- Switch the example to **Anscombe's quartet**. Which of the four datasets is a good fit for a straight line, and
+  for which would you not report r together with a regression line? Compare the stats lines, then the pictures.
+- Load **dataset IV** and drag the single point at x = 19 downwards and upwards. Then drag it to x = 8, level with the
+  others. What drives r in this dataset, and what happens to the line (and to r) when all points share the same x?
 
 </TryThis>
 

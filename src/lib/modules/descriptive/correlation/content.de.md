@@ -13,6 +13,12 @@ und r zieht mit.
 
 <Simulation />
 
+Das zweite Beispiel, das **Anscombe-Quartett**, zeigt, warum du deine Daten immer zeichnen solltest. Vier Datensätze
+mit je 11 Punkten haben fast genau dieselben Mittelwerte, Varianzen, dasselbe r (etwa 0,82) und dieselbe
+Regressionsgerade ŷ ≈ 3,0 + 0,5·x, diese Zahlen allein unterscheiden sie also nicht. Einer ist ein sauberer linearer
+Trend, einer eine Kurve, einer eine Gerade mit einem einzelnen Ausreißer, und im vierten erzeugt ein einzelner Punkt
+weit rechts den ganzen Trend.
+
 <TryThis>
 
 - Stelle ρ nacheinander auf **0,3**, **0,7** und **−0,9** und vergleiche die Wolken mit den Referenzbildern unter
@@ -25,6 +31,11 @@ und r zieht mit.
   das darüber, was r misst?
 - Beobachte die getönten Quadranten, während du einen Punkt von einem Quadranten in einen anderen ziehst. Welche
   Quadranten treiben r nach oben, welche nach unten?
+- Wechsle das Beispiel zum **Anscombe-Quartett**. Welcher der vier Datensätze passt gut zu einer Geraden, und bei
+  welchen würdest du r und Regressionsgerade nicht einfach so angeben? Vergleiche die Kennzahlen, dann die Bilder.
+- Lade **Datensatz IV** und zieh den einzelnen Punkt bei x = 19 nach unten und nach oben. Zieh ihn dann auf x = 8, auf
+  die Höhe der anderen. Was bestimmt r in diesem Datensatz, und was passiert mit der Geraden (und mit r), wenn alle
+  Punkte dasselbe x haben?
 
 </TryThis>
 
