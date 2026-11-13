@@ -53,7 +53,8 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build. On `main` 
   - `meta.ts` – `order`, `title`, `summary` (both languages), typed with `satisfies ModuleMetaInput`.
   - `content.en.md` / `content.de.md` – mdsvex pages. Each imports its own `Simulation.svelte` and places it in the text.
     Write TeX as a JS string, `<Formula tex={String.raw`\hat{p}`} />`, because bare braces in markdown/attributes are
-    Svelte expressions.
+    Svelte expressions. A bare `<` or `>` in markdown prose (e.g. `p < α`) also breaks the mdsvex
+    compile; write `&lt;` / `&gt;`.
   - `Simulation.svelte` – owns all parameter state. Module-specific UI strings live in a local `{ en: {...}, de: {...} }`
     object. Only shared strings go in `src/lib/i18n/{en,de}.ts` (`de.ts` must have the same keys; `satisfies` enforces it).
   - `python.ts` – `(params) => string` template. The simulation renders `<PythonPanel code={python(...)} />`.

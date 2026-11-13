@@ -42,6 +42,7 @@
 	output {
 		font-weight: 600;
 		color: var(--ink);
+		white-space: nowrap;
 	}
 	input {
 		width: 100%;

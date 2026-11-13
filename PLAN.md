@@ -110,12 +110,12 @@ Modules in this order (each one shippable by itself):
 5. ✅ Continuous metrics: Welch t-test on skewed revenue data
 6. ✅ Chi-square for multiple variants
 
-### Phase 3 – Runnable Python
+### Phase 3 – Runnable Python (postponed – do after the content phases)
 
 - `pyodide.worker.ts`, lazy load, package loading per snippet, stdout + matplotlib capture, loading/progress state
 - Run every existing module's snippet in CI (optional: a Python job that runs the templates with default params)
 
-### Phase 4 – Sampling & inference (chapter 4)
+### Phase 4 – Sampling & inference (chapter 4) ✅ (2026-11-13)
 
 Population vs. sample, sampling bias, Law of Large Numbers, confidence intervals (stack of 100 intervals),
 full hypothesis testing, Type I/II errors & power. These reuse the Phase 1 primitives, and the A/B modules link back to them.
