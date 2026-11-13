@@ -4,7 +4,7 @@
 	import { currentLang, fmt, t } from '#lib/i18n/index.ts';
 	import { createRng, randomSeed, type Rng } from '#lib/stats/rng.ts';
 	import { summarize } from '#lib/stats/tests.ts';
-	import { meanCI } from '#lib/stats/intervals.ts';
+	import { meanCI, proportionWald, proportionWilson } from '#lib/stats/intervals.ts';
 	import Chart from '#lib/viz/Chart.svelte';
 	import AxisX from '#lib/viz/AxisX.svelte';
 	import IntervalStack from '#lib/viz/IntervalStack.svelte';
@@ -19,10 +19,29 @@
 	const SIGMA = 8;
 	const SHOWN = 100;
 	const MAX_SAMPLES = 2000;
-	const DOMAIN: [number, number] = [180, 220];
+	const MEAN_DOMAIN: [number, number] = [180, 220];
+	const RATE_NS = [20, 50, 100, 500, 2000];
 
 	const text = {
 		en: {
+			example: 'Example',
+			exMean: 'Coffee machine (mean)',
+			exRate: 'Conversion rate',
+			p: 'True conversion rate p',
+			nRate: 'Visitors n per sample',
+			method: 'Method',
+			wald: 'Wald (p̂ ± z·SE)',
+			wilson: 'Wilson',
+			covWald: 'Coverage Wald',
+			covWilson: 'Coverage Wilson',
+			zero: 'Samples with 0 conversions: {k} of {t}.',
+			truthRate: 'p = {p}',
+			axisRate: 'Conversion rate (%)',
+			captionRate: 'The {k} most recent intervals, newest on top. Dot = observed rate p̂.',
+			rate: 'Observed rate',
+			conv: 'Conversions',
+			chartRate:
+				'Confidence intervals for a conversion rate from repeated samples compared with the true rate',
 			n: 'Sample size n (cups per sample)',
 			level: 'Confidence level',
 			draw: 'Draw {k} samples',
@@ -37,6 +56,8 @@
 			axis: 'Fill amount (ml)',
 			legendHit: 'contains μ',
 			legendMiss: 'misses μ',
+			legendHitP: 'contains p',
+			legendMissP: 'misses p',
 			caption: 'The {k} most recent intervals, newest on top. Dot = sample mean x̄.',
 			clipped: 'Some intervals extend beyond the axis and are cut off.',
 			empty: 'Draw a sample to get started.',
@@ -45,6 +66,24 @@
 			chart: 'Confidence intervals from repeated samples compared with the true mean'
 		},
 		de: {
+			example: 'Beispiel',
+			exMean: 'Kaffeemaschine (Mittelwert)',
+			exRate: 'Conversion-Rate',
+			p: 'Wahre Conversion-Rate p',
+			nRate: 'Besucher n pro Stichprobe',
+			method: 'Methode',
+			wald: 'Wald (p̂ ± z·SE)',
+			wilson: 'Wilson',
+			covWald: 'Überdeckung Wald',
+			covWilson: 'Überdeckung Wilson',
+			zero: 'Stichproben mit 0 Conversions: {k} von {t}.',
+			truthRate: 'p = {p}',
+			axisRate: 'Conversion-Rate (%)',
+			captionRate: 'Die {k} neuesten Intervalle, das neueste oben. Punkt = beobachtete Rate p̂.',
+			rate: 'Beobachtete Rate',
+			conv: 'Conversions',
+			chartRate:
+				'Konfidenzintervalle für eine Conversion-Rate aus wiederholten Stichproben im Vergleich zur wahren Rate',
 			n: 'Stichprobengröße n (Tassen pro Stichprobe)',
 			level: 'Konfidenzniveau',
 			draw: '{k} Stichproben ziehen',
@@ -59,6 +98,8 @@
 			axis: 'Füllmenge (ml)',
 			legendHit: 'enthält μ',
 			legendMiss: 'verfehlt μ',
+			legendHitP: 'enthält p',
+			legendMissP: 'verfehlt p',
 			caption: 'Die {k} neuesten Intervalle, das neueste oben. Punkt = Stichprobenmittel x̄.',
 			clipped: 'Einige Intervalle ragen über die Achse hinaus und sind abgeschnitten.',
 			empty: 'Ziehe eine Stichprobe, um zu beginnen.',
@@ -71,11 +112,19 @@
 	const lang = $derived(currentLang());
 	const L = $derived(text[lang]);
 
+	type Example = 'mean' | 'rate';
+	type Method = 'wald' | 'wilson';
+	let example = $state<Example>('mean');
 	let n = $state(10);
+	let pPct = $state(5);
+	let nRate = $state(50);
+	let method = $state<Method>('wald');
 	let level = $state(0.95);
 	let seed = $state(42);
 	// Raw samples are stored; the intervals are recomputed whenever the level changes.
 	let samples = $state.raw<Float64Array[]>([]);
+	// Rate example: raw conversion counts (one per simulated sample of nRate visitors).
+	let counts = $state.raw<number[]>([]);
 	let rng: Rng = createRng(42);
 	let hover = $state<number | null>(null);
 
@@ -84,7 +133,23 @@
 		label: `${Math.round(v * 100)} %`
 	}));
 
+	const exampleOptions = $derived([
+		{ value: 'mean' as Example, label: L.exMean },
+		{ value: 'rate' as Example, label: L.exRate }
+	]);
+	const methodOptions = $derived([
+		{ value: 'wald' as Method, label: L.wald },
+		{ value: 'wilson' as Method, label: L.wilson }
+	]);
+	const nOptions = RATE_NS.map((v) => ({ value: v, label: v.toLocaleString(currentLang()) }));
+
 	function draw(k: number) {
+		if (example === 'rate') {
+			const add = Math.min(k, MAX_SAMPLES - counts.length);
+			const fresh = Array.from({ length: add }, () => rng.binomial(nRate, pPct / 100));
+			counts = [...counts, ...fresh];
+			return;
+		}
 		const add = Math.min(k, MAX_SAMPLES - samples.length);
 		const fresh = Array.from({ length: add }, () =>
 			Float64Array.from({ length: n }, () => rng.normal(MU, SIGMA))
@@ -93,6 +158,7 @@
 	}
 	function reset() {
 		samples = [];
+		counts = [];
 		hover = null;
 		rng = createRng(seed);
 	}
@@ -100,31 +166,89 @@
 		seed = randomSeed();
 		reset();
 	}
-	// A different n needs different samples, so start over.
+	// A different example, n or p needs different samples, so start over.
 	$effect(() => {
+		void example;
 		void n;
+		void nRate;
+		void pPct;
 		untrack(reset);
 	});
 
-	const all = $derived(
+	const intervalFor = (c: number, m: Method): [number, number] =>
+		(m === 'wald' ? proportionWald : proportionWilson)(c, nRate, level);
+	const rateAll = $derived(
+		counts.map((c) => {
+			const p = pPct / 100;
+			const w = intervalFor(c, 'wald');
+			const wi = intervalFor(c, 'wilson');
+			const hitW = w[0] <= p && p <= w[1];
+			const hitWi = wi[0] <= p && p <= wi[1];
+			const [lo, hi] = method === 'wald' ? w : wi;
+			return {
+				lo: lo * 100,
+				hi: hi * 100,
+				est: (c / nRate) * 100,
+				hit: method === 'wald' ? hitW : hitWi,
+				hitW,
+				hitWi,
+				c
+			};
+		})
+	);
+	const meanAll = $derived(
 		samples.map((s) => {
 			const sum = summarize(s);
 			const [lo, hi] = meanCI(sum, level);
 			return { lo, hi, est: sum.mean, hit: lo <= MU && MU <= hi };
 		})
 	);
+	const isRate = $derived(example === 'rate');
+	const all = $derived(isRate ? rateAll : meanAll);
 	const total = $derived(all.length);
 	const hits = $derived(all.filter((d) => d.hit).length);
+	const hitsW = $derived(rateAll.filter((d) => d.hitW).length);
+	const hitsWi = $derived(rateAll.filter((d) => d.hitWi).length);
+	const zeros = $derived(counts.filter((c) => c === 0).length);
 	const avgWidth = $derived(total ? all.reduce((a, d) => a + (d.hi - d.lo), 0) / total : NaN);
 	const shown = $derived(all.slice(-SHOWN).reverse());
-	const clipped = $derived(shown.some((d) => d.lo < DOMAIN[0] || d.hi > DOMAIN[1]));
-	const clampX = (v: number) => Math.min(DOMAIN[1], Math.max(DOMAIN[0], v));
+	// Rate example: x-axis in %, a little room below 0 so negative Wald limits are visible.
+	const domain = $derived<[number, number]>(
+		isRate ? [-5, Math.min(100, Math.max(20, 5 * Math.ceil((pPct * 2.5) / 5)))] : MEAN_DOMAIN
+	);
+	const truth = $derived(isRate ? pPct : MU);
+	const clipped = $derived(shown.some((d) => d.lo < domain[0] || d.hi > domain[1]));
+	const clampX = (v: number) => Math.min(domain[1], Math.max(domain[0], v));
 	const pct = (v: number) => `${fmt(lang, v * 100, 1)} %`;
+	const covText = (h: number) => (total ? `${pct(h / total)} (${h} / ${total})` : '–');
 </script>
 
 <div class="panel sim">
+	<div class="example">
+		<span class="lbl">{L.example}</span>
+		<SegmentedControl label={L.example} options={exampleOptions} bind:value={example} />
+	</div>
 	<div class="controls">
-		<Slider label={L.n} bind:value={n} min={3} max={200} step={1} format={(v) => String(v)} />
+		{#if isRate}
+			<Slider
+				label={L.p}
+				bind:value={pPct}
+				min={1}
+				max={50}
+				step={1}
+				format={(v) => `${fmt(lang, v, 0)} %`}
+			/>
+			<div class="level">
+				<span class="lbl">{L.nRate}</span>
+				<SegmentedControl label={L.nRate} options={nOptions} bind:value={nRate} />
+			</div>
+			<div class="level">
+				<span class="lbl">{L.method}</span>
+				<SegmentedControl label={L.method} options={methodOptions} bind:value={method} />
+			</div>
+		{:else}
+			<Slider label={L.n} bind:value={n} min={3} max={200} step={1} format={(v) => String(v)} />
+		{/if}
 		<div class="level">
 			<span class="lbl">{L.level}</span>
 			<SegmentedControl label={L.level} options={levelOptions} bind:value={level} />
@@ -144,23 +268,42 @@
 			<dt>{L.samples}</dt>
 			<dd>{total}</dd>
 		</div>
-		<div>
-			<dt>{L.contain}</dt>
-			<dd>{total ? `${hits} / ${total}` : '–'}</dd>
-		</div>
-		<div>
-			<dt>{L.coverage} ({L.target} {Math.round(level * 100)} %)</dt>
-			<dd>{total ? pct(hits / total) : '–'}</dd>
-		</div>
-		<div>
-			<dt>{L.width}</dt>
-			<dd>{total ? `${fmt(lang, avgWidth, 1)} ${L.ml}` : '–'}</dd>
-		</div>
+		{#if isRate}
+			<div>
+				<dt>{L.covWald} ({Math.round(level * 100)} %)</dt>
+				<dd>{covText(hitsW)}</dd>
+			</div>
+			<div>
+				<dt>{L.covWilson} ({Math.round(level * 100)} %)</dt>
+				<dd>{covText(hitsWi)}</dd>
+			</div>
+			<div>
+				<dt>{L.width}</dt>
+				<dd>{total ? `${fmt(lang, avgWidth, 1)} ${lang === 'de' ? '%-Pkt.' : 'pp'}` : '–'}</dd>
+			</div>
+		{:else}
+			<div>
+				<dt>{L.contain}</dt>
+				<dd>{total ? `${hits} / ${total}` : '–'}</dd>
+			</div>
+			<div>
+				<dt>{L.coverage} ({L.target} {Math.round(level * 100)} %)</dt>
+				<dd>{total ? pct(hits / total) : '–'}</dd>
+			</div>
+			<div>
+				<dt>{L.width}</dt>
+				<dd>{total ? `${fmt(lang, avgWidth, 1)} ${L.ml}` : '–'}</dd>
+			</div>
+		{/if}
 	</dl>
 
-	<Chart label={L.chart} height={420} margin={{ top: 28, right: 16, bottom: 44, left: 16 }}>
+	<Chart
+		label={isRate ? L.chartRate : L.chart}
+		height={420}
+		margin={{ top: 28, right: 16, bottom: 44, left: 16 }}
+	>
 		{#snippet children({ innerWidth, innerHeight })}
-			{@const x = scaleLinear().domain(DOMAIN).range([0, innerWidth])}
+			{@const x = scaleLinear().domain(domain).range([0, innerWidth])}
 			{@const step = innerHeight / Math.max(shown.length, 1)}
 			{@const drawn = shown.map((d) => ({
 				...d,
@@ -168,9 +311,16 @@
 				hi: clampX(d.hi),
 				est: clampX(d.est)
 			}))}
-			<AxisX scale={x} {innerHeight} label={L.axis} format={(v) => fmt(lang, v, 0)} />
-			<IntervalStack intervals={drawn} xScale={x} {innerHeight} truth={MU} />
-			<text class="truth" x={x(MU)} y={-10} text-anchor="middle">{L.truth}</text>
+			<AxisX
+				scale={x}
+				{innerHeight}
+				label={isRate ? L.axisRate : L.axis}
+				format={(v) => fmt(lang, v, 0)}
+			/>
+			<IntervalStack intervals={drawn} xScale={x} {innerHeight} {truth} />
+			<text class="truth" x={x(truth)} y={-10} text-anchor="middle"
+				>{isRate ? L.truthRate.replace('{p}', `${fmt(lang, pPct, 0)} %`) : L.truth}</text
+			>
 			{#if hover !== null && shown[hover]}
 				{@const d = shown[hover]}
 				{@const hy = (hover + 0.5) * step}
@@ -179,11 +329,18 @@
 					x={x(clampX(d.est))}
 					y={hy}
 					{innerWidth}
-					lines={[
-						`${L.range}: ${fmt(lang, d.lo, 1)} – ${fmt(lang, d.hi, 1)} ${L.ml}`,
-						`${L.mean}: ${fmt(lang, d.est, 1)} ${L.ml}`,
-						d.hit ? L.legendHit : L.legendMiss
-					]}
+					lines={isRate
+						? [
+								`${L.range}: ${fmt(lang, d.lo, 1)} – ${fmt(lang, d.hi, 1)} %`,
+								`${L.conv}: ${'c' in d ? d.c : ''} / ${nRate.toLocaleString(lang)}`,
+								`${L.rate}: ${fmt(lang, d.est, 1)} %`,
+								d.hit ? L.legendHitP : L.legendMissP
+							]
+						: [
+								`${L.range}: ${fmt(lang, d.lo, 1)} – ${fmt(lang, d.hi, 1)} ${L.ml}`,
+								`${L.mean}: ${fmt(lang, d.est, 1)} ${L.ml}`,
+								d.hit ? L.legendHit : L.legendMiss
+							]}
 				/>
 			{/if}
 			<rect
@@ -203,22 +360,41 @@
 	</Chart>
 
 	<ul class="legend">
-		<li><span class="sw hit"></span>{L.legendHit}</li>
-		<li><span class="sw miss"></span>{L.legendMiss}</li>
+		<li><span class="sw hit"></span>{isRate ? L.legendHitP : L.legendHit}</li>
+		<li><span class="sw miss"></span>{isRate ? L.legendMissP : L.legendMiss}</li>
 	</ul>
 	<p class="note">
-		{total ? L.caption.replace('{k}', String(Math.min(total, SHOWN))) : L.empty}
+		{total
+			? (isRate ? L.captionRate : L.caption).replace('{k}', String(Math.min(total, SHOWN)))
+			: L.empty}
 		{#if clipped}{L.clipped}{/if}
+		{#if isRate && zeros > 0}
+			{L.zero.replace('{k}', String(zeros)).replace('{t}', String(total))}
+		{/if}
 	</p>
 </div>
 
-<PythonPanel code={python({ n, level, count: Math.max(total, 100), seed })} />
+<PythonPanel
+	code={python({
+		example,
+		n: isRate ? nRate : n,
+		level,
+		count: Math.max(total, 100),
+		seed,
+		p: pPct / 100,
+		method
+	})}
+/>
 
 <style>
 	.sim {
 		margin: 1.5rem 0;
 		display: grid;
 		gap: 1rem;
+	}
+	.example {
+		display: grid;
+		gap: 0.3rem;
 	}
 	.controls {
 		display: grid;
