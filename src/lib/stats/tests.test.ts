@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { boxStats, mean, median, quantile, sd, variance } from './descriptive.ts';
+import {
+	boxStats,
+	correlation,
+	covariance,
+	mean,
+	median,
+	quantile,
+	sd,
+	variance
+} from './descriptive.ts';
 import {
 	chiSquareTest,
 	oneSampleTTest,
@@ -98,5 +107,14 @@ describe('boxStats', () => {
 		expect([b.lowerFence, b.upperFence]).toEqual([-3, 13]);
 		expect([b.whiskerLow, b.whiskerHigh]).toEqual([1, 8]);
 		expect(b.outliers).toEqual([100]);
+	});
+});
+
+describe('covariance and correlation', () => {
+	it('match NumPy', () => {
+		const x = [1, 2, 4, 7, 8.5];
+		const y = [2, 1, 5, 6, 9];
+		expectClose(covariance(x, y), 9.75);
+		expectClose(correlation(x, y), 0.9489079182260424);
 	});
 });

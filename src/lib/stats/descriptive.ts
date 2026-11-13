@@ -75,3 +75,19 @@ export function boxStats(xs: ArrayLike<number>): BoxStats {
 		outliers: Array.from(xs).filter((x) => x < lowerFence || x > upperFence)
 	};
 }
+
+/** Sample covariance (n − 1 in the denominator). */
+export function covariance(xs: ArrayLike<number>, ys: ArrayLike<number>): number {
+	const n = xs.length;
+	if (n < 2 || ys.length !== n) return NaN;
+	const mx = mean(xs);
+	const my = mean(ys);
+	let s = 0;
+	for (let i = 0; i < n; i++) s += (xs[i] - mx) * (ys[i] - my);
+	return s / (n - 1);
+}
+
+/** Pearson correlation coefficient r. */
+export function correlation(xs: ArrayLike<number>, ys: ArrayLike<number>): number {
+	return covariance(xs, ys) / (sd(xs) * sd(ys));
+}
