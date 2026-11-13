@@ -46,6 +46,10 @@
 	let area = $state<SVGRectElement>();
 	let dragging = $state<number | null>(null);
 	let moved = false;
+	// A click with a little hand jitter is still a click: only count movement beyond a few pixels.
+	const DRAG_THRESHOLD = 3;
+	let startX = 0;
+	let startY = 0;
 
 	const clampTo = (v: number, domain: number[]) =>
 		Math.min(Math.max(...domain), Math.max(Math.min(...domain), v));
@@ -122,9 +126,12 @@
 			}
 			dragging = i;
 			moved = false;
+			startX = e.clientX;
+			startY = e.clientY;
 		}}
 		onpointermove={(e) => {
 			if (dragging !== i) return;
+			if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) < DRAG_THRESHOLD) return;
 			moved = true;
 			setPoint(i, pointAt(e.clientX, e.clientY));
 		}}
