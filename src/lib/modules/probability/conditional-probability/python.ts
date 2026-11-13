@@ -1,16 +1,25 @@
-export interface Params {
+export interface ShopParams {
+	example: 'shop';
 	mobileShare: number; // 0..1
 	rateMobile: number; // 0..1
 	rateDesktop: number; // 0..1
 	total: number;
 }
 
-export const python = ({
+export interface CardsParams {
+	example: 'cards';
+	replace: boolean;
+	seed: number;
+}
+
+export type Params = ShopParams | CardsParams;
+
+const shopPython = ({
 	mobileShare,
 	rateMobile,
 	rateDesktop,
 	total
-}: Params) => `import numpy as np
+}: ShopParams) => `import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
@@ -66,3 +75,44 @@ ax.set_xlabel("share of visitors by device")
 ax.set_ylabel("share within device (orange = bought)")
 plt.show()
 `;
+
+const cardsPython = ({ replace, seed }: CardsParams) => `import numpy as np
+from fractions import Fraction
+
+replace = ${replace ? 'True' : 'False'}   # put the first card back and reshuffle?
+rng = np.random.default_rng(${seed})
+
+# Exact probabilities (A = first card is an ace, B = second card is an ace)
+p_a = Fraction(4, 52)
+p_b_given_a = Fraction(4, 52) if replace else Fraction(3, 51)
+p_b_given_not_a = Fraction(4, 52) if replace else Fraction(4, 51)
+p_b = p_a * p_b_given_a + (1 - p_a) * p_b_given_not_a   # law of total probability
+
+for name, p in [("P(A)", p_a), ("P(B)", p_b), ("P(B | A)", p_b_given_a), ("P(B | not A)", p_b_given_not_a)]:
+    print(f"{name:13s} = {p}  ({float(p):.2%})")
+print("Independent (P(B | A) = P(B))?", p_b_given_a == p_b, "\\n")
+
+# Simulation: 100 000 pairs of cards. Cards 0..51, the cards 0..3 are the aces.
+n = 100_000
+card1 = rng.integers(0, 52, size=n)
+if replace:
+    card2 = rng.integers(0, 52, size=n)       # the first card is back in the deck
+else:
+    card2 = rng.integers(0, 51, size=n)       # one of the 51 remaining cards ...
+    card2 += card2 >= card1                   # ... skipping the card already drawn
+first = (card1 < 4).astype(int)               # 1 = ace
+second = (card2 < 4).astype(int)
+
+# 2x2 table of counts (rows: first card, columns: second card)
+table = np.array([[np.sum((first == a) & (second == b)) for b in (1, 0)] for a in (1, 0)])
+print("            second ace   second not ace")
+print("first ace     ", table[0, 0], "       ", table[0, 1])
+print("first not ace ", table[1, 0], "       ", table[1, 1], "\\n")
+
+print(f"P(B)         exact {float(p_b):.4f}   simulated {second.mean():.4f}")
+print(f"P(B | A)     exact {float(p_b_given_a):.4f}   simulated {second[first == 1].mean():.4f}")
+print(f"P(B | not A) exact {float(p_b_given_not_a):.4f}   simulated {second[first == 0].mean():.4f}")
+`;
+
+export const python = (params: Params) =>
+	params.example === 'shop' ? shopPython(params) : cardsPython(params);

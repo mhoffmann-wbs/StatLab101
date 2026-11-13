@@ -12,6 +12,13 @@ eingetreten ist. In der Tabelle unten heißt das: in eine Zeile oder Spalte hine
 
 <Simulation />
 
+Wechsle zu **Zwei Karten ziehen**, um Unabhängigkeit in einer Abfolge zu sehen. Du ziehst zwei Karten aus einem
+52er-Kartenspiel, A ist „die erste Karte ist ein Ass“ und B ist „die zweite Karte ist ein Ass“. Legst du die erste
+Karte zurück und mischst neu, ist die zweite Ziehung ein Neustart, genau wie ein zweiter Münzwurf, und
+P(B | A) = P(B) = 4/52. Behältst du die erste Karte, verändert sich der Stapel: Nach einem Ass sind nur noch 3 Asse
+unter 51 Karten, also P(B | A) = 3/51 ≈ 5,9 %, nach einem Nicht-Ass dagegen 4/51 ≈ 7,8 %. Die beiden Ziehungen sind
+dann abhängig, obwohl P(B) ohne Blick auf die erste Karte weiterhin 4/52 ≈ 7,7 % beträgt.
+
 <TryThis>
 
 - Wähle die Bedingung **mobil** und lies den Anteil der Käufer ab. Wähle dann **gekauft** und lies den Anteil der
@@ -25,6 +32,14 @@ eingetreten ist. In der Tabelle unten heißt das: in eine Zeile oder Spalte hine
 - Drücke **Zurücksetzen**, erhöhe dann den Anteil mobiler Besucher auf 90 % und lass die Quoten unverändert. Welche
   bedingten Wahrscheinlichkeiten bleiben gleich, welche ändern sich? Die meisten Käufer sind jetzt mobil unterwegs,
   obwohl nur 3 % der mobilen Besucher kaufen.
+
+- Wechsle zu **Zwei Karten ziehen**, wähle **mit Zurücklegen** und die Bedingung **erstes Ass**. Der Anteil von
+  Assen an zweiter Stelle liegt bei etwa 4/52 ≈ 7,7 %, genauso wie ohne Bedingung. Wähle nun **ohne Zurücklegen**:
+  Der exakte Wert fällt auf 3/51 ≈ 5,9 %, und das Urteil kippt zu „nicht unabhängig“.
+- Drücke ohne Zurücklegen mehrmals **1.000 neue Paare ziehen** mit der Bedingung **erstes Ass**. Bei etwa 7,7 % aller
+  Paare steht ein Ass an zweiter Stelle, aber nur bei etwa 5,9 % derer, die mit einem Ass beginnen. Warum schwankt der
+  simulierte Anteil noch deutlich um den exakten Wert? (Nur etwa 77 der 1.000 Paare beginnen mit einem Ass, der Anteil
+  beruht also auf wenigen Paaren.)
 
 </TryThis>
 

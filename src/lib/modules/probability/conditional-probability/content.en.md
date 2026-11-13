@@ -11,6 +11,13 @@ only look at the cases where B happened. In the table below, that means zooming 
 
 <Simulation />
 
+Switch to **Drawing two cards** to see independence in a sequence. You draw two cards from a 52-card deck, A is “the
+first card is an ace” and B is “the second card is an ace”. If you put the first card back and reshuffle, the second
+draw is a fresh start, exactly like a second coin flip, and P(B | A) = P(B) = 4/52. If you keep the first card, the
+deck changes: after an ace only 3 aces are left among 51 cards, so P(B | A) = 3/51 ≈ 5.9 %, while after a non-ace it
+is 4/51 ≈ 7.8 %. The two draws are then dependent, even though P(B) is still 4/52 ≈ 7.7 % when you ignore the first
+card.
+
 <TryThis>
 
 - Condition on **mobile** and read the share of buyers. Then condition on **bought** and read the share of mobile
@@ -23,6 +30,13 @@ only look at the cases where B happened. In the table below, that means zooming 
   the share of mobile visitors among the buyers is the same as among all visitors.
 - Press **Reset**, then raise the mobile share to 90 % and keep the rates. Which of the conditional probabilities
   stay the same, and which change? Most buyers are now on mobile, even though only 3 % of the mobile visitors buy.
+
+- Switch to **Drawing two cards**, choose **with replacement** and condition on **first ace**. The share of aces
+  second is about 4/52 ≈ 7.7 %, the same as with no condition. Now choose **without replacement**: the exact value
+  drops to 3/51 ≈ 5.9 % and the verdict flips to “not independent”.
+- Without replacement, press **Draw 1,000 new pairs** a few times with the condition **first ace**. About 7.7 % of
+  the pairs have an ace second, but only about 5.9 % of those starting with an ace. Why is the simulated share still
+  noisy around the exact value? (Only about 77 of the 1,000 pairs start with an ace, so the share rests on few pairs.)
 
 </TryThis>
 
