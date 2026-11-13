@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageMeta from '#lib/ui/PageMeta.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import { chapters } from '#lib/modules/chapters.ts';
 	import { modulesOf } from '#lib/modules/registry.ts';
@@ -9,10 +10,11 @@
 	const lang = $derived(data.lang);
 </script>
 
-<svelte:head>
-	<title>StatLab101 – {t(lang, 'site.tagline')}</title>
-	<meta name="description" content={t(lang, 'site.intro')} />
-</svelte:head>
+<PageMeta
+	title={`StatLab101 – ${t(lang, 'site.tagline')}`}
+	description={t(lang, 'site.intro')}
+	{lang}
+/>
 
 <section class="hero">
 	<h1>{t(lang, 'site.tagline')}</h1>

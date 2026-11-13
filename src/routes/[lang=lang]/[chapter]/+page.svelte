@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageMeta from '#lib/ui/PageMeta.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import { moduleHref } from '#lib/paths.ts';
 	import type { PageProps } from './$types';
@@ -7,10 +8,11 @@
 	const lang = $derived(data.lang);
 </script>
 
-<svelte:head>
-	<title>{data.chapter.title[lang]} – StatLab101</title>
-	<meta name="description" content={data.chapter.summary[lang]} />
-</svelte:head>
+<PageMeta
+	title={`${data.chapter.title[lang]} – StatLab101`}
+	description={data.chapter.summary[lang]}
+	{lang}
+/>
 
 <div class="wrap">
 	<p class="eyebrow">{t(lang, 'nav.chapters')} {data.chapter.number}</p>

@@ -143,8 +143,8 @@ Covariance vs. correlation, regression with draggable points and residuals, resi
 - [x] Mobile layout (checked at narrow width per module)
 - [x] "Next / previous module" navigation and "related modules" cards (`related` in meta.ts, validated at build)
 - [ ] Glossary with cross-links
-- [ ] Performance pass (bundle size per page, lazy-load heavy modules)
-- [ ] SEO meta per language (Open Graph tags, sitemap once the final URL is known)
+- [x] Performance pass: ~56 KB gz JS preloaded per page; KaTeX/highlight.js (~90 KB gz) load with module content; formulas are prerendered
+- [x] SEO meta per language (title, description, Open Graph via `PageMeta`) – sitemap still open until the final URL is known
 
 ## Additional examples (backlog)
 
