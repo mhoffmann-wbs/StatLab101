@@ -39,3 +39,39 @@ export function quantile(xs: ArrayLike<number>, q: number): number {
 export function median(xs: ArrayLike<number>): number {
 	return quantile(xs, 0.5);
 }
+
+export interface BoxStats {
+	q1: number;
+	median: number;
+	q3: number;
+	iqr: number;
+	/** Fences at q1 − 1.5·IQR and q3 + 1.5·IQR (Tukey). */
+	lowerFence: number;
+	upperFence: number;
+	/** Most extreme values still inside the fences. */
+	whiskerLow: number;
+	whiskerHigh: number;
+	/** Values outside the fences. */
+	outliers: number[];
+}
+
+/** Box-plot statistics with Tukey's 1.5·IQR rule (quantiles as in NumPy's default). */
+export function boxStats(xs: ArrayLike<number>): BoxStats {
+	const q1 = quantile(xs, 0.25);
+	const q3 = quantile(xs, 0.75);
+	const iqr = q3 - q1;
+	const lowerFence = q1 - 1.5 * iqr;
+	const upperFence = q3 + 1.5 * iqr;
+	const inside = Array.from(xs).filter((x) => x >= lowerFence && x <= upperFence);
+	return {
+		q1,
+		median: median(xs),
+		q3,
+		iqr,
+		lowerFence,
+		upperFence,
+		whiskerLow: Math.min(...inside),
+		whiskerHigh: Math.max(...inside),
+		outliers: Array.from(xs).filter((x) => x < lowerFence || x > upperFence)
+	};
+}

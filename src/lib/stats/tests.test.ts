@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mean, median, quantile, sd, variance } from './descriptive.ts';
+import { boxStats, mean, median, quantile, sd, variance } from './descriptive.ts';
 import {
 	chiSquareTest,
 	oneSampleTTest,
@@ -87,5 +87,16 @@ describe('intervals', () => {
 		const [lo, hi] = proportionWilson(successes, n);
 		expectClose(lo, ci[0], 1e-9, 1e-14);
 		expectClose(hi, ci[1]);
+	});
+});
+
+describe('boxStats', () => {
+	it('finds quartiles, fences and outliers', () => {
+		const b = boxStats([1, 2, 3, 4, 5, 6, 7, 8, 100]);
+		// NumPy: q1 = 3, q3 = 7 → IQR 4, fences −3 and 13
+		expect([b.q1, b.median, b.q3, b.iqr]).toEqual([3, 5, 7, 4]);
+		expect([b.lowerFence, b.upperFence]).toEqual([-3, 13]);
+		expect([b.whiskerLow, b.whiskerHigh]).toEqual([1, 8]);
+		expect(b.outliers).toEqual([100]);
 	});
 });

@@ -16,6 +16,8 @@
 	import { binValues } from '#lib/viz/bins.ts';
 	import NumberInput from '#lib/ui/NumberInput.svelte';
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
+	import DraggableDots from '#lib/viz/DraggableDots.svelte';
+	import DraggablePoints from '#lib/viz/DraggablePoints.svelte';
 
 	const pdf = (x: number) => Math.exp(-(x * x) / 2) / Math.sqrt(2 * Math.PI);
 
@@ -48,6 +50,15 @@
 	let num = $state(0.5);
 	let seg = $state<'a' | 'b'>('a');
 	const z = 1.64;
+
+	let dots = $state([2, 3, 3, 4, 5, 5, 5, 6, 8]);
+	let scatter = $state([
+		{ x: 1, y: 2 },
+		{ x: 2, y: 3.5 },
+		{ x: 4, y: 4 },
+		{ x: 6, y: 7 },
+		{ x: 8, y: 7.5 }
+	]);
 </script>
 
 <svelte:head><title>Viz gallery (dev)</title></svelte:head>
@@ -157,6 +168,50 @@
 			]}
 		/>
 		<p>selected: {seg}</p>
+	</section>
+	<section class="panel">
+		<h2>DraggableDots (click to add, double-click / Delete to remove)</h2>
+		<Chart label="Draggable dots" height={140} margin={{ top: 8, right: 16, bottom: 30, left: 16 }}>
+			{#snippet children({ innerWidth, innerHeight })}
+				{@const x = scaleLinear().domain([0, 10]).range([0, innerWidth])}
+				<AxisX scale={x} {innerHeight} />
+				<DraggableDots
+					bind:values={dots}
+					xScale={x}
+					{innerWidth}
+					{innerHeight}
+					step={0.5}
+					addOnClick
+					removable
+					highlight={(v) => v > 7}
+				/>
+			{/snippet}
+		</Chart>
+		<p class="dots-out">values: {dots.join(', ')}</p>
+	</section>
+
+	<section class="panel">
+		<h2>DraggablePoints</h2>
+		<Chart label="Draggable scatter" height={260}>
+			{#snippet children({ innerWidth, innerHeight })}
+				{@const x = scaleLinear().domain([0, 10]).range([0, innerWidth])}
+				{@const y = scaleLinear().domain([0, 10]).range([innerHeight, 0])}
+				<AxisX scale={x} {innerHeight} grid />
+				<AxisY scale={y} {innerWidth} />
+				<DraggablePoints
+					bind:points={scatter}
+					xScale={x}
+					yScale={y}
+					{innerWidth}
+					{innerHeight}
+					stepX={0.1}
+					stepY={0.1}
+					addOnClick
+					removable
+				/>
+			{/snippet}
+		</Chart>
+		<p class="pts-out">points: {scatter.map((p) => `(${p.x}, ${p.y})`).join(' ')}</p>
 	</section>
 </main>
 
