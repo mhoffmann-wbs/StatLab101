@@ -1,10 +1,15 @@
 <script lang="ts">
-	import { scaleLinear, scaleLog, line, area } from 'd3';
+	import { scaleLinear, scaleLog } from 'd3';
 	import { currentLang, fmt, t } from '#lib/i18n/index.ts';
 	import { createRng, randomSeed } from '#lib/stats/rng.ts';
 	import Chart from '#lib/viz/Chart.svelte';
 	import AxisX from '#lib/viz/AxisX.svelte';
 	import AxisY from '#lib/viz/AxisY.svelte';
+	import Line from '#lib/viz/Line.svelte';
+	import Area from '#lib/viz/Area.svelte';
+	import RuleY from '#lib/viz/RuleY.svelte';
+	import HoverLayer from '#lib/viz/HoverLayer.svelte';
+	import Tooltip from '#lib/viz/Tooltip.svelte';
 	import Slider from '#lib/ui/Slider.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
@@ -115,7 +120,7 @@
 		return idx;
 	}
 
-	let hoverN = $state<number | null>(null);
+	let hoverX = $state<number | null>(null);
 </script>
 
 <div class="panel sim">
@@ -167,15 +172,14 @@
 			{@const y = scaleLinear().domain([0, 1]).range([innerHeight, 0])}
 			{@const idx = samplePoints(xMax)}
 			{@const se = (k: number) => 1.96 * Math.sqrt((p * (1 - p)) / k)}
-			{@const bandPath = area<number>()
-				.x((k) => x(k))
-				.y0((k) => y(Math.max(0, p - se(k))))
-				.y1((k) => y(Math.min(1, p + se(k))))(idx)}
-			{@const sharePath = n
-				? line<number>()
-						.x((k) => x(k))
-						.y((k) => y(cumHeads[k - 1] / k))(samplePoints(n))
-				: null}
+			{@const band = idx.map((k) => ({
+				x: k,
+				y0: Math.max(0, p - se(k)),
+				y1: Math.min(1, p + se(k))
+			}))}
+			{@const sharePoints = n ? samplePoints(n).map((k) => ({ x: k, y: cumHeads[k - 1] / k })) : []}
+			{@const k = hoverX === null ? 0 : Math.round(hoverX)}
+			{@const hoverN = n && k >= 1 ? Math.min(k, n) : null}
 			{@const logTicks = [1, 10, 100, 1000, 10000].filter((v) => v <= xMax)}
 
 			<AxisY scale={y} {innerWidth} label={L.share} format={(v) => fmt(lang, v, 1)} />
@@ -187,43 +191,33 @@
 				format={(v) => v.toLocaleString(lang)}
 			/>
 
-			<path d={bandPath} class="band" />
+			<Area data={band} xScale={x} yScale={y} />
 			<text
 				class="band-label"
 				x={innerWidth - 4}
 				y={y(Math.min(1, p + se(xMax))) - 6}
 				text-anchor="end">{L.band}</text
 			>
-			<line x1={0} x2={innerWidth} y1={y(p)} y2={y(p)} class="truth" />
-			<text class="truth-label" x={4} y={y(p) - 6}>p = {fmt(lang, p, 2)}</text>
-			{#if sharePath}<path d={sharePath} class="share" />{/if}
+			<RuleY value={p} yScale={y} {innerWidth} label="p = {fmt(lang, p, 2)}" />
+			<Line points={sharePoints} xScale={x} yScale={y} />
 
-			{#if hoverN !== null && hoverN <= n}
+			{#if hoverN !== null}
 				{@const hx = x(hoverN)}
 				{@const hy = y(cumHeads[hoverN - 1] / hoverN)}
 				<line x1={hx} x2={hx} y1={0} y2={innerHeight} class="crosshair" />
 				<circle cx={hx} cy={hy} r={4.5} class="dot" />
-				<g transform="translate({Math.min(hx + 10, innerWidth - 130)},{Math.max(hy - 44, 0)})">
-					<rect width={124} height={38} rx={6} class="tip" />
-					<text x={8} y={16} class="tip-text">{L.flips}: {hoverN.toLocaleString(lang)}</text>
-					<text x={8} y={31} class="tip-text"
-						>{L.share}: {fmt(lang, cumHeads[hoverN - 1] / hoverN, 3)}</text
-					>
-				</g>
+				<Tooltip
+					x={hx}
+					y={hy}
+					{innerWidth}
+					lines={[
+						`${L.flips}: ${hoverN.toLocaleString(lang)}`,
+						`${L.share}: ${fmt(lang, cumHeads[hoverN - 1] / hoverN, 3)}`
+					]}
+				/>
 			{/if}
 
-			<rect
-				width={innerWidth}
-				height={innerHeight}
-				fill="transparent"
-				role="presentation"
-				onpointermove={(e) => {
-					const box = e.currentTarget.getBoundingClientRect();
-					const k = Math.round(x.invert(((e.clientX - box.left) / box.width) * innerWidth));
-					hoverN = n && k >= 1 ? Math.min(k, n) : null;
-				}}
-				onpointerleave={() => (hoverN = null)}
-			/>
+			<HoverLayer xScale={x} {innerWidth} {innerHeight} bind:x={hoverX} />
 		{/snippet}
 	</Chart>
 
@@ -277,24 +271,9 @@
 		font-size: 1.25rem;
 		font-weight: 600;
 	}
-	.band {
-		fill: var(--series-1);
-		opacity: 0.13;
-	}
-	.band-label,
-	.truth-label {
+	.band-label {
 		font-size: 12px;
 		fill: var(--ink-2);
-	}
-	.truth {
-		stroke: var(--ink-2);
-		stroke-dasharray: 5 4;
-	}
-	.share {
-		fill: none;
-		stroke: var(--series-1);
-		stroke-width: 2;
-		stroke-linejoin: round;
 	}
 	.crosshair {
 		stroke: var(--axis);
@@ -303,14 +282,6 @@
 		fill: var(--series-1);
 		stroke: var(--surface);
 		stroke-width: 2;
-	}
-	.tip {
-		fill: var(--surface);
-		stroke: var(--border);
-	}
-	.tip-text {
-		font-size: 12px;
-		fill: var(--ink);
 	}
 	.below {
 		display: flex;

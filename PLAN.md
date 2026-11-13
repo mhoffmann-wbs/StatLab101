@@ -87,13 +87,17 @@ Each phase ends with a deployable state.
 - [x] GitHub Action: check → lint → test → build → deploy to Pages
 - [x] Landing page with chapter cards; chapter overview pages
 
-### Phase 1 – Stats core and viz primitives for A/B
+### Phase 1 – Stats core and viz primitives for A/B ✅ (2026-11-13)
 
-- `stats/`: seeded RNG (mulberry32 or similar), normal, binomial, t, chi² (pdf/cdf/quantile), sampling helpers;
-  two-proportion z-test, Welch t-test, chi-square test, CIs for proportions and differences, power and sample size for proportions
-- `scripts/gen_fixtures.py` + Vitest tests against the fixtures
-- `viz/`: Axis, Histogram, DensityCurve with shaded rejection region / p-value area, IntervalStack, TimeSeries
-- `ui/`: Slider, NumberInput, PlayControls
+- [x] `stats/`: seeded RNG; special functions (lgamma, incomplete beta/gamma); normal, t, chi², binomial, Poisson
+      (pdf/pmf, cdf, sf, quantile); descriptive stats; two-proportion z-test, Welch/Student t-tests, one-sample t-test,
+      chi-square test of independence; Wald/Wilson/t intervals; power and sample size for proportions and means
+- [x] `scripts/gen_fixtures.py` (run with `.venv/bin/python`) + Vitest tests against the SciPy fixtures
+      (~1e-9 relative or better), plus a simulation check that the computed sample size really gives 80 % power
+- [x] `viz/`: Line, Area, RuleX/RuleY, Histogram (+ `binValues`), DensityCurve with shaded regions, IntervalStack,
+      HoverLayer, Tooltip, Legend; dev-only gallery at `/dev/viz` (`npm run dev`)
+- [x] `ui/`: NumberInput (accepts decimal comma), SegmentedControl
+- Deferred: a generic PlayControls component. Build it when the second animated module needs it.
 
 ### Phase 2 – A/B testing chapter
 
@@ -137,6 +141,14 @@ Covariance vs. correlation, regression with draggable points and residuals, resi
 
 Accessibility (keyboard-operable sliders and drag, ARIA labels, colour-blind-safe palette), mobile layout,
 glossary with cross-links, "next / previous module" navigation, performance pass, SEO meta per language.
+
+## Additional examples (backlog)
+
+Every module ships with one example first. More examples are added later as a switch inside the same module.
+
+| Module               | Further example ideas                                      |
+| -------------------- | ---------------------------------------------------------- |
+| Law of Large Numbers | one die (share of sixes), mean of two dice, roulette (red) |
 
 ## Working with subagents
 
