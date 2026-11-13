@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { scaleLinear, scaleLog } from 'd3';
+	import { untrack } from 'svelte';
 	import { currentLang, fmt, t } from '#lib/i18n/index.ts';
 	import { createRng, randomSeed } from '#lib/stats/rng.ts';
 	import Chart from '#lib/viz/Chart.svelte';
@@ -12,8 +13,9 @@
 	import Tooltip from '#lib/viz/Tooltip.svelte';
 	import Legend from '#lib/viz/Legend.svelte';
 	import Button from '#lib/ui/Button.svelte';
+	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
-	import { python, type EventKey } from './python';
+	import { python, type CardEventKey, type DiceEventKey, type Example } from './python';
 
 	const MAX_ROLLS = 10000;
 	const FACES = [1, 2, 3, 4, 5, 6];
@@ -64,7 +66,32 @@
 			sumChart:
 				'Relative frequency of each sum from 2 to 12: observed as bars, theoretical probabilities as dots forming a triangle with its peak at 7',
 			logScale: 'Logarithmic x-axis',
-			select: 'Choose an event'
+			select: 'Choose an event',
+			example: 'Example',
+			dice: 'Two dice',
+			cards: 'Playing cards',
+			heart: 'heart',
+			face: 'face card (J, Q, K)',
+			ace: 'ace',
+			redKing: 'red card or a king',
+			draw: 'Draw once',
+			drawK: 'Draw {k}',
+			cardsGrid: 'All 52 cards',
+			suitNames: ['spades', 'hearts', 'diamonds', 'clubs'],
+			cardsNote: 'favourable / possible = {f}/52',
+			cardTip: '{card}: drawn {c}×',
+			lastCard: 'Last card',
+			noCard: 'No card yet',
+			cardsOcc: '{x} times in {n} draws',
+			cardsNoData: 'Draw cards to start counting.',
+			drawsAxis: 'Number of draws',
+			legendCards: 'probability {f}/52',
+			cardsChart:
+				'Running relative frequency of the chosen card event over the number of draws, compared with its theoretical probability',
+			scenario:
+				'Draw one card from a well-shuffled deck of 52, put it back and reshuffle. Every draw is independent of the previous ones, and each card has probability 1/52.',
+			redKingNote: '26 red cards + 4 kings − 2 red kings (counted twice) = 28 favourable cards',
+			tipDraws: 'Draws: {n}'
 		},
 		de: {
 			event: 'Ereignis',
@@ -111,7 +138,33 @@
 			sumChart:
 				'Relative Häufigkeit jeder Summe von 2 bis 12: beobachtet als Balken, theoretische Wahrscheinlichkeiten als Punkte in Dreiecksform mit der Spitze bei 7',
 			logScale: 'Logarithmische x-Achse',
-			select: 'Ereignis wählen'
+			select: 'Ereignis wählen',
+			example: 'Beispiel',
+			dice: 'Zwei Würfel',
+			cards: 'Spielkarten',
+			heart: 'Herz',
+			face: 'Bildkarte (B, D, K)',
+			ace: 'Ass',
+			redKing: 'rote Karte oder ein König',
+			draw: 'Einmal ziehen',
+			drawK: '{k}× ziehen',
+			cardsGrid: 'Alle 52 Karten',
+			suitNames: ['Pik', 'Herz', 'Karo', 'Kreuz'],
+			cardsNote: 'günstige / mögliche = {f}/52',
+			cardTip: '{card}: {c}× gezogen',
+			lastCard: 'Letzte Karte',
+			noCard: 'Noch keine Karte',
+			cardsOcc: '{x}× bei {n} Zügen',
+			cardsNoData: 'Ziehe Karten, um mit dem Zählen zu beginnen.',
+			drawsAxis: 'Anzahl Züge',
+			legendCards: 'Wahrscheinlichkeit {f}/52',
+			cardsChart:
+				'Laufende relative Häufigkeit des gewählten Kartenereignisses über die Anzahl der Züge, im Vergleich zur theoretischen Wahrscheinlichkeit',
+			scenario:
+				'Ziehe eine Karte aus einem gut gemischten Stapel mit 52 Karten, lege sie zurück und mische neu. Jeder Zug ist unabhängig von den vorherigen, und jede Karte hat die Wahrscheinlichkeit 1/52.',
+			redKingNote:
+				'26 rote Karten + 4 Könige − 2 rote Könige (doppelt gezählt) = 28 günstige Karten',
+			tipDraws: 'Züge: {n}'
 		}
 	};
 
@@ -120,15 +173,32 @@
 	const fill = (s: string, vars: Record<string, string | number>) =>
 		s.replace(/\{(\w+)\}/g, (_, key) => String(vars[key]));
 
-	const EVENTS: Record<EventKey, (a: number, b: number) => boolean> = {
+	const EVENTS: Record<DiceEventKey, (a: number, b: number) => boolean> = {
 		sum7: (a, b) => a + b === 7,
 		six: (a, b) => a === 6 || b === 6,
 		doubles: (a, b) => a === b,
 		sum10: (a, b) => a + b >= 10
 	};
-	const eventKeys = Object.keys(EVENTS) as EventKey[];
+	const eventKeys = Object.keys(EVENTS) as DiceEventKey[];
 
-	let event = $state<EventKey>('sum7');
+	// Card index = suit * 13 + rank (suits: spades, hearts, diamonds, clubs; ranks: A, 2 … 10, J, Q, K).
+	const CARD_EVENTS: Record<CardEventKey, (suit: number, rank: number) => boolean> = {
+		heart: (s) => s === 1,
+		face: (_, r) => r >= 10,
+		ace: (_, r) => r === 0,
+		redKing: (s, r) => s === 1 || s === 2 || r === 12
+	};
+	const cardKeys = Object.keys(CARD_EVENTS) as CardEventKey[];
+	const SUITS = ['♠', '♥', '♦', '♣'];
+	const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+	const cardName = (i: number) => `${RANKS[i % 13]}${SUITS[Math.floor(i / 13)]}`;
+
+	let example = $state<Example>('dice');
+	let diceEvent = $state<DiceEventKey>('sum7');
+	let cardEvent = $state<CardEventKey>('heart');
+	const isDice = $derived(example === 'dice');
+	const total = $derived(isDice ? 36 : 52);
+	const eventLabel = $derived(isDice ? L[diceEvent] : L[cardEvent]);
 	let seed = $state(42);
 	let n = $state(0);
 	let logScale = $state(true);
@@ -146,17 +216,32 @@
 		return { d1, d2 };
 	});
 
-	const isFav = $derived(EVENTS[event]);
-	const favCount = $derived(
+	// A second, independent stream of card draws (the deck is reshuffled after every draw).
+	const cards = $derived.by(() => {
+		const rng = createRng(seed);
+		const c = new Uint8Array(MAX_ROLLS);
+		for (let i = 0; i < MAX_ROLLS; i++) c[i] = Math.floor(rng.next() * 52);
+		return c;
+	});
+
+	const isFav = $derived(EVENTS[diceEvent]);
+	const isFavCard = $derived((i: number) => CARD_EVENTS[cardEvent](Math.floor(i / 13), i % 13));
+	const diceFav = $derived(
 		FACES.flatMap((a) => FACES.map((b) => isFav(a, b))).filter(Boolean).length
 	);
-	const prob = $derived(favCount / 36);
+	const cardFav = $derived(
+		Array.from({ length: 52 }, (_, i) => isFavCard(i)).filter(Boolean).length
+	);
+	const favCount = $derived(isDice ? diceFav : cardFav);
+	const prob = $derived(favCount / total);
+	const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+	const reduced = $derived(`${favCount / gcd(favCount, total)}/${total / gcd(favCount, total)}`);
 
 	const cum = $derived.by(() => {
 		const out = new Int32Array(n);
 		let h = 0;
 		for (let i = 0; i < n; i++) {
-			if (isFav(rolls.d1[i], rolls.d2[i])) h++;
+			if (isDice ? isFav(rolls.d1[i], rolls.d2[i]) : isFavCard(cards[i])) h++;
 			out[i] = h;
 		}
 		return out;
@@ -168,6 +253,11 @@
 		for (let i = 0; i < n; i++) c[(rolls.d1[i] - 1) * 6 + (rolls.d2[i] - 1)]++;
 		return c;
 	});
+	const cardCounts = $derived.by(() => {
+		const c = new Int32Array(52);
+		for (let i = 0; i < n; i++) c[cards[i]]++;
+		return c;
+	});
 	const sumCounts = $derived.by(() => {
 		const c = new Array<number>(13).fill(0);
 		for (let a = 1; a <= 6; a++)
@@ -175,6 +265,7 @@
 		return c;
 	});
 
+	const lastCard = $derived(n ? cards[n - 1] : -1);
 	const lastA = $derived(n ? rolls.d1[n - 1] : 0);
 	const lastB = $derived(n ? rolls.d2[n - 1] : 0);
 
@@ -205,6 +296,11 @@
 		seed = randomSeed();
 	}
 	$effect(() => () => cancelAnimationFrame(frame));
+	// Switching the example starts a fresh run; each example keeps its own chosen event.
+	$effect(() => {
+		void example;
+		untrack(reset);
+	});
 
 	const pct = (v: number) => `${fmt(lang, v * 100, 1)} %`;
 
@@ -259,23 +355,51 @@
 	const CELL = 48;
 	const HEAD = 30;
 	const GRID_W = HEAD + 6 * CELL;
+	const CW = 38;
+	const CH = 44;
+	const CARDS_W = HEAD + 13 * CW;
+	const CARDS_H = HEAD + 4 * CH;
 </script>
 
 <div class="panel sim">
+	<div class="select">
+		<span>{L.example}</span>
+		<SegmentedControl
+			label={L.example}
+			options={[
+				{ value: 'dice', label: L.dice },
+				{ value: 'cards', label: L.cards }
+			]}
+			bind:value={example}
+		/>
+	</div>
+	{#if !isDice}
+		<p class="scenario">{L.scenario}</p>
+	{/if}
 	<div class="controls">
 		<label class="select">
 			<span>{L.event}</span>
-			<select bind:value={event} aria-label={L.select}>
-				{#each eventKeys as k (k)}
-					<option value={k}>{L[k]}</option>
-				{/each}
-			</select>
+			{#if isDice}
+				<select bind:value={diceEvent} aria-label={L.select}>
+					{#each eventKeys as k (k)}
+						<option value={k}>{L[k]}</option>
+					{/each}
+				</select>
+			{:else}
+				<select bind:value={cardEvent} aria-label={L.select}>
+					{#each cardKeys as k (k)}
+						<option value={k}>{L[k]}</option>
+					{/each}
+				</select>
+			{/if}
 		</label>
 		<div class="buttons">
-			<Button variant="primary" onclick={() => add(1)} disabled={n >= MAX_ROLLS}>{L.roll}</Button>
+			<Button variant="primary" onclick={() => add(1)} disabled={n >= MAX_ROLLS}
+				>{isDice ? L.roll : L.draw}</Button
+			>
 			{#each [10, 100, 1000] as k (k)}
 				<Button onclick={() => add(k)} disabled={n >= MAX_ROLLS}
-					>{fill(L.rollK, { k: k.toLocaleString(lang) })}</Button
+					>{fill(isDice ? L.rollK : L.drawK, { k: k.toLocaleString(lang) })}</Button
 				>
 			{/each}
 			<Button onclick={togglePlay}>
@@ -286,128 +410,255 @@
 		</div>
 	</div>
 
-	<div class="top">
-		<figure class="gridbox">
-			<figcaption>
-				{L.grid} · <strong class="tabular">{fill(L.gridNote, { f: favCount })}</strong>
-			</figcaption>
-			<svg viewBox="0 0 {GRID_W} {GRID_W}" role="group" aria-label={L.grid}>
-				<text class="axis-title" x={HEAD + 3 * CELL} y={10} text-anchor="middle">{L.die2}</text>
-				<text
-					class="axis-title"
-					transform="translate(9,{HEAD + 3 * CELL}) rotate(-90)"
-					text-anchor="middle">{L.die1}</text
-				>
-				{#each FACES as f (f)}
-					<text class="head" x={HEAD + (f - 0.5) * CELL} y={HEAD - 6} text-anchor="middle">{f}</text
+	{#if isDice}
+		<div class="top">
+			<figure class="gridbox">
+				<figcaption>
+					{L.grid} · <strong class="tabular">{fill(L.gridNote, { f: favCount })}</strong>
+				</figcaption>
+				<svg viewBox="0 0 {GRID_W} {GRID_W}" role="group" aria-label={L.grid}>
+					<text class="axis-title" x={HEAD + 3 * CELL} y={10} text-anchor="middle">{L.die2}</text>
+					<text
+						class="axis-title"
+						transform="translate(9,{HEAD + 3 * CELL}) rotate(-90)"
+						text-anchor="middle">{L.die1}</text
 					>
-					<text class="head" x={HEAD - 7} y={HEAD + (f - 0.5) * CELL + 5} text-anchor="middle"
-						>{f}</text
-					>
-				{/each}
-				{#each FACES as a (a)}
-					{#each FACES as b (b)}
-						{@const fav = isFav(a, b)}
-						{@const c = cellCounts[(a - 1) * 6 + b - 1]}
-						{@const cx = HEAD + 1 + (b - 1) * CELL}
-						{@const cy = HEAD + 1 + (a - 1) * CELL}
-						<g>
-							<title
-								>{fill(L.cellTip, { a, b, s: a + b, c })}{fav ? ` · ${L.favourable}` : ''}</title
-							>
-							<rect
-								class="cell"
-								class:fav
-								x={cx}
-								y={cy}
-								width={CELL - 3}
-								height={CELL - 3}
-								rx="5"
-							/>
-							{#if fav}
-								<circle class="mark" cx={cx + 8} cy={cy + 8} r="3.5" />
-							{/if}
-							{#if n > 0}
-								<text
-									class="count tabular"
-									x={cx + (CELL - 3) / 2}
-									y={cy + (CELL - 3) / 2 + 5}
-									text-anchor="middle">{c}</text
+					{#each FACES as f (f)}
+						<text class="head" x={HEAD + (f - 0.5) * CELL} y={HEAD - 6} text-anchor="middle"
+							>{f}</text
+						>
+						<text class="head" x={HEAD - 7} y={HEAD + (f - 0.5) * CELL + 5} text-anchor="middle"
+							>{f}</text
+						>
+					{/each}
+					{#each FACES as a (a)}
+						{#each FACES as b (b)}
+							{@const fav = isFav(a, b)}
+							{@const c = cellCounts[(a - 1) * 6 + b - 1]}
+							{@const cx = HEAD + 1 + (b - 1) * CELL}
+							{@const cy = HEAD + 1 + (a - 1) * CELL}
+							<g>
+								<title
+									>{fill(L.cellTip, { a, b, s: a + b, c })}{fav ? ` · ${L.favourable}` : ''}</title
 								>
-							{/if}
-							{#if n > 0 && a === lastA && b === lastB}
 								<rect
-									class="last-outline"
-									x={cx + 2}
-									y={cy + 2}
-									width={CELL - 7}
-									height={CELL - 7}
-									rx="4"
+									class="cell"
+									class:fav
+									x={cx}
+									y={cy}
+									width={CELL - 3}
+									height={CELL - 3}
+									rx="5"
 								/>
-							{/if}
-						</g>
+								{#if fav}
+									<circle class="mark" cx={cx + 8} cy={cy + 8} r="3.5" />
+								{/if}
+								{#if n > 0}
+									<text
+										class="count tabular"
+										x={cx + (CELL - 3) / 2}
+										y={cy + (CELL - 3) / 2 + 5}
+										text-anchor="middle">{c}</text
+									>
+								{/if}
+								{#if n > 0 && a === lastA && b === lastB}
+									<rect
+										class="last-outline"
+										x={cx + 2}
+										y={cy + 2}
+										width={CELL - 7}
+										height={CELL - 7}
+										rx="4"
+									/>
+								{/if}
+							</g>
+						{/each}
 					{/each}
-				{/each}
-			</svg>
-			<Legend
-				items={[
-					{ label: L.favourable, color: 'var(--series-1)', kind: 'swatch', opacity: 0.35 },
-					{ label: L.lastRoll, color: 'var(--ink)', kind: 'line' }
-				]}
-			/>
-		</figure>
+				</svg>
+				<Legend
+					items={[
+						{ label: L.favourable, color: 'var(--series-1)', kind: 'swatch', opacity: 0.35 },
+						{ label: L.lastRoll, color: 'var(--ink)', kind: 'line' }
+					]}
+				/>
+			</figure>
 
-		<div class="side">
-			<div class="dice-card">
-				<span class="label">{L.last}</span>
-				<div class="dice" role="status">
-					{#each [lastA, lastB] as v, i (i)}
-						<svg viewBox="0 0 60 60" width="64" height="64" aria-label={v ? String(v) : undefined}>
-							<rect x="2" y="2" width="56" height="56" rx="11" class="die" />
-							{#if v}
-								{#each PIPS[v] as [px, py], j (j)}
-									<circle cx={14 + px * 16} cy={14 + py * 16} r="5" class="pip" />
-								{/each}
-							{/if}
-						</svg>
-					{/each}
-					<div class="sumbox tabular">
-						{#if n}
-							<span class="label">{L.sum}</span>
-							<strong>{lastA} + {lastB} = {lastA + lastB}</strong>
-							<span class="verdict" class:yes={isFav(lastA, lastB)}
-								>{isFav(lastA, lastB) ? `✓ ${L.inEvent}` : `✗ ${L.notInEvent}`}</span
+			<div class="side">
+				<div class="dice-card">
+					<span class="label">{L.last}</span>
+					<div class="dice" role="status">
+						{#each [lastA, lastB] as v, i (i)}
+							<svg
+								viewBox="0 0 60 60"
+								width="64"
+								height="64"
+								aria-label={v ? String(v) : undefined}
 							>
-						{:else}
-							<span class="label">{L.noRoll}</span>
-						{/if}
+								<rect x="2" y="2" width="56" height="56" rx="11" class="die" />
+								{#if v}
+									{#each PIPS[v] as [px, py], j (j)}
+										<circle cx={14 + px * 16} cy={14 + py * 16} r="5" class="pip" />
+									{/each}
+								{/if}
+							</svg>
+						{/each}
+						<div class="sumbox tabular">
+							{#if n}
+								<span class="label">{L.sum}</span>
+								<strong>{lastA} + {lastB} = {lastA + lastB}</strong>
+								<span class="verdict" class:yes={isFav(lastA, lastB)}
+									>{isFav(lastA, lastB) ? `✓ ${L.inEvent}` : `✗ ${L.notInEvent}`}</span
+								>
+							{:else}
+								<span class="label">{L.noRoll}</span>
+							{/if}
+						</div>
 					</div>
 				</div>
-			</div>
 
-			<div class="readout tabular" role="status">
-				<span class="label">{L.occurred}: {L[event]}</span>
-				{#if n}
-					<p class="big">
-						{fill(L.timesIn, { x: hits.toLocaleString(lang), n: n.toLocaleString(lang) })}
-						= {pct(hits / n)}
-					</p>
-				{:else}
-					<p class="big muted">{L.noData}</p>
-				{/if}
-				<p class="sub">{L.theory}: {favCount}/36 = {pct(prob)}</p>
+				<div class="readout tabular" role="status">
+					<span class="label">{L.occurred}: {eventLabel}</span>
+					{#if n}
+						<p class="big">
+							{fill(L.timesIn, { x: hits.toLocaleString(lang), n: n.toLocaleString(lang) })}
+							= {pct(hits / n)}
+						</p>
+					{:else}
+						<p class="big muted">{L.noData}</p>
+					{/if}
+					<p class="sub">{L.theory}: {favCount}/36 = {pct(prob)}</p>
+				</div>
 			</div>
 		</div>
-	</div>
+	{:else}
+		<div class="top cards">
+			<figure class="gridbox">
+				<figcaption>
+					{L.cardsGrid} · <strong class="tabular">{fill(L.cardsNote, { f: favCount })}</strong>
+				</figcaption>
+				<svg viewBox="0 0 {CARDS_W} {CARDS_H}" role="group" aria-label={L.cardsGrid}>
+					{#each RANKS as r, j (r)}
+						<text class="head" x={HEAD + (j + 0.5) * CW} y={HEAD - 6} text-anchor="middle">{r}</text
+						>
+					{/each}
+					{#each SUITS as sym, s (sym)}
+						<text class="head suit" x={HEAD - 7} y={HEAD + (s + 0.5) * CH + 7} text-anchor="middle"
+							><title>{L.suitNames[s]}</title>{sym}</text
+						>
+					{/each}
+					{#each SUITS as sym, s (sym)}
+						{#each RANKS as r, j (r)}
+							{@const i = s * 13 + j}
+							{@const fav = isFavCard(i)}
+							{@const cx = HEAD + 1 + j * CW}
+							{@const cy = HEAD + 1 + s * CH}
+							<g>
+								<title
+									>{fill(L.cardTip, { card: `${r}${sym}`, c: cardCounts[i] })}{fav
+										? ` · ${L.favourable}`
+										: ''}</title
+								>
+								<rect class="cell" class:fav x={cx} y={cy} width={CW - 3} height={CH - 3} rx="5" />
+								{#if fav}
+									<circle class="mark" cx={cx + 7} cy={cy + 7} r="3" />
+								{/if}
+								{#if n > 0}
+									<text
+										class="count tabular small"
+										x={cx + (CW - 3) / 2}
+										y={cy + (CH - 3) / 2 + 4}
+										text-anchor="middle">{cardCounts[i]}</text
+									>
+								{/if}
+								{#if n > 0 && i === lastCard}
+									<rect
+										class="last-outline"
+										x={cx + 2}
+										y={cy + 2}
+										width={CW - 7}
+										height={CH - 7}
+										rx="4"
+									/>
+								{/if}
+							</g>
+						{/each}
+					{/each}
+				</svg>
+				<Legend
+					items={[
+						{ label: L.favourable, color: 'var(--series-1)', kind: 'swatch', opacity: 0.35 },
+						{ label: L.lastCard, color: 'var(--ink)', kind: 'line' }
+					]}
+				/>
+				{#if cardEvent === 'redKing'}
+					<p class="note">{L.redKingNote}</p>
+				{/if}
+			</figure>
+
+			<div class="side">
+				<div class="dice-card">
+					<span class="label">{L.lastCard}</span>
+					<div class="dice" role="status">
+						<svg
+							viewBox="0 0 64 90"
+							width="64"
+							height="90"
+							aria-label={lastCard >= 0
+								? `${RANKS[lastCard % 13]} ${L.suitNames[Math.floor(lastCard / 13)]}`
+								: undefined}
+						>
+							<rect x="2" y="2" width="60" height="86" rx="8" class="die" />
+							{#if lastCard >= 0}
+								<text class="cardrank" x="9" y="22">{RANKS[lastCard % 13]}</text>
+								<text class="cardsuit" x="32" y="62" text-anchor="middle"
+									>{SUITS[Math.floor(lastCard / 13)]}</text
+								>
+							{/if}
+						</svg>
+						<div class="sumbox tabular">
+							{#if n}
+								<strong>{cardName(lastCard)}</strong>
+								<span class="verdict" class:yes={isFavCard(lastCard)}
+									>{isFavCard(lastCard) ? `✓ ${L.inEvent}` : `✗ ${L.notInEvent}`}</span
+								>
+							{:else}
+								<span class="label">{L.noCard}</span>
+							{/if}
+						</div>
+					</div>
+				</div>
+				<div class="readout tabular" role="status">
+					<span class="label">{L.occurred}: {eventLabel}</span>
+					{#if n}
+						<p class="big">
+							{fill(L.cardsOcc, { x: hits.toLocaleString(lang), n: n.toLocaleString(lang) })}
+							= {pct(hits / n)}
+						</p>
+					{:else}
+						<p class="big muted">{L.cardsNoData}</p>
+					{/if}
+					<p class="sub">
+						{L.theory}: {favCount}/52{reduced !== `${favCount}/52` ? ` = ${reduced}` : ''} = {pct(
+							prob
+						)}
+					</p>
+				</div>
+			</div>
+		</div>
+	{/if}
 
 	<Legend
 		items={[
 			{ label: L.legendFreq, color: 'var(--series-1)' },
-			{ label: fill(L.legendTheory, { f: favCount }), color: 'var(--ink-2)', dashed: true },
+			{
+				label: fill(isDice ? L.legendTheory : L.legendCards, { f: favCount }),
+				color: 'var(--ink-2)',
+				dashed: true
+			},
 			{ label: L.band, color: 'var(--series-1)', kind: 'swatch', opacity: 0.2 }
 		]}
 	/>
-	<Chart label={L.chart} height={300}>
+	<Chart label={isDice ? L.chart : L.cardsChart} height={300}>
 		{#snippet children({ innerWidth, innerHeight })}
 			{@const x = (logScale ? scaleLog() : scaleLinear()).domain([1, xMax]).range([0, innerWidth])}
 			{@const y = scaleLinear().domain([0, 1]).range([innerHeight, 0])}
@@ -426,7 +677,7 @@
 			<AxisX
 				scale={x}
 				{innerHeight}
-				label={L.xLabel}
+				label={isDice ? L.xLabel : L.drawsAxis}
 				tickValues={logScale ? logTicks : undefined}
 				format={(v) => v.toLocaleString(lang)}
 			/>
@@ -444,7 +695,7 @@
 					y={hy}
 					{innerWidth}
 					lines={[
-						fill(L.tipRolls, { n: hoverN.toLocaleString(lang) }),
+						fill(isDice ? L.tipRolls : L.tipDraws, { n: hoverN.toLocaleString(lang) }),
 						fill(L.tipFreq, { v: pct(cum[hoverN - 1] / hoverN) })
 					]}
 				/>
@@ -454,65 +705,74 @@
 	</Chart>
 	<label class="check"><input type="checkbox" bind:checked={logScale} /> {L.logScale}</label>
 
-	<h3>{L.sumTitle}</h3>
-	<Legend
-		items={[
-			{ label: L.obs, color: 'var(--series-1)', kind: 'swatch', opacity: 0.6 },
-			{ label: L.exact, color: 'var(--ink)', kind: 'dot' }
-		]}
-	/>
-	<Chart label={L.sumChart} height={240}>
-		{#snippet children({ innerWidth, innerHeight })}
-			{@const x = scaleLinear().domain([1.5, 12.5]).range([0, innerWidth])}
-			{@const yTop = Math.max(0.2, ...sumCounts.map((c) => (n ? (c / n) * 1.1 : 0)))}
-			{@const y = scaleLinear().domain([0, yTop]).range([innerHeight, 0])}
-			{@const sums = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
-			{@const hs = sumHover === null ? null : Math.min(12, Math.max(2, Math.round(sumHover)))}
-			{@const bw = x(1.5 + 1) - x(1.5) - 4}
-			<AxisY scale={y} {innerWidth} label={L.sumY} format={(v) => fmt(lang, v, 2)} />
-			<AxisX scale={x} {innerHeight} label={L.sumX} tickValues={sums} format={(v) => String(v)} />
-			{#each sums as s (s)}
-				{@const f = n ? sumCounts[s] / n : 0}
-				<rect
-					x={x(s) - bw / 2}
-					y={y(f)}
-					width={bw}
-					height={y(0) - y(f)}
-					rx="2"
-					fill="var(--series-1)"
-					fill-opacity="0.6"
-				/>
-			{/each}
-			{#each sums as s (s)}
-				<circle
-					cx={x(s)}
-					cy={y((6 - Math.abs(s - 7)) / 36)}
-					r="4"
-					fill="var(--ink)"
-					stroke="var(--surface)"
-					stroke-width="1"
-				/>
-			{/each}
-			{#if hs !== null}
-				{@const th = (6 - Math.abs(hs - 7)) / 36}
-				<line x1={x(hs)} x2={x(hs)} y1={0} y2={innerHeight} class="crosshair" />
-				<Tooltip
-					x={x(hs)}
-					y={y(th) + 62}
-					{innerWidth}
-					lines={[
-						fill(L.tipSum, { s: hs }),
-						n ? fill(L.tipObs, { v: pct(sumCounts[hs] / n) }) : '',
-						fill(L.tipTheory, { a: 6 - Math.abs(hs - 7), v: pct(th) })
-					].filter(Boolean)}
-				/>
-			{/if}
-			<HoverLayer xScale={x} {innerWidth} {innerHeight} bind:x={sumHover} />
-		{/snippet}
-	</Chart>
+	{#if isDice}
+		<h3>{L.sumTitle}</h3>
+		<Legend
+			items={[
+				{ label: L.obs, color: 'var(--series-1)', kind: 'swatch', opacity: 0.6 },
+				{ label: L.exact, color: 'var(--ink)', kind: 'dot' }
+			]}
+		/>
+		<Chart label={L.sumChart} height={240}>
+			{#snippet children({ innerWidth, innerHeight })}
+				{@const x = scaleLinear().domain([1.5, 12.5]).range([0, innerWidth])}
+				{@const yTop = Math.max(0.2, ...sumCounts.map((c) => (n ? (c / n) * 1.1 : 0)))}
+				{@const y = scaleLinear().domain([0, yTop]).range([innerHeight, 0])}
+				{@const sums = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+				{@const hs = sumHover === null ? null : Math.min(12, Math.max(2, Math.round(sumHover)))}
+				{@const bw = x(1.5 + 1) - x(1.5) - 4}
+				<AxisY scale={y} {innerWidth} label={L.sumY} format={(v) => fmt(lang, v, 2)} />
+				<AxisX scale={x} {innerHeight} label={L.sumX} tickValues={sums} format={(v) => String(v)} />
+				{#each sums as s (s)}
+					{@const f = n ? sumCounts[s] / n : 0}
+					<rect
+						x={x(s) - bw / 2}
+						y={y(f)}
+						width={bw}
+						height={y(0) - y(f)}
+						rx="2"
+						fill="var(--series-1)"
+						fill-opacity="0.6"
+					/>
+				{/each}
+				{#each sums as s (s)}
+					<circle
+						cx={x(s)}
+						cy={y((6 - Math.abs(s - 7)) / 36)}
+						r="4"
+						fill="var(--ink)"
+						stroke="var(--surface)"
+						stroke-width="1"
+					/>
+				{/each}
+				{#if hs !== null}
+					{@const th = (6 - Math.abs(hs - 7)) / 36}
+					<line x1={x(hs)} x2={x(hs)} y1={0} y2={innerHeight} class="crosshair" />
+					<Tooltip
+						x={x(hs)}
+						y={y(th) + 62}
+						{innerWidth}
+						lines={[
+							fill(L.tipSum, { s: hs }),
+							n ? fill(L.tipObs, { v: pct(sumCounts[hs] / n) }) : '',
+							fill(L.tipTheory, { a: 6 - Math.abs(hs - 7), v: pct(th) })
+						].filter(Boolean)}
+					/>
+				{/if}
+				<HoverLayer xScale={x} {innerWidth} {innerHeight} bind:x={sumHover} />
+			{/snippet}
+		</Chart>
+	{/if}
 </div>
 
-<PythonPanel code={python({ event, n: Math.max(n, 1000), seed })} />
+<PythonPanel
+	code={python({
+		example,
+		event: isDice ? diceEvent : cardEvent,
+		n: Math.max(n, 1000),
+		seed
+	})}
+/>
 
 <style>
 	.sim {
@@ -580,6 +840,34 @@
 		fill: color-mix(in srgb, var(--series-1) 35%, var(--surface-2));
 		stroke: var(--series-1);
 		stroke-width: 1.5;
+	}
+	.suit {
+		font-size: 16px;
+	}
+	.count.small {
+		font-size: 11px;
+	}
+	.note {
+		margin: 0;
+		font-size: 0.85rem;
+		color: var(--ink-2);
+	}
+	.scenario {
+		margin: 0;
+		color: var(--ink-2);
+		font-size: 0.95rem;
+	}
+	.cardrank {
+		font-size: 16px;
+		font-weight: 700;
+		fill: var(--ink);
+	}
+	.cardsuit {
+		font-size: 40px;
+		fill: var(--ink);
+	}
+	.top.cards {
+		grid-template-columns: minmax(0, 520px) minmax(0, 1fr);
 	}
 	.mark {
 		fill: var(--series-1);
@@ -674,6 +962,12 @@
 		}
 		.gridbox {
 			max-width: 340px;
+		}
+		.top.cards .gridbox {
+			max-width: none;
+		}
+		.top.cards {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>

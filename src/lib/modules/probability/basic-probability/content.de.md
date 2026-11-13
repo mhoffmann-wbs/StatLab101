@@ -18,6 +18,15 @@ Wirf zwei Würfel und addiere die Augen: Die 7 kommt viel häufiger vor als die 
 
 </TryThis>
 
+**Zweites Beispiel: Spielkarten.** Wechsle oben das Beispiel zu _Spielkarten_. Jetzt ziehst du eine Karte aus einem gut gemischten Stapel mit 52 Karten, legst sie zurück und mischst neu, sodass jeder Zug unabhängig ist. Das Raster zeigt den ganzen Stapel – Farben als Zeilen, Werte als Spalten –, und jede Karte hat die Wahrscheinlichkeit 1/52. Durch Abzählen der günstigen Karten erhältst du die Wahrscheinlichkeit, z. B. 13/52 = 1/4 für ein Herz.
+
+<TryThis>
+
+- Wähle **rote Karte oder ein König**. Zähle die günstigen Karten im Raster: 26 rote Karten plus 4 Könige wären 30, aber die beiden roten Könige gehören zu beiden Gruppen, also werden sie einmal abgezogen: 26 + 4 − 2 = 28, und 28/52 = 7/13. Passt das markierte Raster dazu?
+- Wähle **Ass** und ziehe **100** Karten. Wie weit liegt die relative Häufigkeit von 1/13 ≈ 7,7 % entfernt? Drücke dann **Zurücksetzen** und ziehe zehnmal **1.000** Karten, um 10.000 Züge zu erreichen. Der schattierte Bereich besagt, dass etwa 95 % solcher Häufigkeiten nach 100 Zügen innerhalb von ±5,2 Prozentpunkten um 1/13 liegen, nach 10.000 Zügen aber innerhalb von ±0,5. Passt dein Durchlauf dazu?
+
+</TryThis>
+
 ## Ergebnisse abzählen
 
 Sind alle Ergebnisse gleich wahrscheinlich, ist die Wahrscheinlichkeit eines Ereignisses A die Anzahl der günstigen Ergebnisse geteilt durch die Anzahl aller möglichen Ergebnisse. Bei zwei Würfeln gibt es 36 davon:

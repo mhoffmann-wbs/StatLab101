@@ -18,6 +18,15 @@ Roll two dice and add them up: 7 shows up far more often than 2 or 12. The reaso
 
 </TryThis>
 
+**Second example: playing cards.** Switch the example above to _Playing cards_. Now you draw one card from a well-shuffled deck of 52, put it back and reshuffle, so every draw is independent. The grid shows the whole deck – suits as rows, ranks as columns – and each card has probability 1/52. Counting favourable cards gives the probability, e.g. 13/52 = 1/4 for a heart.
+
+<TryThis>
+
+- Choose **red card or a king**. Count the favourable cards in the grid: 26 red cards plus 4 kings would be 30, but the two red kings are in both groups, so subtract them once: 26 + 4 − 2 = 28, and 28/52 = 7/13. Does the highlighted grid agree?
+- Choose **ace** and draw **100** cards. How far is the relative frequency from 1/13 ≈ 7.7 %? Then press **Reset** and draw **1,000** cards ten times to reach 10,000 draws. The shaded band says that about 95 % of such frequencies lie within ±5.2 percentage points of 1/13 after 100 draws, but within ±0.5 after 10,000. Does your run fit?
+
+</TryThis>
+
 ## Counting outcomes
 
 When all outcomes are equally likely, the probability of an event A is the number of favourable outcomes divided by the number of all possible outcomes. For two dice there are 36 of them:

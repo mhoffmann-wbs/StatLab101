@@ -1,19 +1,72 @@
-export type EventKey = 'sum7' | 'six' | 'doubles' | 'sum10';
+export type DiceEventKey = 'sum7' | 'six' | 'doubles' | 'sum10';
+export type CardEventKey = 'heart' | 'face' | 'ace' | 'redKing';
+export type Example = 'dice' | 'cards';
 
 export interface Params {
-	event: EventKey;
+	example?: Example;
+	event: DiceEventKey | CardEventKey;
 	n: number;
 	seed: number;
 }
 
-const EVENTS: Record<EventKey, { label: string; expr: string }> = {
+const EVENTS: Record<DiceEventKey, { label: string; expr: string }> = {
 	sum7: { label: 'sum is 7', expr: 'd1 + d2 == 7' },
 	six: { label: 'at least one six', expr: '(d1 == 6) | (d2 == 6)' },
 	doubles: { label: 'doubles', expr: 'd1 == d2' },
 	sum10: { label: 'sum >= 10', expr: 'd1 + d2 >= 10' }
 };
 
-export const python = ({ event, n, seed }: Params) => `import numpy as np
+const CARD_EVENTS: Record<CardEventKey, { label: string; expr: string }> = {
+	heart: { label: 'heart', expr: 'suit == 1' },
+	face: { label: 'face card (J, Q, K)', expr: 'rank >= 10' },
+	ace: { label: 'ace', expr: 'rank == 0' },
+	redKing: { label: 'red card or a king', expr: '(suit == 1) | (suit == 2) | (rank == 12)' }
+};
+
+const cards = (event: CardEventKey, n: number, seed: number) => `import numpy as np
+import matplotlib.pyplot as plt
+from fractions import Fraction
+
+rng = np.random.default_rng(seed=${seed})
+n = ${n}        # number of draws (card is put back, deck reshuffled)
+
+# Card index 0..51: suit = index // 13 (0 spades, 1 hearts, 2 diamonds, 3 clubs),
+# rank = index % 13 (0 = ace, 1..9 = 2..10, 10 = J, 11 = Q, 12 = K)
+# Event: ${CARD_EVENTS[event].label}
+def event(suit, rank):
+    return ${CARD_EVENTS[event].expr}
+
+# Classical probability: favourable / possible cards in the deck
+deck = np.arange(52)
+favourable = int(event(deck // 13, deck % 13).sum())
+theory = Fraction(favourable, 52)
+
+# Draw n cards, each independent of the previous ones
+draws = rng.integers(0, 52, size=n)
+hits = event(draws // 13, draws % 13)
+rel_freq = hits.cumsum() / np.arange(1, n + 1)   # running relative frequency
+
+print(f"Theory: {favourable}/52 = {float(theory):.4f} (reduced: {theory})")
+print(f"Simulated: {hits.sum()} of {n} draws = {rel_freq[-1]:.4f}")
+
+plt.figure(figsize=(7, 4))
+plt.plot(np.arange(1, n + 1), rel_freq, label="relative frequency")
+plt.axhline(float(theory), linestyle="--", color="grey", label=f"theory {favourable}/52")
+plt.xscale("log")
+plt.ylim(0, 1)
+plt.xlabel("number of draws")
+plt.ylabel("relative frequency")
+plt.legend()
+plt.tight_layout()
+plt.show()
+`;
+
+export const python = ({ example = 'dice', event, n, seed }: Params) =>
+	example === 'cards'
+		? cards(event as CardEventKey, n, seed)
+		: dice(event as DiceEventKey, n, seed);
+
+const dice = (event: DiceEventKey, n: number, seed: number) => `import numpy as np
 import matplotlib.pyplot as plt
 from fractions import Fraction
 
