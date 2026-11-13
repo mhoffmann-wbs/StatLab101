@@ -1,0 +1,148 @@
+# StatLab101 – Implementation Plan
+
+An interactive, bilingual (EN/DE) web app that explains basic statistics and A/B testing through
+simulations and draggable plots. Each module also shows Python code that reflects the current parameters
+and can be run in the browser. The app is hosted on GitHub Pages.
+
+## Decisions
+
+| Topic         | Decision                                                                                                                                                              |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Framework     | SvelteKit (Svelte 5, TypeScript) + `@sveltejs/adapter-static`, built with Vite                                                                                        |
+| Plots         | D3 (scales, shapes, drag, transitions); Svelte renders the SVG markup                                                                                                 |
+| Routing       | Prerendered pages: `/{lang}/{chapter}/{module}`, e.g. `/de/ab-testing/simulator`                                                                                      |
+| Languages     | English and German, switchable on every page. Both are first-class. The text never names a target audience.                                                           |
+| Module text   | Short intro (2–3 sentences of intuition) → interactive plot → "Try this" tasks → key formula (KaTeX)                                                                  |
+| Python        | A collapsible panel in each module. The snippet updates live with the current UI parameters, and a "Run" button runs it with Pyodide (loaded lazily in a Web Worker). |
+| Tests         | Vitest unit tests for the statistics core, checked against reference values from SciPy                                                                                |
+| Deploy        | GitHub Actions → GitHub Pages (base path `/StatLab101`)                                                                                                               |
+| First chapter | A/B testing, plus the minimal inference pieces it depends on                                                                                                          |
+
+Assumptions I made where we didn't discuss them (change them if you like):
+
+- English is the default language: `/` redirects to `/en/` (or to `/de/` if the browser language is German).
+- Light and dark themes, following the OS setting with a manual toggle.
+- Simulations use a seeded PRNG, so a "reset" reproduces the same run and the Python snippet can use the same seed.
+
+## Suggested changes to the brainstorm
+
+- **A/B testing chapter** (expanded):
+  1. _What is an A/B test?_ – conversion simulator with a live two-proportion z-test, CI of the difference, and p-value over time
+  2. _Sample size & power_ – calculator (baseline, MDE, α, power → n per group) plus a power curve
+  3. _Peeking_ – A/A tests checked daily and stopped at the first p < 0.05, showing the inflated false positive rate
+  4. _Continuous metrics_ – revenue per user with a Welch t-test, including skewed data
+  5. _More than two variants_ – chi-square test on a contingency table
+  6. _Optional later:_ multiple metrics / multiple testing, sample ratio mismatch check, Bayesian A/B
+- **Merge "Uniform distribution"** into a general _Distribution explorer_ (compare uniform, normal, skewed, bimodal). This also covers the "Data distributions" item from chapter 1.
+- **Move "Independence"** next to _Conditional probability_. Both can share the same two-way-table / card-drawing widget.
+- **Covariance vs. correlation** builds directly on _Correlation_ (chapter 1). Implement them as two tabs of one module, or link them clearly.
+- **Hypothesis testing / Type I & II / CIs** (chapter 4) are prerequisites for A/B testing. A light version of each comes with the A/B chapter. Chapter 4 later expands them and links to and from A/B.
+
+## Architecture (target)
+
+```
+src/
+  lib/
+    stats/        pure TS: seeded RNG, distributions (pdf/cdf/quantile/sample), tests, CIs, power
+    viz/          reusable Svelte+D3 chart parts: Axis, Histogram, DensityCurve (shaded regions),
+                  DotPlot, DraggablePoints, IntervalStack, ScatterPlot, TimeSeries, Legend; theme tokens
+    ui/           Slider, NumberInput, Toggle, PlayControls (play/pause/step/reset/speed), TryThis, Formula
+    python/       PythonPanel.svelte, pyodide.worker.ts, highlighter
+    i18n/         dictionaries (en.ts, de.ts) for UI strings + helper t(); lang comes from the route
+    modules/
+      <chapter>/<module>/
+        meta.ts         id, chapter, order, title {en,de}, summary {en,de}
+        Module.svelte   the interactive part; owns the parameter state
+        content.en.md   intro, try-this tasks, formula (mdsvex or Svelte snippet)
+        content.de.md
+        python.ts       (params) => string  – Python template filled from the current state
+      registry.ts       import.meta.glob over meta.ts → nav, chapter pages, prerender entries
+  routes/
+    [lang=lang]/+layout.svelte              shell: nav, language switch, theme toggle
+    [lang=lang]/[chapter]/+page.svelte      chapter overview
+    [lang=lang]/[chapter]/[module]/+page.*  loads module from registry; entries() for prerendering
+scripts/
+  gen_fixtures.py   SciPy → src/lib/stats/__fixtures__/*.json used by Vitest
+```
+
+Key ideas:
+
+- **Module = folder.** You add a module by creating a folder, and the registry picks it up. You never edit the routes.
+- **The stats core is UI-free and tested.** Modules never hand-roll formulas; they call `lib/stats`. Use `jstat` (or similar) only for special functions (incomplete beta/gamma), wrapped behind our own API.
+- **Params flow one way:** module state → plot + Python template. The Python snippet uses the same seed and parameter names as the UI.
+- **Pyodide is loaded only on the first "Run"**, in a worker, with numpy/scipy (and pandas/matplotlib when a snippet needs them). Plots come back as base64 PNG.
+
+## Phases
+
+Each phase ends with a deployable state.
+
+### Phase 0 – Scaffolding ✅ (2026-11-13)
+
+- [x] SvelteKit 3 (`sv create`: TS, Vitest, ESLint, Prettier, mdsvex), adapter-static, `paths.base` from `BASE_PATH`
+- [x] i18n routing (`[lang=lang]` via `src/params.ts`), language switch that keeps the current page, root redirect by browser language
+- [x] Layout shell: sidebar nav from the registry, mobile menu, theme tokens, light/dark with toggle
+- [x] KaTeX `Formula` component; mdsvex for module content
+- [x] Module registry + first real module end to end: _Law of Large Numbers_ (inference chapter)
+- [x] `PythonPanel` (collapsible, highlighted, copy button) – _static only, no running yet_
+- [x] GitHub Action: check → lint → test → build → deploy to Pages
+- [x] Landing page with chapter cards; chapter overview pages
+
+### Phase 1 – Stats core and viz primitives for A/B
+
+- `stats/`: seeded RNG (mulberry32 or similar), normal, binomial, t, chi² (pdf/cdf/quantile), sampling helpers;
+  two-proportion z-test, Welch t-test, chi-square test, CIs for proportions and differences, power and sample size for proportions
+- `scripts/gen_fixtures.py` + Vitest tests against the fixtures
+- `viz/`: Axis, Histogram, DensityCurve with shaded rejection region / p-value area, IntervalStack, TimeSeries
+- `ui/`: Slider, NumberInput, PlayControls
+
+### Phase 2 – A/B testing chapter
+
+Modules in this order (each one shippable by itself):
+
+1. Conversion simulator + z-test (visitors arrive over time; live conversion rates, CI of the difference, p-value trace)
+2. Null distribution & p-value (a light hypothesis-testing view that the simulator links to)
+3. Sample size & power calculator + power curve
+4. Peeking / early stopping (many A/A runs, false positive rate vs. how often you look)
+5. Continuous metrics: Welch t-test on skewed revenue data
+6. Chi-square for multiple variants
+
+### Phase 3 – Runnable Python
+
+- `pyodide.worker.ts`, lazy load, package loading per snippet, stdout + matplotlib capture, loading/progress state
+- Run every existing module's snippet in CI (optional: a Python job that runs the templates with default params)
+
+### Phase 4 – Sampling & inference (chapter 4)
+
+Population vs. sample, sampling bias, Law of Large Numbers, confidence intervals (stack of 100 intervals),
+full hypothesis testing, Type I/II errors & power. These reuse the Phase 1 primitives, and the A/B modules link back to them.
+
+### Phase 5 – Probability distributions (chapter 3)
+
+Distribution explorer, binomial, normal (68–95–99.7), Poisson (arrivals animation), CLT.
+
+### Phase 6 – Descriptive statistics (chapter 1)
+
+Mean/median/mode with draggable dot plot, spread, quantiles, outliers, correlation.
+New primitive: DraggablePoints.
+
+### Phase 7 – Probability (chapter 2)
+
+Dice/coins/cards, conditional probability & independence, Bayes (medical test with an icon array), combinatorics.
+
+### Phase 8 – Relationships & models (chapter 6)
+
+Covariance vs. correlation, regression with draggable points and residuals, residual analysis, multicollinearity, Simpson's paradox.
+
+### Phase 9 – Polish
+
+Accessibility (keyboard-operable sliders and drag, ARIA labels, colour-blind-safe palette), mobile layout,
+glossary with cross-links, "next / previous module" navigation, performance pass, SEO meta per language.
+
+## Working with subagents
+
+| Task                                                                                | Model                          |
+| ----------------------------------------------------------------------------------- | ------------------------------ |
+| Architecture, stats core API design, reviewing statistical correctness              | Opus (main session)            |
+| Implementing a new module once a sibling module exists as a pattern                 | Sonnet                         |
+| Writing EN/DE content and translations                                              | Sonnet (needs domain accuracy) |
+| Generating SciPy fixtures, boilerplate meta files, link/i18n-key consistency checks | Haiku                          |

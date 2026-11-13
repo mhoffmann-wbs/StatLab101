@@ -1,0 +1,37 @@
+/**
+ * Seeded pseudo-random numbers (mulberry32). Simulations use this instead of Math.random
+ * so a run can be replayed and the Python snippet can show the same seed.
+ */
+export interface Rng {
+	/** Uniform on [0, 1). */
+	next(): number;
+	/** true with probability p. */
+	bernoulli(p: number): boolean;
+	/** Standard normal via Box–Muller, scaled to mean / sd. */
+	normal(mean?: number, sd?: number): number;
+}
+
+export function createRng(seed: number): Rng {
+	let a = seed >>> 0;
+	const next = () => {
+		a = (a + 0x6d2b79f5) >>> 0;
+		let t = a;
+		t = Math.imul(t ^ (t >>> 15), t | 1);
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+	return {
+		next,
+		bernoulli: (p) => next() < p,
+		normal: (mean = 0, sd = 1) => {
+			const u = 1 - next(); // (0, 1], avoids log(0)
+			const v = next();
+			return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+		}
+	};
+}
+
+/** A fresh seed for "new random run" buttons; small so it reads well in Python snippets. */
+export function randomSeed(): number {
+	return Math.floor(Math.random() * 10000);
+}
