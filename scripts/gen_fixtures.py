@@ -1,0 +1,177 @@
+"""Generate reference values for the TypeScript statistics core (src/lib/stats).
+
+Run with:  .venv/bin/python scripts/gen_fixtures.py
+Writes:    src/lib/stats/__fixtures__/scipy.json
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy import stats
+
+OUT = Path(__file__).resolve().parent.parent / "src/lib/stats/__fixtures__/scipy.json"
+ALTERNATIVES = ["two-sided", "greater", "less"]
+
+
+def f(x):
+    """JSON-friendly float (keeps inf as a string the tests understand)."""
+    x = float(x)
+    if np.isinf(x):
+        return "Infinity" if x > 0 else "-Infinity"
+    return x
+
+
+def p_value(stat, dist, alternative):
+    if alternative == "greater":
+        return dist.sf(stat)
+    if alternative == "less":
+        return dist.cdf(stat)
+    return min(1.0, 2 * min(dist.sf(stat), dist.cdf(stat)))
+
+
+fx = {}
+
+fx["normal"] = [
+    {"mu": mu, "sigma": s, "x": x, "pdf": f(stats.norm.pdf(x, mu, s)),
+     "cdf": f(stats.norm.cdf(x, mu, s)), "sf": f(stats.norm.sf(x, mu, s))}
+    for mu, s in [(0, 1), (100, 15)]
+    for x in [mu - 9 * s, mu - 3.3 * s, mu - 1 * s, mu, mu + 0.25 * s, mu + 1.96 * s, mu + 4.99 * s, mu - 5.01 * s, mu + 6 * s, mu + 12 * s]
+]
+fx["normalQuantile"] = [
+    {"p": p, "q": f(stats.norm.ppf(p))}
+    for p in [1e-12, 1e-6, 0.001, 0.02, 0.025, 0.1, 0.5, 0.8, 0.95, 0.975, 0.999, 1 - 1e-9]
+]
+
+fx["t"] = [
+    {"df": df, "x": x, "pdf": f(stats.t.pdf(x, df)), "cdf": f(stats.t.cdf(x, df)), "sf": f(stats.t.sf(x, df))}
+    for df in [1, 2.5, 5, 30, 1000]
+    for x in [-8, -2.1, -0.3, 0, 0.7, 1.96, 4, 25]
+]
+fx["tQuantile"] = [
+    {"df": df, "p": p, "q": f(stats.t.ppf(p, df))}
+    for df in [1, 3, 10, 57.3, 500]
+    for p in [0.0005, 0.025, 0.1, 0.5, 0.9, 0.975, 0.9995]
+]
+
+fx["chi2"] = [
+    {"df": df, "x": x, "pdf": f(stats.chi2.pdf(x, df)), "cdf": f(stats.chi2.cdf(x, df)), "sf": f(stats.chi2.sf(x, df))}
+    for df in [1, 2, 3, 7, 40]
+    for x in [0.01, 0.5, 1, 3.84, 10, 30, 90]
+]
+fx["chi2Quantile"] = [
+    {"df": df, "p": p, "q": f(stats.chi2.ppf(p, df))}
+    for df in [1, 2, 4, 15, 100]
+    for p in [0.001, 0.05, 0.5, 0.95, 0.999]
+]
+
+fx["binomial"] = [
+    {"n": n, "p": p, "k": k, "pmf": f(stats.binom.pmf(k, n, p)), "cdf": f(stats.binom.cdf(k, n, p))}
+    for n, p in [(10, 0.5), (20, 0.1), (1000, 0.03), (5000, 0.5)]
+    for k in sorted({0, 1, int(n * p) - 3, int(n * p), int(n * p) + 5, n - 1})
+    if 0 <= k <= n
+]
+fx["poisson"] = [
+    {"lambda": lam, "k": k, "pmf": f(stats.poisson.pmf(k, lam)), "cdf": f(stats.poisson.cdf(k, lam))}
+    for lam in [0.5, 4, 37.5]
+    for k in [0, 1, 3, 10, 40, 80]
+]
+
+rng = np.random.default_rng(2026)
+samples = [
+    [3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0],
+    list(np.round(rng.normal(50, 10, 25), 3)),
+    list(np.round(rng.exponential(2.0, 40), 3)),
+]
+fx["descriptive"] = [
+    {"values": [float(v) for v in xs], "mean": f(np.mean(xs)), "var": f(np.var(xs, ddof=1)),
+     "varPop": f(np.var(xs)), "sd": f(np.std(xs, ddof=1)), "median": f(np.median(xs)),
+     "q10": f(np.quantile(xs, 0.1)), "q25": f(np.quantile(xs, 0.25)), "q75": f(np.quantile(xs, 0.75))}
+    for xs in samples
+]
+
+# Two-proportion z-test (pooled SE for z, unpooled Wald CI), written out from the textbook formulas.
+fx["twoProportion"] = []
+for xa, na, xb, nb in [(120, 1000, 150, 1000), (45, 500, 38, 480), (2010, 20000, 2105, 20000), (3, 40, 9, 41)]:
+    pa, pb = xa / na, xb / nb
+    pool = (xa + xb) / (na + nb)
+    se0 = np.sqrt(pool * (1 - pool) * (1 / na + 1 / nb))
+    se1 = np.sqrt(pa * (1 - pa) / na + pb * (1 - pb) / nb)
+    z = (pb - pa) / se0
+    zc = stats.norm.ppf(0.975)
+    for alt in ALTERNATIVES:
+        fx["twoProportion"].append({
+            "successesA": xa, "nA": na, "successesB": xb, "nB": nb, "alternative": alt,
+            "z": f(z), "pValue": f(p_value(z, stats.norm, alt)),
+            "ci": [f(pb - pa - zc * se1), f(pb - pa + zc * se1)],
+        })
+    # Cross-check: the two-sided z-test equals the chi-square test without continuity correction.
+    chi2, p, _, _ = stats.chi2_contingency([[xa, na - xa], [xb, nb - xb]], correction=False)
+    assert np.isclose(chi2, z * z) and np.isclose(p, p_value(z, stats.norm, "two-sided"))
+
+# Two-sample t-tests from summary statistics (B − A).
+fx["twoSampleT"] = []
+for a, b in [((10.0, 2.0, 30), (11.2, 2.5, 35)), ((52.1, 30.4, 400), (55.9, 41.0, 410)), ((5.0, 1.0, 8), (4.1, 3.0, 6))]:
+    for equal_var in [False, True]:
+        for alt in ALTERNATIVES:
+            res = stats.ttest_ind_from_stats(b[0], b[1], b[2], a[0], a[1], a[2], equal_var=equal_var, alternative=alt)
+            va, vb = a[1] ** 2 / a[2], b[1] ** 2 / b[2]
+            if equal_var:
+                df = a[2] + b[2] - 2
+                se = np.sqrt(((a[2] - 1) * a[1] ** 2 + (b[2] - 1) * b[1] ** 2) / df * (1 / a[2] + 1 / b[2]))
+            else:
+                se = np.sqrt(va + vb)
+                df = (va + vb) ** 2 / (va ** 2 / (a[2] - 1) + vb ** 2 / (b[2] - 1))
+            tc = stats.t.ppf(0.975, df)
+            d = b[0] - a[0]
+            fx["twoSampleT"].append({
+                "a": {"mean": a[0], "sd": a[1], "n": a[2]}, "b": {"mean": b[0], "sd": b[1], "n": b[2]},
+                "equalVar": equal_var, "alternative": alt,
+                "t": f(res.statistic), "pValue": f(res.pvalue), "df": f(df), "ci": [f(d - tc * se), f(d + tc * se)],
+            })
+
+fx["oneSampleT"] = []
+for xs, mu0 in [(samples[1], 48.0), (samples[2], 2.0)]:
+    for alt in ALTERNATIVES:
+        res = stats.ttest_1samp(xs, mu0, alternative=alt)
+        ci = stats.ttest_1samp(xs, mu0).confidence_interval(0.95)
+        fx["oneSampleT"].append({
+            "values": [float(v) for v in xs], "mu0": mu0, "alternative": alt,
+            "t": f(res.statistic), "pValue": f(res.pvalue), "ci": [f(ci.low - mu0), f(ci.high - mu0)],
+            "meanCI": [f(ci.low), f(ci.high)],
+        })
+
+fx["chiSquareTest"] = []
+for table in [[[120, 880], [150, 850]], [[30, 70], [45, 55], [25, 75]], [[10, 20, 30], [6, 9, 17], [12, 30, 2]]]:
+    chi2, p, dof, expected = stats.chi2_contingency(table, correction=False)
+    fx["chiSquareTest"].append({"observed": table, "statistic": f(chi2), "df": int(dof), "pValue": f(p),
+                                "expected": [[f(e) for e in row] for row in expected]})
+
+# Wilson interval (statsmodels' proportion_confint(method="wilson") uses the same formula).
+fx["wilson"] = []
+for x, n in [(0, 10), (3, 10), (50, 100), (999, 1000)]:
+    z = stats.norm.ppf(0.975)
+    p = x / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z / (1 + z * z / n) * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    fx["wilson"].append({"successes": x, "n": n, "ci": [f(centre - half), f(centre + half)]})
+
+# Power / sample size for two proportions (normal approximation, pooled null variance).
+fx["powerTwoProportions"] = []
+for p1, p2, alpha, alt, power in [(0.10, 0.12, 0.05, "two-sided", 0.8), (0.05, 0.055, 0.05, "two-sided", 0.9),
+                                  (0.30, 0.25, 0.01, "two-sided", 0.8), (0.10, 0.12, 0.05, "greater", 0.8)]:
+    za = stats.norm.ppf(1 - (alpha / 2 if alt == "two-sided" else alpha))
+    zb = stats.norm.ppf(power)
+    pbar = (p1 + p2) / 2
+    sd0, sd1 = np.sqrt(2 * pbar * (1 - pbar)), np.sqrt(p1 * (1 - p1) + p2 * (1 - p2))
+    n = int(np.ceil(((za * sd0 + zb * sd1) / (p2 - p1)) ** 2))
+    pw = stats.norm.cdf((abs(p2 - p1) * np.sqrt(n) - za * sd0) / sd1)
+    if alt == "two-sided":
+        pw += stats.norm.cdf((-abs(p2 - p1) * np.sqrt(n) - za * sd0) / sd1)
+    fx["powerTwoProportions"].append({"p1": p1, "p2": p2, "alpha": alpha, "alternative": alt, "power": power,
+                                      "n": n, "achievedPower": f(pw)})
+
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT.write_text(json.dumps(fx, indent=1))
+print(f"wrote {OUT.relative_to(Path.cwd()) if OUT.is_relative_to(Path.cwd()) else OUT}: "
+      + ", ".join(f"{k} ({len(v)})" for k, v in fx.items()))
