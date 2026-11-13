@@ -124,7 +124,7 @@ full hypothesis testing, Type I/II errors & power. These reuse the Phase 1 primi
 
 Distribution explorer, binomial, normal (68–95–99.7), Poisson (arrivals animation), CLT.
 
-### Phase 6 – Descriptive statistics (chapter 1)
+### Phase 6 – Descriptive statistics (chapter 1) ✅ (2026-11-13)
 
 Mean/median/mode with draggable dot plot, spread, quantiles, outliers, correlation.
 New primitive: DraggablePoints.
