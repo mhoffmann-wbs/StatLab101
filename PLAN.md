@@ -110,7 +110,7 @@ Modules in this order (each one shippable by itself):
 5. ✅ Continuous metrics: Welch t-test on skewed revenue data
 6. ✅ Chi-square for multiple variants
 
-### Phase 3 – Runnable Python (postponed – do after the content phases)
+### Phase 3 – Runnable Python ✅ (2026-11-13)
 
 - `pyodide.worker.ts`, lazy load, package loading per snippet, stdout + matplotlib capture, loading/progress state
 - Run every existing module's snippet in CI (optional: a Python job that runs the templates with default params)

@@ -6,8 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 StatLab101 is an interactive, bilingual (EN/DE) web app. It teaches basic statistics and A/B testing through
 simulations and draggable plots, and it is deployed as a static site to GitHub Pages. Interactivity comes first.
-Each module also has a Python snippet that mirrors the current UI parameters. Running that snippet in the browser
-with Pyodide is planned for Phase 3.
+Each module also has a Python snippet that mirrors the current UI parameters and can be run in the browser.
 
 - `PLAN.md` – agreed decisions, target architecture and phased roadmap. **Check it for the current phase before starting work, and tick off modules/phases when done.**
 
@@ -76,6 +75,10 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build. On `main` 
   scales/shapes/math. All primitives are shown in the dev-only gallery `/dev/viz` (404 in production builds).
 - **`src/lib/ui/`** – `Slider`, `NumberInput` (locale-aware), `SegmentedControl`, `Button`, `TryThis`, `Formula` (KaTeX),
   `ThemeToggle`.
+- **`src/lib/python/`** – `PythonPanel` (highlighted code, copy, Run) and a single shared Pyodide Web Worker
+  (`pyodide.worker.ts`, created lazily by `runner.ts` on the first Run click; Pyodide is loaded from the jsDelivr CDN,
+  version pinned in the worker). Packages are loaded from the snippet's imports; matplotlib figures come back as PNGs.
+  Snippets must run both in Pyodide and in a normal Python install (numpy, scipy, pandas, matplotlib, statsmodels).
 - **Theme**: CSS custom properties in `src/app.css` for light and dark (OS preference + `data-theme` toggle). Chart
   colours are `--series-1…8` in fixed order (validated colour-blind-safe palette): series-1 = blue = group A / main
   series, series-2 = orange = group B. Use tokens, never raw hex, in components.
