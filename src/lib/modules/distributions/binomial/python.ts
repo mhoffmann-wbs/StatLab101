@@ -1,0 +1,49 @@
+export type Mode = 'le' | 'ge' | 'eq';
+
+export interface Params {
+	n: number;
+	p: number;
+	k: number;
+	mode: Mode;
+	seed: number;
+}
+
+const PROB = {
+	le: { expr: 'dist.cdf(k)', label: 'P(X <= k)', lo: '0', hi: 'k' },
+	ge: { expr: 'dist.sf(k - 1)', label: 'P(X >= k)', lo: 'k', hi: 'n' },
+	eq: { expr: 'dist.pmf(k)', label: 'P(X = k)', lo: 'k', hi: 'k' }
+} as const;
+
+export const python = ({ n, p, k, mode, seed }: Params) => `import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+
+rng = np.random.default_rng(seed=${seed})
+n = ${n}        # shots per session
+p = ${p}      # probability of a hit
+k = ${k}        # k for the probability calculator
+dist = stats.binom(n, p)
+
+# Theoretical probabilities P(X = k) for k = 0..n
+ks = np.arange(n + 1)
+pmf = dist.pmf(ks)
+
+# Simulate 1 000 sessions: each one counts the hits in n shots
+sessions = rng.binomial(n, p, size=1000)
+freq = np.bincount(sessions, minlength=n + 1) / len(sessions)
+
+print(f"Theory:    mean = {dist.mean():.3f}, sd = {dist.std():.3f}")
+print(f"Simulated: mean = {sessions.mean():.3f}, sd = {sessions.std(ddof=1):.3f}")
+print(f"${PROB[mode].label} with k = {k}: {${PROB[mode].expr}:.4f}")
+
+# Bars = simulated shares, dots = theory
+plt.axvspan(dist.mean() - dist.std(), dist.mean() + dist.std(), color="grey", alpha=0.15, label="mean ± sd")
+plt.axvspan(${PROB[mode].lo} - 0.5, ${PROB[mode].hi} + 0.5, color="orange", alpha=0.25, label="${PROB[mode].label}")
+plt.bar(ks, freq, alpha=0.6, label="simulated (1 000 sessions)")
+plt.plot(ks, pmf, "o", color="black", markersize=4, label="theory")
+plt.axvline(dist.mean(), linestyle="--", color="grey")
+plt.xlabel("number of hits k")
+plt.ylabel("probability")
+plt.legend()
+plt.show()
+`;
