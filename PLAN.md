@@ -129,11 +129,11 @@ Distribution explorer, binomial, normal (68–95–99.7), Poisson (arrivals anim
 Mean/median/mode with draggable dot plot, spread, quantiles, outliers, correlation.
 New primitive: DraggablePoints.
 
-### Phase 7 – Probability (chapter 2)
+### Phase 7 – Probability (chapter 2) ✅ (2026-11-13)
 
 Dice/coins/cards, conditional probability & independence, Bayes (medical test with an icon array), combinatorics.
 
-### Phase 8 – Relationships & models (chapter 6)
+### Phase 8 – Relationships & models (chapter 6) ✅ (2026-11-13)
 
 Covariance vs. correlation, regression with draggable points and residuals, residual analysis, multicollinearity, Simpson's paradox.
 
