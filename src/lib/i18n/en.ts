@@ -16,6 +16,7 @@ export default {
 	'chapter.countOne': '1 module',
 	'module.tryThis': 'Try this',
 	'module.content': 'Interactive explanation',
+	'module.related': 'Related modules',
 	'python.show': 'Show Python code',
 	'python.copy': 'Copy',
 	'python.copied': 'Copied!',

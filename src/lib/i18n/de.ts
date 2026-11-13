@@ -18,6 +18,7 @@ export default {
 	'chapter.countOne': '1 Modul',
 	'module.tryThis': 'Probier es aus',
 	'module.content': 'Interaktive Erklärung',
+	'module.related': 'Verwandte Module',
 	'python.show': 'Python-Code anzeigen',
 	'python.copy': 'Kopieren',
 	'python.copied': 'Kopiert!',

@@ -9,5 +9,6 @@ export default {
 	summary: {
 		en: 'Why a positive result from a good test can still mean a low chance of having a rare condition – seen with 1,000 people and natural frequencies.',
 		de: 'Warum ein positives Ergebnis eines guten Tests bei einer seltenen Erkrankung trotzdem oft heißt, dass sie unwahrscheinlich ist – gezeigt an 1.000 Personen und natürlichen Häufigkeiten.'
-	}
+	},
+	related: ['probability/conditional-probability', 'inference/errors-and-power']
 } satisfies ModuleMetaInput;

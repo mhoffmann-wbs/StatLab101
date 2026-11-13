@@ -6,5 +6,10 @@ export default {
 	summary: {
 		en: 'A variant can win in every segment and still lose overall when the segments get unequal shares of traffic.',
 		de: 'Eine Variante kann in jedem Segment gewinnen und insgesamt trotzdem verlieren, wenn die Segmente ungleich viel Traffic bekommen.'
-	}
+	},
+	related: [
+		'ab-testing/conversion-simulator',
+		'inference/sampling-bias',
+		'probability/conditional-probability'
+	]
 } satisfies ModuleMetaInput;

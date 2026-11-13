@@ -6,5 +6,6 @@ export default {
 	summary: {
 		en: 'Flip a coin again and again and watch the share of heads settle down.',
 		de: 'Wirf immer wieder eine Münze und beobachte, wie sich der Anteil von Kopf einpendelt.'
-	}
+	},
+	related: ['probability/basic-probability', 'distributions/central-limit-theorem']
 } satisfies ModuleMetaInput;

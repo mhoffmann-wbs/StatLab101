@@ -5,7 +5,8 @@ import {
 	getModule,
 	loadContent,
 	modules,
-	readingOrder
+	readingOrder,
+	relatedOf
 } from '#lib/modules/registry.ts';
 import type { EntryGenerator, PageLoad } from './$types';
 
@@ -23,6 +24,7 @@ export const load: PageLoad = async ({ params, parent }) => {
 		meta,
 		chapter,
 		Content: await loadContent(meta, lang),
+		related: relatedOf(meta),
 		prev: readingOrder[i - 1],
 		next: readingOrder[i + 1]
 	};

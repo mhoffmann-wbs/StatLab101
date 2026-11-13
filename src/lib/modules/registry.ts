@@ -8,6 +8,8 @@ export interface ModuleMetaInput {
 	order: number;
 	title: Localized;
 	summary: Localized;
+	/** Other modules worth visiting next, as 'chapter/slug'. */
+	related?: string[];
 }
 
 export interface ModuleMeta extends ModuleMetaInput {
@@ -30,6 +32,23 @@ export const modules: ModuleMeta[] = Object.entries(metaFiles)
 		return { ...meta, chapter, slug };
 	})
 	.sort((a, b) => a.order - b.order);
+
+// Fail the build early if a 'related' entry points to a module that doesn't exist.
+for (const m of modules) {
+	for (const r of m.related ?? []) {
+		const [chapter, slug] = r.split('/');
+		if (!modules.some((o) => o.chapter === chapter && o.slug === slug)) {
+			throw new Error(`Module ${m.chapter}/${m.slug} lists unknown related module "${r}"`);
+		}
+	}
+}
+
+export function relatedOf(m: ModuleMeta): ModuleMeta[] {
+	return (m.related ?? []).flatMap((r) => {
+		const [chapter, slug] = r.split('/');
+		return modules.filter((o) => o.chapter === chapter && o.slug === slug);
+	});
+}
 
 export function modulesOf(chapter: string): ModuleMeta[] {
 	return modules.filter((m) => m.chapter === chapter);

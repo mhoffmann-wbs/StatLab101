@@ -24,6 +24,22 @@
 		<Content />
 	</div>
 
+	{#if data.related.length}
+		<section class="related">
+			<h2>{t(lang, 'module.related')}</h2>
+			<ul>
+				{#each data.related as r (r.chapter + r.slug)}
+					<li>
+						<a class="panel" href={moduleHref(lang, r.chapter, r.slug)}>
+							<strong>{r.title[lang]}</strong>
+							<span>{r.summary[lang]}</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+
 	<nav class="pager">
 		{#if data.prev}
 			<a href={moduleHref(lang, data.prev.chapter, data.prev.slug)}>
@@ -57,6 +73,40 @@
 	}
 	.content :global(h2) {
 		margin-top: 2rem;
+	}
+	.related {
+		margin-top: 3rem;
+	}
+	.related h2 {
+		font-size: 1.1rem;
+		margin: 0 0 0.75rem;
+	}
+	.related ul {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		gap: 0.75rem;
+	}
+	.related a {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		height: 100%;
+		color: inherit;
+		text-decoration: none;
+		padding: 0.75rem 0.9rem;
+	}
+	.related a:hover {
+		border-color: var(--accent);
+	}
+	.related strong {
+		color: var(--accent);
+	}
+	.related span {
+		font-size: 0.88rem;
+		color: var(--ink-2);
 	}
 	.pager {
 		display: flex;
