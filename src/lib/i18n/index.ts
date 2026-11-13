@@ -20,10 +20,12 @@ export function currentLang(): Lang {
 	return l && isLang(l) ? l : 'en';
 }
 
-/** Locale-aware number formatting (decimal comma in German). */
+/** Locale-aware number formatting (decimal comma in German) with a typographic minus sign. */
 export function fmt(lang: Lang, value: number, digits = 2): string {
-	return value.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US', {
-		minimumFractionDigits: digits,
-		maximumFractionDigits: digits
-	});
+	return value
+		.toLocaleString(lang === 'de' ? 'de-DE' : 'en-US', {
+			minimumFractionDigits: digits,
+			maximumFractionDigits: digits
+		})
+		.replace('-', '−');
 }

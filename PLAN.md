@@ -99,7 +99,7 @@ Each phase ends with a deployable state.
 - [x] `ui/`: NumberInput (accepts decimal comma), SegmentedControl
 - Deferred: a generic PlayControls component. Build it when the second animated module needs it.
 
-### Phase 2 – A/B testing chapter
+### Phase 2 – A/B testing chapter ✅ (2026-11-13)
 
 Modules in this order (each one shippable by itself):
 
@@ -107,8 +107,8 @@ Modules in this order (each one shippable by itself):
 2. ✅ Null distribution & p-value (a light hypothesis-testing view that the simulator links to)
 3. ✅ Sample size & power calculator + power curve
 4. ✅ Peeking / early stopping (many A/A runs, false positive rate vs. how often you look)
-5. Continuous metrics: Welch t-test on skewed revenue data
-6. Chi-square for multiple variants
+5. ✅ Continuous metrics: Welch t-test on skewed revenue data
+6. ✅ Chi-square for multiple variants
 
 ### Phase 3 – Runnable Python
 
