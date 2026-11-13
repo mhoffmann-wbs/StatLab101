@@ -1,0 +1,43 @@
+<script>
+	import Simulation from './Simulation.svelte';
+	import TryThis from '#lib/ui/TryThis.svelte';
+	import Formula from '#lib/ui/Formula.svelte';
+</script>
+
+"The average salary" can mean very different things. Add up all salaries and divide by the number of people and you get
+the mean. Line everyone up by pay and take the person in the middle and you get the median. The most common salary is
+the mode. For tidy data they agree, but one extreme value can pull them apart.
+
+<Simulation />
+
+<TryThis>
+
+- Press **Add the CEO** and compare the mean and the median with the start data. Which one jumped, and by how much?
+- Press **Reset**, then drag one dot far to the right. Which of the three lines follows it, which one hardly moves?
+- Look at the sorted list. With 15 employees the median is the 8th value. Add one salary so that n is 16: how does the
+  median change, and what is it now made of?
+- Build two clusters, for example five low and five high salaries with nothing in between. Is the mean a typical salary
+  here? Is the median?
+- Remove salaries until every value occurs only once. What happens to the mode? Why is the mode more useful for
+  categories or shoe sizes than for salaries in euros?
+
+</TryThis>
+
+## Three ways to say "typical"
+
+The mean is the sum divided by the number of values. The median is the middle value of the sorted data, or the average
+of the two middle values when n is even:
+
+<Formula tex={String.raw`\bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i, \qquad \tilde{x} = \begin{cases} x_{((n+1)/2)} & n \text{ odd} \\ \dfrac{x_{(n/2)} + x_{(n/2+1)}}{2} & n \text{ even} \end{cases}`} />
+
+Here x₍₁₎ ≤ x₍₂₎ ≤ … ≤ x₍ₙ₎ are the sorted values. The mode is the value that occurs most often. There can be several
+modes, or none if every value occurs only once.
+
+Every value enters the mean with the same weight, so a single huge value shifts it a lot. The median only depends on
+the order of the values: it does not matter how far the largest one is from the rest. The mode ignores size
+altogether and only counts.
+
+## Takeaway
+
+The mean is sensitive to extreme values, the median is robust. For skewed data such as incomes, report the median, or
+both. Use the mode when you want the most common value, especially for categories and counts.
