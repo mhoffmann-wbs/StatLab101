@@ -137,12 +137,12 @@ Dice/coins/cards, conditional probability & independence, Bayes (medical test wi
 
 Covariance vs. correlation, regression with draggable points and residuals, residual analysis, multicollinearity, Simpson's paradox.
 
-### Phase 9 – Polish (in progress)
+### Phase 9 – Polish ✅ (2026-11-13; sitemap open)
 
 - [x] Accessibility: axe-core audit of all pages (EN/DE, light/dark) at zero violations; keyboard drag; AA text colours
 - [x] Mobile layout (checked at narrow width per module)
 - [x] "Next / previous module" navigation and "related modules" cards (`related` in meta.ts, validated at build)
-- [ ] Glossary with cross-links
+- [x] Glossary with cross-links (54 terms, search, A–Z index, links to modules; validated at build)
 - [x] Performance pass: ~56 KB gz JS preloaded per page; KaTeX/highlight.js (~90 KB gz) load with module content; formulas are prerendered
 - [x] SEO meta per language (title, description, Open Graph via `PageMeta`) – sitemap still open until the final URL is known
 

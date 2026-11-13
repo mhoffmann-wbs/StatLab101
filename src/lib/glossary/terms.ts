@@ -1,0 +1,594 @@
+import type { Localized } from '#lib/i18n/langs.ts';
+import { getModule } from '#lib/modules/registry.ts';
+
+export interface GlossaryTerm {
+	/** Stable kebab-case id; used as the anchor (`/glossary/#p-value`). */
+	id: string;
+	term: Localized;
+	definition: Localized;
+	/** Modules that explain the term, as 'chapter/slug' (1–3). */
+	modules: string[];
+	/** Ids of related terms. */
+	see?: string[];
+}
+
+export const terms: GlossaryTerm[] = [
+	// Descriptive statistics
+	{
+		id: 'mean',
+		term: { en: 'Mean', de: 'Mittelwert' },
+		definition: {
+			en: 'The sum of all values divided by their number. It uses every value, so a few extreme values can pull it far from the typical case.',
+			de: 'Die Summe aller Werte geteilt durch ihre Anzahl. Er nutzt jeden Wert, daher können wenige Extremwerte ihn weit vom typischen Fall wegziehen.'
+		},
+		modules: ['descriptive/center'],
+		see: ['median', 'mode', 'outlier']
+	},
+	{
+		id: 'median',
+		term: { en: 'Median', de: 'Median' },
+		definition: {
+			en: 'The middle value of the sorted data: half of the values are smaller and half are larger. It barely reacts to outliers.',
+			de: 'Der mittlere Wert der sortierten Daten: Die Hälfte der Werte ist kleiner, die andere Hälfte größer. Er reagiert kaum auf Ausreißer.'
+		},
+		modules: ['descriptive/center', 'descriptive/quantiles'],
+		see: ['mean', 'quantile', 'outlier']
+	},
+	{
+		id: 'mode',
+		term: { en: 'Mode', de: 'Modus' },
+		definition: {
+			en: 'The most frequent value in the data. For continuous data it is the peak of the distribution.',
+			de: 'Der häufigste Wert in den Daten. Bei stetigen Daten ist es der Gipfel der Verteilung.'
+		},
+		modules: ['descriptive/center'],
+		see: ['mean', 'median']
+	},
+	{
+		id: 'variance',
+		term: { en: 'Variance', de: 'Varianz' },
+		definition: {
+			en: 'The average squared distance of the values from their mean. It measures spread, but in squared units.',
+			de: 'Der mittlere quadrierte Abstand der Werte von ihrem Mittelwert. Sie misst die Streuung, jedoch in quadrierten Einheiten.'
+		},
+		modules: ['descriptive/spread'],
+		see: ['standard-deviation', 'mean']
+	},
+	{
+		id: 'standard-deviation',
+		term: { en: 'Standard deviation', de: 'Standardabweichung' },
+		definition: {
+			en: 'The square root of the variance. It describes the typical distance of a value from the mean, in the same unit as the data.',
+			de: 'Die Quadratwurzel der Varianz. Sie beschreibt den typischen Abstand eines Werts vom Mittelwert, in der Einheit der Daten.'
+		},
+		modules: ['descriptive/spread'],
+		see: ['variance', 'standard-error', 'z-score']
+	},
+	{
+		id: 'quantile',
+		term: { en: 'Quantile / percentile', de: 'Quantil / Perzentil' },
+		definition: {
+			en: 'The p-quantile is the value below which a share p of the data lies; percentiles are quantiles expressed in percent. The median is the 50th percentile.',
+			de: 'Das p-Quantil ist der Wert, unter dem ein Anteil p der Daten liegt; Perzentile sind Quantile in Prozent. Der Median ist das 50. Perzentil.'
+		},
+		modules: ['descriptive/quantiles'],
+		see: ['median', 'iqr']
+	},
+	{
+		id: 'iqr',
+		term: { en: 'Interquartile range (IQR)', de: 'Interquartilsabstand (IQR)' },
+		definition: {
+			en: 'The distance between the first and third quartile (25th and 75th percentile). It covers the middle half of the data and is robust against outliers.',
+			de: 'Der Abstand zwischen dem ersten und dritten Quartil (25. und 75. Perzentil). Er umfasst die mittlere Hälfte der Daten und ist robust gegenüber Ausreißern.'
+		},
+		modules: ['descriptive/quantiles', 'descriptive/outliers'],
+		see: ['quantile', 'outlier']
+	},
+	{
+		id: 'outlier',
+		term: { en: 'Outlier', de: 'Ausreißer' },
+		definition: {
+			en: 'A value that lies far away from the rest of the data. It can be an error or a genuinely interesting observation, so look at it before deciding what to do.',
+			de: 'Ein Wert, der weit vom Rest der Daten entfernt liegt. Er kann ein Fehler oder eine echt interessante Beobachtung sein, schau ihn dir also an, bevor du entscheidest.'
+		},
+		modules: ['descriptive/outliers'],
+		see: ['iqr', 'mean', 'median']
+	},
+	{
+		id: 'correlation',
+		term: { en: 'Correlation', de: 'Korrelation' },
+		definition: {
+			en: 'A unit-free measure of the strength and direction of a linear relationship between two variables, between −1 and +1. Correlation alone does not show that one variable causes the other.',
+			de: 'Ein einheitenfreies Maß für Stärke und Richtung eines linearen Zusammenhangs zweier Variablen, zwischen −1 und +1. Korrelation allein zeigt nicht, dass eine Variable die andere verursacht.'
+		},
+		modules: ['descriptive/correlation', 'models/covariance-vs-correlation'],
+		see: ['covariance', 'confounder', 'regression']
+	},
+	{
+		id: 'covariance',
+		term: { en: 'Covariance', de: 'Kovarianz' },
+		definition: {
+			en: 'The average product of the deviations of two variables from their means. It is positive when they tend to move together, but its size depends on the units.',
+			de: 'Das mittlere Produkt der Abweichungen zweier Variablen von ihren Mittelwerten. Sie ist positiv, wenn beide tendenziell gemeinsam steigen, ihre Größe hängt aber von den Einheiten ab.'
+		},
+		modules: ['models/covariance-vs-correlation'],
+		see: ['correlation']
+	},
+	// Probability
+	{
+		id: 'probability',
+		term: { en: 'Probability', de: 'Wahrscheinlichkeit' },
+		definition: {
+			en: 'A number between 0 and 1 describing how likely an event is. For equally likely outcomes it is the number of favourable outcomes divided by the number of all outcomes.',
+			de: 'Eine Zahl zwischen 0 und 1, die angibt, wie wahrscheinlich ein Ereignis ist. Bei gleich wahrscheinlichen Ergebnissen ist es die Anzahl der günstigen Ergebnisse geteilt durch die Anzahl aller Ergebnisse.'
+		},
+		modules: ['probability/basic-probability'],
+		see: ['conditional-probability', 'law-of-large-numbers']
+	},
+	{
+		id: 'combinatorics',
+		term: { en: 'Combinatorics', de: 'Kombinatorik' },
+		definition: {
+			en: 'The art of counting possibilities, for example orderings (permutations) and selections (combinations). It underlies many probability calculations, such as the binomial coefficient.',
+			de: 'Die Lehre vom Abzählen von Möglichkeiten, etwa von Anordnungen (Permutationen) und Auswahlen (Kombinationen). Sie liegt vielen Wahrscheinlichkeitsberechnungen zugrunde, etwa dem Binomialkoeffizienten.'
+		},
+		modules: ['probability/combinatorics'],
+		see: ['probability', 'binomial-distribution']
+	},
+	{
+		id: 'conditional-probability',
+		term: { en: 'Conditional probability', de: 'Bedingte Wahrscheinlichkeit' },
+		definition: {
+			en: 'The probability of an event A given that another event B has occurred, written P(A | B). It is the probability of both together divided by P(B).',
+			de: 'Die Wahrscheinlichkeit eines Ereignisses A unter der Bedingung, dass ein anderes Ereignis B eingetreten ist, geschrieben P(A | B). Sie ist die Wahrscheinlichkeit von beiden zusammen geteilt durch P(B).'
+		},
+		modules: ['probability/conditional-probability'],
+		see: ['independence', 'bayes-theorem']
+	},
+	{
+		id: 'independence',
+		term: { en: 'Independence', de: 'Unabhängigkeit' },
+		definition: {
+			en: 'Two events are independent if knowing that one occurred does not change the probability of the other: P(A | B) = P(A). Then P(A and B) = P(A) · P(B).',
+			de: 'Zwei Ereignisse sind unabhängig, wenn das Wissen, dass das eine eingetreten ist, die Wahrscheinlichkeit des anderen nicht ändert: P(A | B) = P(A). Dann gilt P(A und B) = P(A) · P(B).'
+		},
+		modules: ['probability/conditional-probability'],
+		see: ['conditional-probability']
+	},
+	{
+		id: 'bayes-theorem',
+		term: { en: "Bayes' theorem", de: 'Satz von Bayes' },
+		definition: {
+			en: 'A rule for reversing a conditional probability: P(A | B) = P(B | A) · P(A) / P(B). It updates a prior probability with new evidence.',
+			de: 'Eine Regel, um eine bedingte Wahrscheinlichkeit umzukehren: P(A | B) = P(B | A) · P(A) / P(B). Sie aktualisiert eine Ausgangswahrscheinlichkeit mit neuer Evidenz.'
+		},
+		modules: ['probability/bayes'],
+		see: ['conditional-probability', 'base-rate', 'sensitivity', 'specificity']
+	},
+	{
+		id: 'sensitivity',
+		term: { en: 'Sensitivity', de: 'Sensitivität' },
+		definition: {
+			en: 'The probability that a test is positive for someone who has the condition (true positive rate).',
+			de: 'Die Wahrscheinlichkeit, dass ein Test bei jemandem mit der Erkrankung positiv ausfällt (Richtig-positiv-Rate).'
+		},
+		modules: ['probability/bayes'],
+		see: ['specificity', 'base-rate', 'bayes-theorem']
+	},
+	{
+		id: 'specificity',
+		term: { en: 'Specificity', de: 'Spezifität' },
+		definition: {
+			en: 'The probability that a test is negative for someone who does not have the condition (true negative rate).',
+			de: 'Die Wahrscheinlichkeit, dass ein Test bei jemandem ohne die Erkrankung negativ ausfällt (Richtig-negativ-Rate).'
+		},
+		modules: ['probability/bayes'],
+		see: ['sensitivity', 'base-rate', 'bayes-theorem']
+	},
+	{
+		id: 'base-rate',
+		term: { en: 'Base rate (prevalence)', de: 'Basisrate (Prävalenz)' },
+		definition: {
+			en: 'The share of a population that has the condition before any test is done. When it is low, even an accurate test produces many false positives among its positive results.',
+			de: 'Der Anteil der Grundgesamtheit, der die Erkrankung hat, bevor ein Test gemacht wird. Ist sie niedrig, enthalten selbst bei einem genauen Test die positiven Ergebnisse viele falsch positive.'
+		},
+		modules: ['probability/bayes'],
+		see: ['bayes-theorem', 'sensitivity', 'specificity']
+	},
+	// Distributions
+	{
+		id: 'distribution',
+		term: { en: 'Probability distribution', de: 'Wahrscheinlichkeitsverteilung' },
+		definition: {
+			en: 'A description of which values a random quantity can take and how likely each value (or range of values) is. Its shape can be symmetric, skewed or have several peaks.',
+			de: 'Eine Beschreibung, welche Werte eine Zufallsgröße annehmen kann und wie wahrscheinlich jeder Wert (oder Wertebereich) ist. Ihre Form kann symmetrisch, schief oder mehrgipfelig sein.'
+		},
+		modules: ['distributions/distribution-explorer'],
+		see: ['normal-distribution', 'binomial-distribution', 'poisson-distribution']
+	},
+	{
+		id: 'binomial-distribution',
+		term: { en: 'Binomial distribution', de: 'Binomialverteilung' },
+		definition: {
+			en: 'The distribution of the number of successes in n independent trials that each succeed with the same probability p. A single trial is called a Bernoulli trial.',
+			de: 'Die Verteilung der Anzahl der Erfolge in n unabhängigen Versuchen, die jeweils mit derselben Wahrscheinlichkeit p gelingen. Ein einzelner Versuch heißt Bernoulli-Versuch.'
+		},
+		modules: ['distributions/binomial'],
+		see: ['combinatorics', 'conversion-rate', 'normal-distribution']
+	},
+	{
+		id: 'normal-distribution',
+		term: { en: 'Normal distribution', de: 'Normalverteilung' },
+		definition: {
+			en: 'The symmetric bell-shaped distribution described by its mean μ and standard deviation σ. About 68 % of values lie within one σ of the mean and about 95 % within two.',
+			de: 'Die symmetrische glockenförmige Verteilung, beschrieben durch Mittelwert μ und Standardabweichung σ. Etwa 68 % der Werte liegen innerhalb von einem σ um den Mittelwert, etwa 95 % innerhalb von zwei.'
+		},
+		modules: ['distributions/normal'],
+		see: ['z-score', 'central-limit-theorem', 'standard-deviation']
+	},
+	{
+		id: 'poisson-distribution',
+		term: { en: 'Poisson distribution', de: 'Poisson-Verteilung' },
+		definition: {
+			en: 'The distribution of the number of events in a fixed period when events occur independently at a constant average rate λ. Its mean and its variance are both λ.',
+			de: 'Die Verteilung der Anzahl von Ereignissen in einem festen Zeitraum, wenn die Ereignisse unabhängig mit konstanter mittlerer Rate λ eintreten. Ihr Mittelwert und ihre Varianz sind beide λ.'
+		},
+		modules: ['distributions/poisson'],
+		see: ['binomial-distribution']
+	},
+	{
+		id: 'z-score',
+		term: { en: 'z-score', de: 'z-Wert' },
+		definition: {
+			en: 'The number of standard deviations a value lies above (positive) or below (negative) the mean: z = (x − μ) / σ. It makes values from different scales comparable.',
+			de: 'Die Anzahl der Standardabweichungen, die ein Wert über (positiv) oder unter (negativ) dem Mittelwert liegt: z = (x − μ) / σ. Er macht Werte unterschiedlicher Skalen vergleichbar.'
+		},
+		modules: ['distributions/normal'],
+		see: ['normal-distribution', 'standard-deviation', 'z-test']
+	},
+	{
+		id: 'central-limit-theorem',
+		term: { en: 'Central Limit Theorem', de: 'Zentraler Grenzwertsatz' },
+		definition: {
+			en: 'For large samples, the distribution of the sample mean is approximately normal, whatever the shape of the underlying data (given a finite variance). Its spread shrinks with the square root of the sample size.',
+			de: 'Bei großen Stichproben ist die Verteilung des Stichprobenmittelwerts näherungsweise normalverteilt, unabhängig von der Form der zugrunde liegenden Daten (bei endlicher Varianz). Ihre Streuung nimmt mit der Wurzel des Stichprobenumfangs ab.'
+		},
+		modules: ['distributions/central-limit-theorem'],
+		see: ['standard-error', 'normal-distribution', 'law-of-large-numbers']
+	},
+	{
+		id: 'law-of-large-numbers',
+		term: { en: 'Law of Large Numbers', de: 'Gesetz der großen Zahlen' },
+		definition: {
+			en: 'As the number of independent observations grows, their average gets closer to the true expected value. It says nothing about short runs evening out.',
+			de: 'Mit wachsender Zahl unabhängiger Beobachtungen nähert sich ihr Durchschnitt dem wahren Erwartungswert. Es sagt nichts darüber, dass sich kurze Serien ausgleichen.'
+		},
+		modules: ['inference/law-of-large-numbers'],
+		see: ['central-limit-theorem', 'probability']
+	},
+	// Inference
+	{
+		id: 'population',
+		term: { en: 'Population', de: 'Grundgesamtheit' },
+		definition: {
+			en: 'The complete group you want to learn about, such as all users of a website. Its characteristics (parameters) are usually unknown.',
+			de: 'Die vollständige Gruppe, über die du etwas lernen willst, etwa alle Nutzer einer Website. Ihre Kennzahlen (Parameter) sind meist unbekannt.'
+		},
+		modules: ['inference/population-vs-sample'],
+		see: ['sample', 'sampling-bias']
+	},
+	{
+		id: 'sample',
+		term: { en: 'Sample', de: 'Stichprobe' },
+		definition: {
+			en: 'The part of the population you actually observe. Statistics computed from it, such as the sample mean, estimate the population parameters and vary from sample to sample.',
+			de: 'Der Teil der Grundgesamtheit, den du tatsächlich beobachtest. Daraus berechnete Kennzahlen wie der Stichprobenmittelwert schätzen die Parameter der Grundgesamtheit und schwanken von Stichprobe zu Stichprobe.'
+		},
+		modules: ['inference/population-vs-sample'],
+		see: ['population', 'sample-size', 'standard-error']
+	},
+	{
+		id: 'sampling-bias',
+		term: { en: 'Sampling bias', de: 'Verzerrte Stichprobe (Sampling Bias)' },
+		definition: {
+			en: 'A systematic error that arises when some members of the population are more likely to be sampled than others. A larger sample does not remove it.',
+			de: 'Ein systematischer Fehler, der entsteht, wenn manche Mitglieder der Grundgesamtheit eher in die Stichprobe gelangen als andere. Ein größerer Stichprobenumfang beseitigt ihn nicht.'
+		},
+		modules: ['inference/sampling-bias'],
+		see: ['population', 'sample', 'randomization']
+	},
+	{
+		id: 'standard-error',
+		term: { en: 'Standard error', de: 'Standardfehler' },
+		definition: {
+			en: 'The standard deviation of an estimate across repeated samples. For a mean it is σ / √n, so quadrupling the sample size halves it.',
+			de: 'Die Standardabweichung einer Schätzung über wiederholte Stichproben. Beim Mittelwert beträgt er σ / √n, vervierfachst du den Stichprobenumfang, halbiert er sich.'
+		},
+		modules: ['distributions/central-limit-theorem', 'inference/confidence-intervals'],
+		see: ['standard-deviation', 'confidence-interval', 'central-limit-theorem']
+	},
+	{
+		id: 'confidence-interval',
+		term: { en: 'Confidence interval', de: 'Konfidenzintervall' },
+		definition: {
+			en: 'A range computed from a sample so that, over many repeated samples, a chosen share (for example 95 %) of such intervals contains the true parameter. A single interval either contains it or not.',
+			de: 'Ein aus einer Stichprobe berechneter Bereich, sodass über viele wiederholte Stichproben ein gewählter Anteil (zum Beispiel 95 %) solcher Intervalle den wahren Parameter enthält. Ein einzelnes Intervall enthält ihn entweder oder nicht.'
+		},
+		modules: ['inference/confidence-intervals'],
+		see: ['standard-error', 'significance-level', 'sample-size']
+	},
+	{
+		id: 'hypothesis',
+		term: { en: 'Hypothesis test', de: 'Hypothesentest' },
+		definition: {
+			en: 'A procedure that checks whether data are surprising under a stated assumption (the null hypothesis) and, if so, favours the alternative hypothesis.',
+			de: 'Ein Verfahren, das prüft, ob die Daten unter einer festgelegten Annahme (der Nullhypothese) überraschend sind, und in diesem Fall die Alternativhypothese stützt.'
+		},
+		modules: ['inference/hypothesis-testing'],
+		see: ['null-hypothesis', 'p-value', 'significance-level']
+	},
+	{
+		id: 'null-hypothesis',
+		term: { en: 'Null hypothesis (H₀)', de: 'Nullhypothese (H₀)' },
+		definition: {
+			en: 'The default assumption that is tested, usually "no effect" or "no difference". The alternative hypothesis (H₁) states that there is one.',
+			de: 'Die getestete Standardannahme, meist „kein Effekt“ oder „kein Unterschied“. Die Alternativhypothese (H₁) behauptet, dass es einen gibt.'
+		},
+		modules: ['inference/hypothesis-testing'],
+		see: ['hypothesis', 'p-value', 'type-i-error']
+	},
+	{
+		id: 'p-value',
+		term: { en: 'p-value', de: 'p-Wert' },
+		definition: {
+			en: 'The probability of a result at least as extreme as the one observed, if the null hypothesis were true. It is not the probability that the null hypothesis is true, and it does not measure the size of an effect.',
+			de: 'Die Wahrscheinlichkeit für ein mindestens so extremes Ergebnis wie das beobachtete, wenn die Nullhypothese gilt. Sie ist nicht die Wahrscheinlichkeit, dass die Nullhypothese stimmt, und sagt nichts über die Größe eines Effekts.'
+		},
+		modules: ['ab-testing/p-value', 'inference/hypothesis-testing'],
+		see: ['null-hypothesis', 'significance-level', 'peeking']
+	},
+	{
+		id: 'significance-level',
+		term: { en: 'Significance level (α)', de: 'Signifikanzniveau (α)' },
+		definition: {
+			en: 'The threshold, fixed before the test, below which a p-value counts as significant. It equals the accepted probability of a Type I error when the null hypothesis is true.',
+			de: 'Die vor dem Test festgelegte Schwelle, unterhalb derer ein p-Wert als signifikant gilt. Sie entspricht der akzeptierten Wahrscheinlichkeit eines Fehlers 1. Art, wenn die Nullhypothese gilt.'
+		},
+		modules: ['inference/hypothesis-testing', 'inference/errors-and-power'],
+		see: ['p-value', 'type-i-error', 'confidence-interval']
+	},
+	{
+		id: 'type-i-error',
+		term: { en: 'Type I error', de: 'Fehler 1. Art' },
+		definition: {
+			en: 'Rejecting the null hypothesis although it is true (a false alarm). Its probability is the significance level α.',
+			de: 'Die Nullhypothese wird abgelehnt, obwohl sie stimmt (ein Fehlalarm). Seine Wahrscheinlichkeit ist das Signifikanzniveau α.'
+		},
+		modules: ['inference/errors-and-power'],
+		see: ['type-ii-error', 'significance-level', 'multiple-testing']
+	},
+	{
+		id: 'type-ii-error',
+		term: { en: 'Type II error', de: 'Fehler 2. Art' },
+		definition: {
+			en: 'Failing to reject the null hypothesis although a real effect exists (a missed discovery). Its probability is usually called β.',
+			de: 'Die Nullhypothese wird nicht abgelehnt, obwohl ein echter Effekt existiert (eine verpasste Entdeckung). Seine Wahrscheinlichkeit wird meist β genannt.'
+		},
+		modules: ['inference/errors-and-power'],
+		see: ['type-i-error', 'power']
+	},
+	{
+		id: 'power',
+		term: { en: 'Power', de: 'Power (Trennschärfe)' },
+		definition: {
+			en: 'The probability that a test detects a real effect of a given size, equal to 1 − β. It grows with the sample size, the effect size and α.',
+			de: 'Die Wahrscheinlichkeit, dass ein Test einen echten Effekt gegebener Größe entdeckt, gleich 1 − β. Sie wächst mit Stichprobengröße, Effektgröße und α.'
+		},
+		modules: ['inference/errors-and-power', 'ab-testing/sample-size'],
+		see: ['type-ii-error', 'sample-size', 'mde']
+	},
+	// A/B testing
+	{
+		id: 'sample-size',
+		term: { en: 'Sample size', de: 'Stichprobengröße' },
+		definition: {
+			en: 'The number of observations (for example visitors per variant). The size needed depends on the baseline rate, the minimum detectable effect, α and the desired power.',
+			de: 'Die Anzahl der Beobachtungen (zum Beispiel Besucher pro Variante). Die nötige Größe hängt von der Basisrate, dem minimal nachweisbaren Effekt, α und der gewünschten Power ab.'
+		},
+		modules: ['ab-testing/sample-size'],
+		see: ['power', 'mde', 'standard-error']
+	},
+	{
+		id: 'mde',
+		term: {
+			en: 'Minimum detectable effect (MDE)',
+			de: 'Minimal nachweisbarer Effekt (MDE)'
+		},
+		definition: {
+			en: 'The smallest effect you want your test to be able to detect with the chosen power. A smaller MDE needs a much larger sample.',
+			de: 'Der kleinste Effekt, den dein Test mit der gewählten Power nachweisen können soll. Ein kleinerer MDE erfordert eine deutlich größere Stichprobe.'
+		},
+		modules: ['ab-testing/sample-size'],
+		see: ['sample-size', 'power']
+	},
+	{
+		id: 'ab-test',
+		term: { en: 'A/B test', de: 'A/B-Test' },
+		definition: {
+			en: 'A controlled experiment that randomly assigns users to version A or B and compares an outcome between the groups to judge whether the change has an effect.',
+			de: 'Ein kontrolliertes Experiment, das Nutzer zufällig Variante A oder B zuteilt und ein Ergebnis zwischen den Gruppen vergleicht, um zu beurteilen, ob die Änderung wirkt.'
+		},
+		modules: ['ab-testing/conversion-simulator'],
+		see: ['randomization', 'conversion-rate', 'z-test']
+	},
+	{
+		id: 'conversion-rate',
+		term: { en: 'Conversion rate', de: 'Conversion-Rate' },
+		definition: {
+			en: 'The share of visitors who complete a desired action, such as a purchase. The number of conversions among n visitors is binomially distributed.',
+			de: 'Der Anteil der Besucher, die eine gewünschte Aktion ausführen, etwa einen Kauf. Die Zahl der Conversions unter n Besuchern ist binomialverteilt.'
+		},
+		modules: ['ab-testing/conversion-simulator'],
+		see: ['ab-test', 'binomial-distribution', 'z-test']
+	},
+	{
+		id: 'randomization',
+		term: { en: 'Randomization', de: 'Randomisierung' },
+		definition: {
+			en: 'Assigning units to groups by chance. On average it makes the groups alike in everything except the treatment, which protects against confounders.',
+			de: 'Die zufällige Zuteilung von Einheiten zu Gruppen. Im Schnitt macht sie die Gruppen bis auf die Behandlung gleich und schützt so vor Störfaktoren.'
+		},
+		modules: ['ab-testing/conversion-simulator', 'models/simpsons-paradox'],
+		see: ['ab-test', 'confounder', 'sampling-bias']
+	},
+	{
+		id: 'z-test',
+		term: { en: 'z-test (two proportions)', de: 'z-Test (zwei Anteile)' },
+		definition: {
+			en: 'A test that compares two proportions, such as conversion rates, using the normal approximation. The z statistic is the observed difference divided by its standard error.',
+			de: 'Ein Test, der zwei Anteile, etwa Conversion-Raten, mit der Normalapproximation vergleicht. Die z-Statistik ist die beobachtete Differenz geteilt durch ihren Standardfehler.'
+		},
+		modules: ['ab-testing/conversion-simulator'],
+		see: ['conversion-rate', 'z-score', 'chi-square-test']
+	},
+	{
+		id: 't-test',
+		term: { en: 't-test', de: 't-Test' },
+		definition: {
+			en: 'A test that compares means when the population standard deviation is unknown and has to be estimated from the data, for example revenue per user in two groups.',
+			de: 'Ein Test, der Mittelwerte vergleicht, wenn die Standardabweichung der Grundgesamtheit unbekannt ist und aus den Daten geschätzt werden muss, etwa den Umsatz pro Nutzer in zwei Gruppen.'
+		},
+		modules: ['ab-testing/revenue-t-test'],
+		see: ['welch-t-test', 'standard-error']
+	},
+	{
+		id: 'welch-t-test',
+		term: { en: "Welch's t-test", de: 'Welch-Test' },
+		definition: {
+			en: 'A version of the two-sample t-test that does not assume equal variances in the two groups. It is a safe default for comparing means.',
+			de: 'Eine Variante des Zwei-Stichproben-t-Tests, die keine gleichen Varianzen in den beiden Gruppen voraussetzt. Sie ist eine sichere Standardwahl für den Vergleich von Mittelwerten.'
+		},
+		modules: ['ab-testing/revenue-t-test'],
+		see: ['t-test', 'variance']
+	},
+	{
+		id: 'chi-square-test',
+		term: { en: 'Chi-square test', de: 'Chi-Quadrat-Test' },
+		definition: {
+			en: 'A test that compares observed counts with the counts expected under the null hypothesis. It can compare conversions across more than two variants at once.',
+			de: 'Ein Test, der beobachtete Häufigkeiten mit den unter der Nullhypothese erwarteten vergleicht. Er kann Conversions über mehr als zwei Varianten gleichzeitig vergleichen.'
+		},
+		modules: ['ab-testing/multiple-variants'],
+		see: ['multiple-testing', 'z-test']
+	},
+	{
+		id: 'multiple-testing',
+		term: {
+			en: 'Multiple testing / Bonferroni correction',
+			de: 'Multiples Testen / Bonferroni-Korrektur'
+		},
+		definition: {
+			en: 'Every additional test adds a chance of a false alarm: with m tests the risk of at least one is about 1 − (1 − α)^m. The Bonferroni correction tests each at α / m to keep the overall risk at α.',
+			de: 'Jeder zusätzliche Test erhöht die Chance auf einen Fehlalarm: Bei m Tests beträgt das Risiko für mindestens einen etwa 1 − (1 − α)^m. Die Bonferroni-Korrektur testet jeden zum Niveau α / m, damit das Gesamtrisiko bei α bleibt.'
+		},
+		modules: ['ab-testing/multiple-variants'],
+		see: ['type-i-error', 'peeking', 'chi-square-test']
+	},
+	{
+		id: 'peeking',
+		term: { en: 'Peeking', de: 'Peeking' },
+		definition: {
+			en: 'Checking the results repeatedly during a test and stopping as soon as p falls below α. This inflates the false-positive rate far above the nominal α.',
+			de: 'Die Ergebnisse während eines Tests wiederholt anzuschauen und zu stoppen, sobald p unter α fällt. Das treibt die Rate falsch positiver Ergebnisse weit über das nominelle α.'
+		},
+		modules: ['ab-testing/peeking'],
+		see: ['p-value', 'multiple-testing', 'sample-size']
+	},
+	// Models
+	{
+		id: 'regression',
+		term: { en: 'Linear regression', de: 'Lineare Regression' },
+		definition: {
+			en: 'Fitting a straight line ŷ = a + b·x that predicts an outcome from a predictor, usually by least squares: minimising the sum of squared residuals. The slope b is the expected change in y per unit of x.',
+			de: 'Das Anpassen einer Geraden ŷ = a + b·x, die ein Ergebnis aus einem Prädiktor vorhersagt, meist nach der Methode der kleinsten Quadrate: Die Summe der quadrierten Residuen wird minimiert. Die Steigung b ist die erwartete Änderung von y pro Einheit von x.'
+		},
+		modules: ['models/linear-regression'],
+		see: ['residual', 'r-squared', 'correlation']
+	},
+	{
+		id: 'residual',
+		term: { en: 'Residual', de: 'Residuum' },
+		definition: {
+			en: 'The difference between an observed value and the value the model predicts for it. Patterns in the residuals show that the model does not fit well.',
+			de: 'Die Differenz zwischen einem beobachteten Wert und dem vom Modell vorhergesagten Wert. Muster in den Residuen zeigen, dass das Modell nicht gut passt.'
+		},
+		modules: ['models/residual-analysis', 'models/linear-regression'],
+		see: ['regression', 'r-squared']
+	},
+	{
+		id: 'r-squared',
+		term: { en: 'R² (coefficient of determination)', de: 'R² (Bestimmtheitsmaß)' },
+		definition: {
+			en: 'The share of the variation in the outcome that the model explains, between 0 and 1. A high R² does not show that the model form is right; check the residuals.',
+			de: 'Der Anteil der Streuung des Ergebnisses, den das Modell erklärt, zwischen 0 und 1. Ein hohes R² zeigt nicht, dass die Modellform stimmt; prüfe die Residuen.'
+		},
+		modules: ['models/linear-regression', 'models/residual-analysis'],
+		see: ['regression', 'residual', 'correlation']
+	},
+	{
+		id: 'multicollinearity',
+		term: { en: 'Multicollinearity', de: 'Multikollinearität' },
+		definition: {
+			en: 'Strong correlation between predictors in a regression. The model can still predict well, but the individual coefficients become unstable and hard to interpret.',
+			de: 'Starke Korrelation zwischen Prädiktoren in einer Regression. Das Modell kann weiterhin gut vorhersagen, aber die einzelnen Koeffizienten werden instabil und schwer zu interpretieren.'
+		},
+		modules: ['models/multicollinearity'],
+		see: ['correlation', 'regression']
+	},
+	{
+		id: 'simpsons-paradox',
+		term: { en: "Simpson's paradox", de: 'Simpson-Paradoxon' },
+		definition: {
+			en: 'A trend that appears in the combined data but reverses within every subgroup, because the groups differ in size or composition.',
+			de: 'Ein Trend, der in den zusammengefassten Daten auftritt, sich aber in jeder Untergruppe umkehrt, weil sich die Gruppen in Größe oder Zusammensetzung unterscheiden.'
+		},
+		modules: ['models/simpsons-paradox'],
+		see: ['confounder', 'randomization']
+	},
+	{
+		id: 'confounder',
+		term: { en: 'Confounder', de: 'Störfaktor (Confounder)' },
+		definition: {
+			en: 'A hidden factor related to both the group and the outcome that mixes up their apparent relationship, so a difference between groups may not be caused by the group itself.',
+			de: 'Ein verdeckter Faktor, der mit Gruppe und Ergebnis zusammenhängt und deren scheinbaren Zusammenhang vermischt, sodass ein Gruppenunterschied nicht von der Gruppe selbst verursacht sein muss.'
+		},
+		modules: ['models/simpsons-paradox'],
+		see: ['simpsons-paradox', 'randomization', 'correlation']
+	}
+];
+
+// Fail the build early on broken references, like registry.ts does for `related`.
+const ids = new Set<string>();
+for (const t of terms) {
+	if (ids.has(t.id)) throw new Error(`Glossary: duplicate term id "${t.id}"`);
+	ids.add(t.id);
+}
+for (const t of terms) {
+	if (t.modules.length < 1 || t.modules.length > 3) {
+		throw new Error(`Glossary term "${t.id}" must list 1–3 modules`);
+	}
+	for (const m of t.modules) {
+		const [chapter, slug] = m.split('/');
+		if (!getModule(chapter, slug)) {
+			throw new Error(`Glossary term "${t.id}" lists unknown module "${m}"`);
+		}
+	}
+	for (const s of t.see ?? []) {
+		if (!ids.has(s)) throw new Error(`Glossary term "${t.id}" lists unknown see-also term "${s}"`);
+		if (s === t.id) throw new Error(`Glossary term "${t.id}" lists itself as see-also`);
+	}
+}
+
+export function getTerm(id: string): GlossaryTerm | undefined {
+	return terms.find((t) => t.id === id);
+}

@@ -3,7 +3,7 @@
 	import { t } from '#lib/i18n/index.ts';
 	import { chapters } from '#lib/modules/chapters.ts';
 	import { modulesOf } from '#lib/modules/registry.ts';
-	import { chapterHref } from '#lib/paths.ts';
+	import { chapterHref, glossaryHref } from '#lib/paths.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -41,6 +41,8 @@
 	{/each}
 </ol>
 
+<p class="glossary-link"><a href={glossaryHref(lang)}>{t(lang, 'home.glossary')} →</a></p>
+
 <style>
 	.hero {
 		max-width: var(--content-width);
@@ -76,6 +78,9 @@
 	.card:hover {
 		border-color: var(--accent);
 		transform: translateY(-2px);
+	}
+	.glossary-link {
+		margin: 1.5rem 0 0;
 	}
 	.num {
 		font-size: 0.85rem;
