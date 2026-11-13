@@ -5,3 +5,4 @@ export * from './descriptive.ts';
 export * from './tests.ts';
 export * from './intervals.ts';
 export * from './power.ts';
+export * from './regression.ts';
