@@ -1,0 +1,37 @@
+<script>
+	import Simulation from './Simulation.svelte';
+	import TryThis from '#lib/ui/TryThis.svelte';
+	import Formula from '#lib/ui/Formula.svelte';
+</script>
+
+Wirf zwei Würfel und addiere die Augen: Die 7 kommt viel häufiger vor als die 2 oder die 12. Der Grund ist einfaches Abzählen. Von 36 gleich wahrscheinlichen Kombinationen ergeben sechs die Summe 7, aber nur eine die Summe 12. Genau dieses Verhältnis ist die Wahrscheinlichkeit – und wenn du oft würfelst, siehst du sie als relative Häufigkeit.
+
+<Simulation />
+
+<TryThis>
+
+- Wähle **Summe ist 7** und zähle die markierten Felder im Raster. Wechsle dann zu **Summe ≥ 10**. Welches Ereignis hat mehr günstige Felder, und was erwartest du daraus?
+- Würfle **10**-mal. Liegt die relative Häufigkeit nahe am theoretischen Wert? Würfle nun **1.000**-mal. Was ändert sich im Diagramm?
+- Wähle **mindestens eine Sechs**. Das Raster zeigt 11 günstige Felder. Das Gegenereignis – bei keinem Würfel eine Sechs – hat 5 · 5 = 25 Felder, also 1 − 25/36 = 11/36. Prüfe, dass beides übereinstimmt.
+- Wähle **Pasch** und vergleiche mit **Summe ist 7**. Beide haben 6/36. Landen auch beide Häufigkeiten am Ende am selben Punkt?
+- Sieh dir die Verteilung der Summe unter dem Diagramm an. Die Punkte bilden ein Dreieck mit der Spitze bei 7 – wie genau folgen die Balken nach 100 Würfen, wie genau nach 1.000?
+
+</TryThis>
+
+## Ergebnisse abzählen
+
+Sind alle Ergebnisse gleich wahrscheinlich, ist die Wahrscheinlichkeit eines Ereignisses A die Anzahl der günstigen Ergebnisse geteilt durch die Anzahl aller möglichen Ergebnisse. Bei zwei Würfeln gibt es 36 davon:
+
+<Formula tex={String.raw`P(A) = \frac{|A|}{|\Omega|} = \frac{\text{günstige}}{\text{mögliche}}, \qquad P(\text{Summe ist } 7) = \frac{6}{36} = \frac{1}{6}`} />
+
+Manchmal ist es einfacher zu zählen, was _nicht_ passiert. Das ist die Gegenwahrscheinlichkeit, und sie liefert das Ergebnis für „mindestens eine Sechs“ von oben:
+
+<Formula tex={String.raw`P(\text{nicht } A) = 1 - P(A), \qquad P(\text{mind. eine Sechs}) = 1 - \left(\tfrac{5}{6}\right)^2 = \tfrac{11}{36}`} />
+
+Ein Experiment liefert dagegen die _relative Häufigkeit_: Das Ereignis trat bei _n_ Würfen _k_-mal ein. Mit immer mehr Würfen pendelt sie sich bei der Wahrscheinlichkeit ein (Gesetz der großen Zahlen):
+
+<Formula tex={String.raw`h_n(A) = \frac{k}{n} \;\longrightarrow\; P(A) \quad (n \to \infty)`} />
+
+Der schattierte Bereich im Diagramm ist der Bereich, in dem etwa 95 % solcher relativen Häufigkeiten liegen. Er wird mit 1/√n schmaler.
+
+**Fazit:** Eine Wahrscheinlichkeit lässt sich durch Abzählen bestimmen, ohne einen einzigen Würfel zu werfen. Das Experiment ersetzt die Rechnung nicht – es bestätigt sie, und je mehr Würfe du machst, desto näher kommen sich beide. Dieselbe Form kehrt im Zentralen Grenzwertsatz wieder, wo Summen vieler Würfel eine Glockenkurve bilden.
