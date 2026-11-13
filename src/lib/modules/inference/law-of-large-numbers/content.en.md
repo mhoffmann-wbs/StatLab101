@@ -19,6 +19,17 @@ average of many independent repetitions gets closer and closer to the true proba
 
 </TryThis>
 
+**Example "Die":** the same law holds for averages, not just shares. Roll a fair die and the running
+mean of the pips settles at the expected value 3.5. The shaded band is now 3.5 ± 1.96 · σ/√n with
+σ = √(35/12) ≈ 1.708, the standard deviation of a single roll.
+
+<TryThis>
+
+- Switch to **Die** and roll until the line stays within ±0.1 of 3.5. About how many rolls does that take? The band reaches ±0.1 at roughly 1,100 rolls.
+- Compare the band at 100 rolls with the coin at p = 0.5: it is about 3.4 times as wide (±0.33 versus ±0.098), because one roll scatters 3.4 times as much as one flip (σ = 1.708 versus 0.5). Why does it still shrink with √n in both examples?
+
+</TryThis>
+
 ## The idea in one formula
 
 The share of heads after _n_ flips is the average of the individual results (1 = heads, 0 = tails):

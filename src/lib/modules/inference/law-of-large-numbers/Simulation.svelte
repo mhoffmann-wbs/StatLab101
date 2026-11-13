@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { scaleLinear, scaleLog } from 'd3';
 	import { currentLang, fmt, t } from '#lib/i18n/index.ts';
 	import { createRng, randomSeed } from '#lib/stats/rng.ts';
@@ -10,6 +11,7 @@
 	import RuleY from '#lib/viz/RuleY.svelte';
 	import HoverLayer from '#lib/viz/HoverLayer.svelte';
 	import Tooltip from '#lib/viz/Tooltip.svelte';
+	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import Slider from '#lib/ui/Slider.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
@@ -31,7 +33,23 @@
 			logScale: 'Logarithmic x-axis',
 			xLabel: 'Number of flips',
 			band: '95 % range',
-			chart: 'Running share of heads compared with the true probability p'
+			chart: 'Running share of heads compared with the true probability p',
+			example: 'Example',
+			coin: 'Coin',
+			die: 'Die',
+			rolls: 'Rolls',
+			sum: 'Sum of pips',
+			mean: 'Running mean',
+			distMean: 'Distance to 3.5',
+			recentRolls: 'Latest rolls',
+			addRoll: 'Roll +{k}',
+			xLabelRoll: 'Number of rolls',
+			bandDie: '95 % range (3.5 ± 1.96 · σ/√n)',
+			chartDie: 'Running mean of the pips of a fair die compared with the expected value 3.5',
+			scenarioCoin:
+				'A coin lands heads with probability p. The line shows the running share of heads.',
+			scenarioDie:
+				'A fair die is rolled again and again. The line shows the running mean of the pips; the expected value is 3.5.'
 		},
 		de: {
 			p: 'Wahrscheinlichkeit für Kopf p',
@@ -46,13 +64,34 @@
 			logScale: 'Logarithmische x-Achse',
 			xLabel: 'Anzahl Würfe',
 			band: '95-%-Bereich',
-			chart: 'Laufender Anteil von Kopf im Vergleich zur wahren Wahrscheinlichkeit p'
+			chart: 'Laufender Anteil von Kopf im Vergleich zur wahren Wahrscheinlichkeit p',
+			example: 'Beispiel',
+			coin: 'Münze',
+			die: 'Würfel',
+			rolls: 'Würfe',
+			sum: 'Augensumme',
+			mean: 'Laufender Mittelwert',
+			distMean: 'Abstand zu 3,5',
+			recentRolls: 'Letzte Würfe',
+			addRoll: '+{k} Würfe',
+			xLabelRoll: 'Anzahl Würfe',
+			bandDie: '95-%-Bereich (3,5 ± 1,96 · σ/√n)',
+			chartDie:
+				'Laufender Mittelwert der Augenzahlen eines fairen Würfels im Vergleich zum Erwartungswert 3,5',
+			scenarioCoin:
+				'Eine Münze zeigt mit der Wahrscheinlichkeit p Kopf. Die Linie zeigt den laufenden Anteil von Kopf.',
+			scenarioDie:
+				'Ein fairer Würfel wird immer wieder geworfen. Die Linie zeigt den laufenden Mittelwert der Augenzahlen; der Erwartungswert ist 3,5.'
 		}
 	};
 
 	const lang = $derived(currentLang());
 	const L = $derived(text[lang]);
 
+	const SIGMA = Math.sqrt(35 / 12); // standard deviation of one roll of a fair die
+
+	let example = $state<'coin' | 'die'>('coin');
+	const die = $derived(example === 'die');
 	let p = $state(0.5);
 	let seed = $state(42);
 	let n = $state(0);
@@ -66,11 +105,14 @@
 		return Float64Array.from({ length: MAX_FLIPS }, () => rng.next());
 	});
 
+	const pips = (u: number) => Math.floor(6 * u) + 1;
+
+	// Running total: number of heads (coin) or sum of pips (die).
 	const cumHeads = $derived.by(() => {
 		const out = new Int32Array(n);
 		let h = 0;
 		for (let i = 0; i < n; i++) {
-			if (draws[i] < p) h++;
+			h += die ? pips(draws[i]) : draws[i] < p ? 1 : 0;
 			out[i] = h;
 		}
 		return out;
@@ -78,7 +120,8 @@
 
 	const heads = $derived(n ? cumHeads[n - 1] : 0);
 	const share = $derived(n ? heads / n : NaN);
-	const recent = $derived(Array.from({ length: Math.min(n, 24) }, (_, i) => draws[n - 1 - i] < p));
+	const center = $derived(die ? 3.5 : p);
+	const recent = $derived(Array.from({ length: Math.min(n, 24) }, (_, i) => draws[n - 1 - i]));
 
 	function add(k: number) {
 		n = Math.min(MAX_FLIPS, n + k);
@@ -109,6 +152,12 @@
 	// Effects only run in the browser, so this cleanup is safe during prerendering.
 	$effect(() => () => cancelAnimationFrame(frame));
 
+	// Switching examples starts a fresh run, so no stale state carries over.
+	$effect(() => {
+		void example;
+		untrack(reset);
+	});
+
 	const xMax = $derived(Math.max(n, 10));
 
 	/** Every point up to ~600, thinned evenly after that to keep the path light. */
@@ -124,22 +173,35 @@
 </script>
 
 <div class="panel sim">
-	<div class="controls">
-		<Slider
-			label={L.p}
-			bind:value={p}
-			min={0.05}
-			max={0.95}
-			step={0.05}
-			format={(v) => fmt(lang, v, 2)}
+	<div class="example">
+		<span>{L.example}</span>
+		<SegmentedControl
+			label={L.example}
+			bind:value={example}
+			options={[
+				{ value: 'coin', label: L.coin },
+				{ value: 'die', label: L.die }
+			]}
 		/>
+	</div>
+	<p class="scenario">{die ? L.scenarioDie : L.scenarioCoin}</p>
+
+	<div class="controls" class:single={die}>
+		{#if !die}<Slider
+				label={L.p}
+				bind:value={p}
+				min={0.05}
+				max={0.95}
+				step={0.05}
+				format={(v) => fmt(lang, v, 2)}
+			/>{/if}
 		<div class="buttons">
 			<Button variant="primary" onclick={togglePlay}>
 				{playing ? t(lang, 'controls.pause') : t(lang, 'controls.play')}
 			</Button>
 			{#each [1, 10, 100] as k (k)}
 				<Button onclick={() => add(k)} disabled={n >= MAX_FLIPS}
-					>{L.add.replace('{k}', String(k))}</Button
+					>{(die ? L.addRoll : L.add).replace('{k}', String(k))}</Button
 				>
 			{/each}
 			<Button onclick={reset}>{t(lang, 'controls.reset')}</Button>
@@ -149,44 +211,54 @@
 
 	<dl class="stats tabular">
 		<div>
-			<dt>{L.flips}</dt>
+			<dt>{die ? L.rolls : L.flips}</dt>
 			<dd>{n}</dd>
 		</div>
 		<div>
-			<dt>{L.heads}</dt>
+			<dt>{die ? L.sum : L.heads}</dt>
 			<dd>{heads}</dd>
 		</div>
 		<div>
-			<dt>{L.share}</dt>
+			<dt>{die ? L.mean : L.share}</dt>
 			<dd>{n ? fmt(lang, share, 3) : '–'}</dd>
 		</div>
 		<div>
-			<dt>{L.deviation}</dt>
-			<dd>{n ? fmt(lang, Math.abs(share - p), 3) : '–'}</dd>
+			<dt>{die ? L.distMean : L.deviation}</dt>
+			<dd>{n ? fmt(lang, Math.abs(share - center), 3) : '–'}</dd>
 		</div>
 	</dl>
 
-	<Chart label={L.chart} height={340}>
+	<Chart label={die ? L.chartDie : L.chart} height={340}>
 		{#snippet children({ innerWidth, innerHeight })}
 			{@const x = (logScale ? scaleLog() : scaleLinear()).domain([1, xMax]).range([0, innerWidth])}
-			{@const y = scaleLinear().domain([0, 1]).range([innerHeight, 0])}
+			{@const y = scaleLinear()
+				.domain(die ? [1, 6] : [0, 1])
+				.range([innerHeight, 0])}
 			{@const idx = samplePoints(xMax)}
-			{@const se = (k: number) => 1.96 * Math.sqrt((p * (1 - p)) / k)}
+			{@const lo = die ? 1 : 0}
+			{@const hi = die ? 6 : 1}
+			{@const se = (k: number) => (1.96 * (die ? SIGMA : Math.sqrt(p * (1 - p)))) / Math.sqrt(k)}
 			{@const band = idx.map((k) => ({
 				x: k,
-				y0: Math.max(0, p - se(k)),
-				y1: Math.min(1, p + se(k))
+				y0: Math.max(lo, center - se(k)),
+				y1: Math.min(hi, center + se(k))
 			}))}
 			{@const sharePoints = n ? samplePoints(n).map((k) => ({ x: k, y: cumHeads[k - 1] / k })) : []}
 			{@const k = hoverX === null ? 0 : Math.round(hoverX)}
 			{@const hoverN = n && k >= 1 ? Math.min(k, n) : null}
 			{@const logTicks = [1, 10, 100, 1000, 10000].filter((v) => v <= xMax)}
 
-			<AxisY scale={y} {innerWidth} label={L.share} format={(v) => fmt(lang, v, 1)} />
+			<AxisY
+				scale={y}
+				{innerWidth}
+				label={die ? L.mean : L.share}
+				tickValues={die ? [1, 2, 3, 4, 5, 6] : undefined}
+				format={(v) => fmt(lang, v, die ? 0 : 1)}
+			/>
 			<AxisX
 				scale={x}
 				{innerHeight}
-				label={L.xLabel}
+				label={die ? L.xLabelRoll : L.xLabel}
 				tickValues={logScale ? logTicks : undefined}
 				format={(v) => v.toLocaleString(lang)}
 			/>
@@ -195,10 +267,15 @@
 			<text
 				class="band-label"
 				x={innerWidth - 4}
-				y={y(Math.min(1, p + se(xMax))) - 6}
-				text-anchor="end">{L.band}</text
+				y={y(Math.min(hi, center + se(xMax))) - 6}
+				text-anchor="end">{die ? L.bandDie : L.band}</text
 			>
-			<RuleY value={p} yScale={y} {innerWidth} label="p = {fmt(lang, p, 2)}" />
+			<RuleY
+				value={center}
+				yScale={y}
+				{innerWidth}
+				label={die ? fmt(lang, 3.5, 1) : `p = ${fmt(lang, p, 2)}`}
+			/>
 			<Line points={sharePoints} xScale={x} yScale={y} />
 
 			{#if hoverN !== null}
@@ -211,8 +288,8 @@
 					y={hy}
 					{innerWidth}
 					lines={[
-						`${L.flips}: ${hoverN.toLocaleString(lang)}`,
-						`${L.share}: ${fmt(lang, cumHeads[hoverN - 1] / hoverN, 3)}`
+						`${die ? L.rolls : L.flips}: ${hoverN.toLocaleString(lang)}`,
+						`${die ? L.mean : L.share}: ${fmt(lang, cumHeads[hoverN - 1] / hoverN, 3)}`
 					]}
 				/>
 			{/if}
@@ -223,22 +300,43 @@
 
 	<div class="below">
 		<label class="check"><input type="checkbox" bind:checked={logScale} /> {L.logScale}</label>
-		<div class="recent" aria-label={L.recent}>
-			<span>{L.recent}:</span>
-			{#each recent as h, i (i)}
-				<span class="coin" class:heads={h}>{h ? L.H : L.T}</span>
+		<div class="recent" aria-label={die ? L.recentRolls : L.recent}>
+			<span>{die ? L.recentRolls : L.recent}:</span>
+			{#each recent as u, i (i)}
+				{#if die}
+					<span class="face">{pips(u)}</span>
+				{:else}
+					{@const h = u < p}
+					<span class="coin" class:heads={h}>{h ? L.H : L.T}</span>
+				{/if}
 			{/each}
 		</div>
 	</div>
 </div>
 
-<PythonPanel code={python({ p, n: Math.max(n, 1000), seed })} />
+<PythonPanel code={python({ p, n: Math.max(n, 1000), seed, example })} />
 
 <style>
 	.sim {
 		margin: 1.5rem 0;
 		display: grid;
 		gap: 1rem;
+	}
+	.example {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+		font-size: 0.9rem;
+		color: var(--ink-2);
+	}
+	.scenario {
+		margin: 0;
+		font-size: 0.95rem;
+		color: var(--ink-2);
+	}
+	.controls.single {
+		grid-template-columns: 1fr;
 	}
 	.controls {
 		display: grid;
@@ -309,6 +407,17 @@
 		height: 20px;
 		border-radius: 50%;
 		font-size: 11px;
+		font-weight: 700;
+		border: 1.5px solid var(--series-1);
+		color: var(--series-1-ink);
+	}
+	.face {
+		display: inline-grid;
+		place-items: center;
+		width: 20px;
+		height: 20px;
+		border-radius: 5px;
+		font-size: 12px;
 		font-weight: 700;
 		border: 1.5px solid var(--series-1);
 		color: var(--series-1-ink);

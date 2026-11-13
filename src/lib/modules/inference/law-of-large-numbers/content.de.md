@@ -19,6 +19,18 @@ der Durchschnitt vieler unabhängiger Wiederholungen der wahren Wahrscheinlichke
 
 </TryThis>
 
+**Beispiel „Würfel“:** Das Gesetz gilt auch für Durchschnitte, nicht nur für Anteile. Wirf einen fairen
+Würfel, und der laufende Mittelwert der Augenzahlen pendelt sich beim Erwartungswert 3,5 ein. Der
+schattierte Bereich ist jetzt 3,5 ± 1,96 · σ/√n mit σ = √(35/12) ≈ 1,708, der Standardabweichung eines
+einzelnen Wurfs.
+
+<TryThis>
+
+- Wechsle zu **Würfel** und würfle, bis die Linie innerhalb von ±0,1 um 3,5 bleibt. Wie viele Würfe dauert das ungefähr? Der Bereich erreicht ±0,1 bei etwa 1.100 Würfen.
+- Vergleiche den Bereich bei 100 Würfen mit der Münze bei p = 0,5: Er ist etwa 3,4-mal so breit (±0,33 statt ±0,098), weil ein Würfelwurf 3,4-mal so stark streut wie ein Münzwurf (σ = 1,708 statt 0,5). Warum schrumpft er trotzdem in beiden Beispielen mit √n?
+
+</TryThis>
+
 ## Die Idee in einer Formel
 
 Der Anteil von Kopf nach _n_ Würfen ist der Durchschnitt der einzelnen Ergebnisse (1 = Kopf, 0 = Zahl):
