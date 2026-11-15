@@ -49,7 +49,7 @@ all these products and scales the result so that it always lies between −1 and
 Because the formula measures how well the points follow a **straight line**, a curved pattern can have r ≈ 0.
 Because it is built from squared deviations, one far-away point has a large pull, especially in a small sample.
 And a high r says that two quantities move together, not that one causes the other: ice-cream sales and sunburns
-both rise with the temperature. A later chapter connects r to covariance and regression.
+both rise with the temperature. The next modules connect r to covariance and regression.
 
 **Takeaway:** r describes the strength and direction of a _linear_ association. Look at the scatter plot before
 you trust the number, be wary of single extreme points and small samples, and do not read causation into it.

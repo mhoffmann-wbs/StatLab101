@@ -7,5 +7,5 @@ export default {
 		en: 'Watch customers arrive at random and see how the number per minute follows a Poisson distribution with mean = variance = λ.',
 		de: 'Sieh Kunden zufällig eintreffen und erkenne, wie die Anzahl pro Minute einer Poisson-Verteilung mit Mittelwert = Varianz = λ folgt.'
 	},
-	related: ['distributions/binomial', 'distributions/distribution-explorer']
+	related: ['distributions/binomial', 'descriptive/distribution-explorer']
 } satisfies ModuleMetaInput;

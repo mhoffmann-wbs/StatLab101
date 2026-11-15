@@ -1,7 +1,7 @@
 import type { ModuleMetaInput } from '#lib/modules/registry.ts';
 
 export default {
-	order: 50,
+	order: 5,
 	title: { en: 'Correlation', de: 'Korrelation' },
 	summary: {
 		en: 'Drag points around a scatter plot and see how the correlation coefficient r reacts – and what it cannot tell you.',

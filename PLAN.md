@@ -146,6 +146,39 @@ Covariance vs. correlation, regression with draggable points and residuals, resi
 - [x] Performance pass: ~56 KB gz JS preloaded per page; KaTeX/highlight.js (~90 KB gz) load with module content; formulas are prerendered
 - [x] SEO meta per language (title, description, Open Graph via `PageMeta`) – sitemap still open until the final URL is known
 
+### Phase 10 – Chapter restructure ✅ (2026-11-15)
+
+- [x] _Shapes of data_ (`distribution-explorer`) → Descriptive statistics: it describes data, not probability models
+- [x] _Correlation_ → opens Relationships & models, next to _Covariance vs. correlation_; Ch1 is now about one variable
+- [x] _Central Limit Theorem_ → Sampling & inference, right after the Law of Large Numbers (sampling distribution
+      before confidence intervals and tests)
+- [x] Probability: _Counting possibilities_ before conditional probability; Bayes closes the chapter
+- [x] Chapter summaries updated
+
+### Phase 11 – New visualisations
+
+Top tier, in this order (fill real gaps; #1 replaces the "look at your data" gap in Ch1, #2 strengthens the thin Ch3):
+
+1. [ ] _Seeing a distribution_ (Ch1): histogram bin width, KDE bandwidth, strip / box / violin / ECDF of the same data;
+       a two-peaked dataset the box plot hides
+2. [ ] _Q-Q plot: is it normal?_ (Ch3): points bend away from the diagonal with skew or heavy tails
+3. [ ] _Bootstrap_ (Ch4): resample with replacement, histogram of medians, percentile CI
+4. [ ] _Permutation test_ (Ch4, linked from A/B): shuffle group labels to build the null distribution
+5. [ ] _Multiple testing & p-hacking_ (Ch5): 20 metrics, one "wins"; p-value histogram under H0 vs H1; Bonferroni vs
+       Benjamini–Hochberg
+
+Second tier:
+
+- [ ] _Random variables & expected value_ (Ch3 opener): draggable PMF, E[X] as balance point, variance
+- [ ] _Exponential distribution_ (Ch3): waiting times between Poisson arrivals
+- [ ] _Effect size & overlap_ (Ch4): two overlapping bells, Cohen's d, statistical vs practical significance
+- [ ] _Small numbers / funnel plot_ (Ch4): rate vs group size, why small segments look extreme
+- [ ] _Bayesian updating → Bayesian A/B_ (Ch2 or Ch5): Beta prior × data → posterior, P(B > A)
+- [ ] _Sample ratio mismatch_ (Ch5): chi-square check of the traffic split
+- [ ] _Regression to the mean_ (Ch6): test/retest scatter
+- [ ] _Logistic regression_ (Ch6): drag 0/1 points, fit the S-curve
+- [ ] _Overfitting_ (Ch6): polynomial degree vs train/test error
+
 ## Additional examples (backlog)
 
 Every module ships with one example first. More examples are added later as a switch inside the same module.
@@ -167,6 +200,10 @@ Every module ships with one example first. More examples are added later as a sw
 | Sample size             | continuous metric (revenue per user) via sampleSizeTwoMeans                                                |          |
 | Linear regression       | house size vs price, with a log transform option                                                           |          |
 | Central Limit Theorem   | real-world population (e.g. waiting times), sums instead of means                                          |          |
+| Binomial                | Galton board (path of falling balls → binomial → normal approximation)                                     |          |
+| Conditional probability | Monty Hall (switch or stay, simulated many times)                                                          |          |
+| Counting possibilities  | birthday problem (shared birthday in a group of n)                                                         |          |
+| Sampling bias           | survivorship bias (only the planes that came back)                                                         |          |
 
 ## Working with subagents
 

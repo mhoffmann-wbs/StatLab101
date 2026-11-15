@@ -101,7 +101,7 @@ export const terms: GlossaryTerm[] = [
 			en: 'A unit-free measure of the strength and direction of a linear relationship between two variables, between −1 and +1. Correlation alone does not show that one variable causes the other.',
 			de: 'Ein einheitenfreies Maß für Stärke und Richtung eines linearen Zusammenhangs zweier Variablen, zwischen −1 und +1. Korrelation allein zeigt nicht, dass eine Variable die andere verursacht.'
 		},
-		modules: ['descriptive/correlation', 'models/covariance-vs-correlation'],
+		modules: ['models/correlation', 'models/covariance-vs-correlation'],
 		see: ['covariance', 'confounder', 'regression']
 	},
 	{
@@ -203,7 +203,7 @@ export const terms: GlossaryTerm[] = [
 			en: 'A description of which values a random quantity can take and how likely each value (or range of values) is. Its shape can be symmetric, skewed or have several peaks.',
 			de: 'Eine Beschreibung, welche Werte eine Zufallsgröße annehmen kann und wie wahrscheinlich jeder Wert (oder Wertebereich) ist. Ihre Form kann symmetrisch, schief oder mehrgipfelig sein.'
 		},
-		modules: ['distributions/distribution-explorer'],
+		modules: ['descriptive/distribution-explorer'],
 		see: ['normal-distribution', 'binomial-distribution', 'poisson-distribution']
 	},
 	{
@@ -253,7 +253,7 @@ export const terms: GlossaryTerm[] = [
 			en: 'For large samples, the distribution of the sample mean is approximately normal, whatever the shape of the underlying data (given a finite variance). Its spread shrinks with the square root of the sample size.',
 			de: 'Bei großen Stichproben ist die Verteilung des Stichprobenmittelwerts näherungsweise normalverteilt, unabhängig von der Form der zugrunde liegenden Daten (bei endlicher Varianz). Ihre Streuung nimmt mit der Wurzel des Stichprobenumfangs ab.'
 		},
-		modules: ['distributions/central-limit-theorem'],
+		modules: ['inference/central-limit-theorem'],
 		see: ['standard-error', 'normal-distribution', 'law-of-large-numbers']
 	},
 	{
@@ -304,7 +304,7 @@ export const terms: GlossaryTerm[] = [
 			en: 'The standard deviation of an estimate across repeated samples. For a mean it is σ / √n, so quadrupling the sample size halves it.',
 			de: 'Die Standardabweichung einer Schätzung über wiederholte Stichproben. Beim Mittelwert beträgt er σ / √n, vervierfachst du den Stichprobenumfang, halbiert er sich.'
 		},
-		modules: ['distributions/central-limit-theorem', 'inference/confidence-intervals'],
+		modules: ['inference/central-limit-theorem', 'inference/confidence-intervals'],
 		see: ['standard-deviation', 'confidence-interval', 'central-limit-theorem']
 	},
 	{

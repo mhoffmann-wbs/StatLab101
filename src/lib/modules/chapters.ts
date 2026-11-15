@@ -14,8 +14,8 @@ export const chapters: Chapter[] = [
 		number: 1,
 		title: { en: 'Descriptive statistics', de: 'Deskriptive Statistik' },
 		summary: {
-			en: 'Describe data with a few numbers: centre, spread, shape and relationships.',
-			de: 'Daten mit wenigen Zahlen beschreiben: Lage, Streuung, Form und Zusammenhänge.'
+			en: 'Describe data with a few numbers: centre, spread, shape and outliers.',
+			de: 'Daten mit wenigen Zahlen beschreiben: Lage, Streuung, Form und Ausreißer.'
 		}
 	},
 	{
@@ -33,8 +33,8 @@ export const chapters: Chapter[] = [
 		// Soft hyphen: the word breaks there in browsers that cannot hyphenate German.
 		title: { en: 'Probability distributions', de: 'Wahrscheinlichkeits\u00ADverteilungen' },
 		summary: {
-			en: 'Binomial, normal, Poisson and the Central Limit Theorem.',
-			de: 'Binomial-, Normal- und Poisson-Verteilung und der Zentrale Grenzwertsatz.'
+			en: 'Binomial, normal and Poisson: models for counts and measurements.',
+			de: 'Binomial-, Normal- und Poisson-Verteilung: Modelle für Anzahlen und Messwerte.'
 		}
 	},
 	{
@@ -42,8 +42,8 @@ export const chapters: Chapter[] = [
 		number: 4,
 		title: { en: 'Sampling & inference', de: 'Stichproben & Inferenz' },
 		summary: {
-			en: 'From a sample to the population: confidence intervals, hypothesis tests and errors.',
-			de: 'Von der Stichprobe zur Grundgesamtheit: Konfidenzintervalle, Hypothesentests und Fehler.'
+			en: 'From a sample to the population: the Central Limit Theorem, confidence intervals, hypothesis tests and errors.',
+			de: 'Von der Stichprobe zur Grundgesamtheit: Zentraler Grenzwertsatz, Konfidenzintervalle, Hypothesentests und Fehler.'
 		}
 	},
 	{

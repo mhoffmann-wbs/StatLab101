@@ -7,5 +7,5 @@ export default {
 		en: 'Compare average revenue per user with the Welch t-test and see why it works on very skewed data – and where it starts to break.',
 		de: 'Vergleiche den durchschnittlichen Umsatz pro Nutzer mit dem Welch-t-Test und sieh, warum er bei sehr schiefen Daten funktioniert – und wo er ins Wanken gerät.'
 	},
-	related: ['distributions/central-limit-theorem', 'descriptive/center']
+	related: ['inference/central-limit-theorem', 'descriptive/center']
 } satisfies ModuleMetaInput;

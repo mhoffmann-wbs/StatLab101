@@ -1,7 +1,7 @@
 import type { ModuleMetaInput } from '#lib/modules/registry.ts';
 
 export default {
-	order: 50,
+	order: 35,
 	title: { en: 'The Central Limit Theorem', de: 'Der Zentrale Grenzwertsatz' },
 	summary: {
 		en: 'Whatever the shape of the population, the means of larger samples pile up in a bell curve around μ with spread σ/√n.',

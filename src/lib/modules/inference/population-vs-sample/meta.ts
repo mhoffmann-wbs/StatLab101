@@ -9,7 +9,7 @@ export default {
 	},
 	related: [
 		'inference/sampling-bias',
-		'distributions/central-limit-theorem',
+		'inference/central-limit-theorem',
 		'inference/confidence-intervals'
 	]
 } satisfies ModuleMetaInput;

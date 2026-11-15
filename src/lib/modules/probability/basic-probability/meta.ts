@@ -10,6 +10,6 @@ export default {
 	related: [
 		'inference/law-of-large-numbers',
 		'probability/combinatorics',
-		'distributions/central-limit-theorem'
+		'inference/central-limit-theorem'
 	]
 } satisfies ModuleMetaInput;

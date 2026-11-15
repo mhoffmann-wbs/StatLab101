@@ -52,7 +52,7 @@ liegt:
 Weil die Formel misst, wie gut die Punkte einer **Geraden** folgen, kann ein gekrümmtes Muster r ≈ 0 haben. Weil sie
 auf quadrierten Abweichungen beruht, zieht ein weit entfernter Punkt stark an r, besonders in kleinen Stichproben.
 Und ein hohes r sagt, dass zwei Größen gemeinsam steigen oder fallen, nicht dass die eine die andere verursacht:
-Eisverkauf und Sonnenbrand steigen beide mit der Temperatur. Ein späteres Kapitel verbindet r mit Kovarianz und
+Eisverkauf und Sonnenbrand steigen beide mit der Temperatur. Die nächsten Module verbinden r mit Kovarianz und
 Regression.
 
 **Fazit:** r beschreibt Stärke und Richtung eines _linearen_ Zusammenhangs. Schau dir das Streudiagramm an, bevor

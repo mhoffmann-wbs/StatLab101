@@ -1,7 +1,7 @@
 import type { ModuleMetaInput } from '#lib/modules/registry.ts';
 
 export default {
-	order: 40,
+	order: 15,
 	title: { en: 'Counting possibilities', de: 'Möglichkeiten zählen' },
 	summary: {
 		en: 'Order or no order, repeats or none: list the possibilities for small cases and watch the counts explode.',
