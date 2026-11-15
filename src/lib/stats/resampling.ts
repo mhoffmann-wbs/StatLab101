@@ -66,21 +66,29 @@ export function permutationTest(
 	const effect = (xs: number[]) => stat(xs.slice(na)) - stat(xs.slice(0, na));
 	const observed = effect(pooled);
 	const nul = Array.from({ length: resamples }, () => effect(shuffle(pooled, rng)));
+	return { observed, null: nul, pValue: permutationPValue(nul, observed, alternative) };
+}
+
+/**
+ * p-value of a randomised permutation test from the shuffled effects: the observed split counts as one of
+ * them, p = (k + 1) / (R + 1); two-sided is twice the smaller one-sided p-value, capped at 1.
+ */
+export function permutationPValue(
+	nul: ArrayLike<number>,
+	observed: number,
+	alternative: Alternative = 'two-sided'
+): number {
 	// Tolerance so that splits with the same effect up to rounding count as "at least as extreme".
 	const tol = 1e-12 * Math.max(1, Math.abs(observed));
 	let ge = 0;
 	let le = 0;
-	for (const v of nul) {
-		if (v >= observed - tol) ge++;
-		if (v <= observed + tol) le++;
+	for (let i = 0; i < nul.length; i++) {
+		if (nul[i] >= observed - tol) ge++;
+		if (nul[i] <= observed + tol) le++;
 	}
-	const pGreater = (ge + 1) / (resamples + 1);
-	const pLess = (le + 1) / (resamples + 1);
-	const pValue =
-		alternative === 'greater'
-			? pGreater
-			: alternative === 'less'
-				? pLess
-				: Math.min(1, 2 * Math.min(pGreater, pLess));
-	return { observed, null: nul, pValue };
+	const pGreater = (ge + 1) / (nul.length + 1);
+	const pLess = (le + 1) / (nul.length + 1);
+	if (alternative === 'greater') return pGreater;
+	if (alternative === 'less') return pLess;
+	return Math.min(1, 2 * Math.min(pGreater, pLess));
 }
