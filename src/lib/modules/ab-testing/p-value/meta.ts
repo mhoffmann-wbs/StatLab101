@@ -7,5 +7,5 @@ export default {
 		en: 'See the p-value as the share of A/A tests that chance alone would push at least as far as your observed difference.',
 		de: 'Verstehe den p-Wert als den Anteil der A/A-Tests, in denen allein der Zufall mindestens so weit ausschlägt wie dein beobachteter Unterschied.'
 	},
-	related: ['inference/hypothesis-testing', 'ab-testing/peeking']
+	related: ['inference/hypothesis-testing', 'ab-testing/peeking', 'inference/permutation-test']
 } satisfies ModuleMetaInput;

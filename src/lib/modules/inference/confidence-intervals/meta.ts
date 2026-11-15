@@ -7,5 +7,9 @@ export default {
 		en: 'Draw sample after sample and see what “95 % confidence” really promises.',
 		de: 'Ziehe Stichprobe um Stichprobe und sieh, was „95 % Konfidenz“ wirklich verspricht.'
 	},
-	related: ['inference/hypothesis-testing', 'ab-testing/conversion-simulator']
+	related: [
+		'inference/hypothesis-testing',
+		'ab-testing/conversion-simulator',
+		'inference/bootstrap'
+	]
 } satisfies ModuleMetaInput;
