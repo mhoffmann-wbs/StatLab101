@@ -7,6 +7,7 @@ import {
 	kde,
 	mean,
 	median,
+	normalQQ,
 	quantile,
 	scottBandwidth,
 	sd,
@@ -42,6 +43,18 @@ describe('kernel density estimate and bin-width rules', () => {
 		c.at.forEach((x, i) => expectClose(f(x), c.density[i]));
 		expectClose(scottBandwidth(c.values), c.scott);
 		expectClose(freedmanDiaconisWidth(c.values), c.fd);
+	});
+});
+
+describe('normal Q-Q plot', () => {
+	it.each(fx.normalQQ)('matches SciPy for sample $#', (c) => {
+		const qq = normalQQ(c.values);
+		qq.points.forEach((p, i) => {
+			expectClose(p.theoretical, c.theoretical[i]);
+			expect(p.sample).toBe(c.sample[i]);
+		});
+		expectClose(qq.slope, c.slope);
+		expectClose(qq.intercept, c.intercept);
 	});
 });
 

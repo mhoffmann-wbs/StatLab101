@@ -8,6 +8,7 @@ export default {
 		de: 'Sieh, wie Mittelwert und Standardabweichung die Glockenkurve formen, was die 68-95-99,7-Regel sagt und wie Flächen unter der Kurve zu Wahrscheinlichkeiten werden.'
 	},
 	related: [
+		'distributions/qq-plot',
 		'inference/central-limit-theorem',
 		'inference/confidence-intervals',
 		'descriptive/spread'

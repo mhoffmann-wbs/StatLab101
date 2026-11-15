@@ -103,6 +103,18 @@ for xs in samples:
                           "density": [f(d) for d in stats.gaussian_kde(xs, bw_method=h / sd)(at)],
                           "scott": f(scott), "fd": f(2 * (q75 - q25) * len(xs) ** (-1 / 3))})
 
+# Normal Q-Q plot: plotting positions (i - 0.5) / n, reference line through the quartiles (like R's qqline).
+fx["normalQQ"] = []
+for xs in samples:
+    xs = np.sort(np.asarray(xs))
+    n = len(xs)
+    theo = stats.norm.ppf((np.arange(1, n + 1) - 0.5) / n)
+    q1, q3 = np.quantile(xs, [0.25, 0.75])
+    z1, z3 = stats.norm.ppf([0.25, 0.75])
+    slope = (q3 - q1) / (z3 - z1)
+    fx["normalQQ"].append({"values": [float(v) for v in xs[::-1]], "theoretical": [f(t) for t in theo],
+                           "sample": [f(v) for v in xs], "slope": f(slope), "intercept": f(q1 - slope * z1)})
+
 # Two-proportion z-test (pooled SE for z, unpooled Wald CI), written out from the textbook formulas.
 fx["twoProportion"] = []
 for xa, na, xb, nb in [(120, 1000, 150, 1000), (45, 500, 38, 480), (2010, 20000, 2105, 20000), (3, 40, 9, 41)]:

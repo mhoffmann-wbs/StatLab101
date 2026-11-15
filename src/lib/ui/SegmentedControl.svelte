@@ -25,6 +25,8 @@
 <style>
 	.seg {
 		display: inline-flex;
+		flex-wrap: wrap; /* many or long options wrap on narrow screens instead of widening the page */
+		max-width: 100%;
 		gap: 2px;
 		background: var(--surface-2);
 		border-radius: 999px;

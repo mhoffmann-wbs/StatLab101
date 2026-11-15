@@ -266,8 +266,18 @@ export const terms: GlossaryTerm[] = [
 			en: 'The symmetric bell-shaped distribution described by its mean μ and standard deviation σ. About 68 % of values lie within one σ of the mean and about 95 % within two.',
 			de: 'Die symmetrische glockenförmige Verteilung, beschrieben durch Mittelwert μ und Standardabweichung σ. Etwa 68 % der Werte liegen innerhalb von einem σ um den Mittelwert, etwa 95 % innerhalb von zwei.'
 		},
-		modules: ['distributions/normal'],
-		see: ['z-score', 'central-limit-theorem', 'standard-deviation']
+		modules: ['distributions/normal', 'distributions/qq-plot'],
+		see: ['z-score', 'central-limit-theorem', 'standard-deviation', 'qq-plot']
+	},
+	{
+		id: 'qq-plot',
+		term: { en: 'Q-Q plot', de: 'Q-Q-Plot' },
+		definition: {
+			en: 'A chart of the sorted data against the quantiles of a reference distribution, usually the normal. If the data follow it, the points lie on a straight line; skew, heavy tails or two peaks bend the points in typical ways.',
+			de: 'Ein Diagramm der sortierten Daten gegen die Quantile einer Referenzverteilung, meist der Normalverteilung. Folgen die Daten ihr, liegen die Punkte auf einer Geraden; Schiefe, schwere Ränder oder zwei Gipfel verbiegen die Punkte auf typische Weise.'
+		},
+		modules: ['distributions/qq-plot'],
+		see: ['normal-distribution', 'quantile']
 	},
 	{
 		id: 'poisson-distribution',

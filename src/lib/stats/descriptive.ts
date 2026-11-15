@@ -1,3 +1,5 @@
+import { normal } from './distributions.ts';
+
 export function sum(xs: ArrayLike<number>): number {
 	let s = 0;
 	for (let i = 0; i < xs.length; i++) s += xs[i];
@@ -98,6 +100,25 @@ export function scottBandwidth(xs: ArrayLike<number>): number {
 /** Freedman–Diaconis histogram bin width 2·IQR·n^(−1/3) (NumPy's `bins="fd"` before rounding to whole bins). */
 export function freedmanDiaconisWidth(xs: ArrayLike<number>): number {
 	return 2 * (quantile(xs, 0.75) - quantile(xs, 0.25)) * xs.length ** (-1 / 3);
+}
+
+export interface NormalQQ {
+	/** One point per value, sorted: the standard normal quantile at (i − 0.5) / n and the i-th smallest value. */
+	points: { theoretical: number; sample: number }[];
+	/** Reference line through the first and third quartile: sample ≈ intercept + slope · theoretical. */
+	slope: number;
+	intercept: number;
+}
+
+/** Normal Q-Q plot data; the reference line is robust against the tails (like R's `qqline`). */
+export function normalQQ(xs: ArrayLike<number>): NormalQQ {
+	const s = sorted(xs);
+	const n = s.length;
+	const z = normal();
+	const points = s.map((v, i) => ({ theoretical: z.quantile((i + 0.5) / n), sample: v }));
+	const z1 = z.quantile(0.25);
+	const slope = (quantile(s, 0.75) - quantile(s, 0.25)) / (z.quantile(0.75) - z1);
+	return { points, slope, intercept: quantile(s, 0.25) - slope * z1 };
 }
 
 /** Sample covariance (n − 1 in the denominator). */
