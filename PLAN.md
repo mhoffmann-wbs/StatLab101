@@ -155,7 +155,7 @@ Covariance vs. correlation, regression with draggable points and residuals, resi
 - [x] Probability: _Counting possibilities_ before conditional probability; Bayes closes the chapter
 - [x] Chapter summaries updated
 
-### Phase 11 – New visualisations
+### Phase 11 – New visualisations ✅ (2026-11-16)
 
 Top tier, in this order (fill real gaps; #1 replaces the "look at your data" gap in Ch1, #2 strengthens the thin Ch3):
 
@@ -167,17 +167,17 @@ Top tier, in this order (fill real gaps; #1 replaces the "look at your data" gap
 5. [x] _Multiple testing & p-hacking_ (Ch5, 2026-11-16): 20 metrics, one "wins"; p-value histogram under H0 vs H1; Bonferroni vs
        Benjamini–Hochberg
 
-Second tier:
+Second tier (done 2026-11-16):
 
-- [ ] _Random variables & expected value_ (Ch3 opener): draggable PMF, E[X] as balance point, variance
-- [ ] _Exponential distribution_ (Ch3): waiting times between Poisson arrivals
-- [ ] _Effect size & overlap_ (Ch4): two overlapping bells, Cohen's d, statistical vs practical significance
-- [ ] _Small numbers / funnel plot_ (Ch4): rate vs group size, why small segments look extreme
-- [ ] _Bayesian updating → Bayesian A/B_ (Ch2 or Ch5): Beta prior × data → posterior, P(B > A)
-- [ ] _Sample ratio mismatch_ (Ch5): chi-square check of the traffic split
-- [ ] _Regression to the mean_ (Ch6): test/retest scatter
-- [ ] _Logistic regression_ (Ch6): drag 0/1 points, fit the S-curve
-- [ ] _Overfitting_ (Ch6): polynomial degree vs train/test error
+- [x] _Random variables & expected value_ (Ch3 opener): draggable PMF, E[X] as balance point, variance
+- [x] _Exponential distribution_ (Ch3): waiting times between Poisson arrivals
+- [x] _Effect size & overlap_ (Ch4): two overlapping bells, Cohen's d, statistical vs practical significance
+- [x] _Small numbers / funnel plot_ (Ch4): rate vs group size, why small segments look extreme
+- [x] _Bayesian updating → Bayesian A/B_ (Ch5): Beta prior × data → posterior, P(B > A)
+- [x] _Sample ratio mismatch_ (Ch5): chi-square check of the traffic split
+- [x] _Regression to the mean_ (Ch6): test/retest scatter
+- [x] _Logistic regression_ (Ch6): drag 0/1 points, fit the S-curve
+- [x] _Overfitting_ (Ch6): polynomial degree vs train/test error
 
 ## Additional examples (backlog)
 

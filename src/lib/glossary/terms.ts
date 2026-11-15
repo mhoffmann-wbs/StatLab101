@@ -673,6 +673,36 @@ export const terms: GlossaryTerm[] = [
 		see: ['residual', 'r-squared', 'correlation']
 	},
 	{
+		id: 'regression-to-the-mean',
+		term: { en: 'Regression to the mean', de: 'Regression zur Mitte' },
+		definition: {
+			en: 'When a measurement is partly stable and partly luck, cases that were extreme in one round are on average less extreme in the next, because the luck does not repeat. If you select extreme cases and act on them, this looks like an effect; only a randomised control group separates the two.',
+			de: 'Besteht eine Messung teils aus Stabilem und teils aus Glück, sind Fälle, die in einer Runde extrem waren, in der nächsten im Schnitt weniger extrem, weil sich das Glück nicht wiederholt. Wählst du extreme Fälle aus und greifst ein, sieht das wie eine Wirkung aus; nur eine zufällige Kontrollgruppe trennt beides.'
+		},
+		modules: ['models/regression-to-the-mean'],
+		see: ['regression', 'correlation', 'randomization']
+	},
+	{
+		id: 'logistic-regression',
+		term: { en: 'Logistic regression', de: 'Logistische Regression' },
+		definition: {
+			en: 'A model for yes/no outcomes: the probability of a yes follows an S-curve, and the log-odds log(p/(1 − p)) are linear in the predictor. e^b₁ is the odds ratio, the factor on the odds (not on the probability) per unit of x. It is fitted by maximum likelihood.',
+			de: 'Ein Modell für Ja/Nein-Ergebnisse: Die Wahrscheinlichkeit eines Ja folgt einer S-Kurve, und die Log-Odds log(p/(1 − p)) sind linear im Prädiktor. e^b₁ ist die Odds Ratio, der Faktor auf die Odds (nicht auf die Wahrscheinlichkeit) pro Einheit von x. Angepasst wird per Maximum Likelihood.'
+		},
+		modules: ['models/logistic-regression'],
+		see: ['regression', 'conditional-probability']
+	},
+	{
+		id: 'overfitting',
+		term: { en: 'Overfitting', de: 'Overfitting (Überanpassung)' },
+		definition: {
+			en: 'A model so flexible that it fits the noise in the training data: it looks excellent on that data and predicts new data worse. Judge models on data they have not seen (a hold-out set or cross-validation) and prefer the simplest one that does well.',
+			de: 'Ein so flexibles Modell, dass es das Rauschen der Trainingsdaten mitlernt: Auf diesen Daten wirkt es hervorragend, neue Daten sagt es schlechter vorher. Beurteile Modelle an Daten, die sie nicht gesehen haben (Hold-out-Menge oder Kreuzvalidierung), und nimm das einfachste, das gut abschneidet.'
+		},
+		modules: ['models/overfitting'],
+		see: ['regression', 'residual', 'r-squared']
+	},
+	{
 		id: 'residual',
 		term: { en: 'Residual', de: 'Residuum' },
 		definition: {

@@ -10,6 +10,7 @@ export default {
 	related: [
 		'models/covariance-vs-correlation',
 		'models/linear-regression',
-		'models/simpsons-paradox'
+		'models/simpsons-paradox',
+		'models/regression-to-the-mean'
 	]
 } satisfies ModuleMetaInput;

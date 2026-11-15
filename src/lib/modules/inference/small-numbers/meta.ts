@@ -13,6 +13,7 @@ export default {
 	related: [
 		'inference/law-of-large-numbers',
 		'inference/confidence-intervals',
-		'ab-testing/multiple-testing'
+		'ab-testing/multiple-testing',
+		'models/regression-to-the-mean'
 	]
 } satisfies ModuleMetaInput;
