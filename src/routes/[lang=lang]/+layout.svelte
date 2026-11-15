@@ -15,6 +15,10 @@
 	afterNavigate(() => (menuOpen = false));
 
 	const isCurrent = (href: string) => page.url.pathname === href;
+
+	// Chapters start collapsed, except the one you are in; a click on the toggle overrides that.
+	let expanded = $state<Record<string, boolean>>({});
+	const isOpen = (id: string) => expanded[id] ?? id === page.params.chapter;
 </script>
 
 <svelte:head>
@@ -55,24 +59,45 @@
 			<ol class="chapters">
 				{#each chapters as c (c.id)}
 					{@const mods = modulesOf(c.id)}
+					{@const open = isOpen(c.id)}
 					<li>
-						<a
-							class="chapter-link"
-							href={chapterHref(lang, c.id)}
-							aria-current={isCurrent(chapterHref(lang, c.id)) ? 'page' : undefined}
-						>
-							<span class="num">{c.number}</span>{c.title[lang]}
-						</a>
+						<div class="chapter-row">
+							<a
+								class="chapter-link"
+								href={chapterHref(lang, c.id)}
+								aria-current={isCurrent(chapterHref(lang, c.id)) ? 'page' : undefined}
+							>
+								<span class="num">{c.number}</span>{c.title[lang]}
+							</a>
+							{#if mods.length}
+								<button
+									class="toggle"
+									aria-expanded={open}
+									aria-controls="mods-{c.id}"
+									onclick={() => (expanded[c.id] = !open)}
+								>
+									<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+										<path d="M6 3.5 10.5 8 6 12.5" />
+									</svg>
+									<span class="visually-hidden"
+										>{t(lang, 'nav.showModules', { chapter: c.title[lang] })}</span
+									>
+								</button>
+							{/if}
+						</div>
 						{#if mods.length}
-							<ol class="mods">
-								{#each mods as m (m.slug)}
-									{@const href = moduleHref(lang, m.chapter, m.slug)}
-									<li>
-										<a {href} aria-current={isCurrent(href) ? 'page' : undefined}>{m.title[lang]}</a
-										>
-									</li>
-								{/each}
-							</ol>
+							<div class="mods-wrap" class:open inert={!open}>
+								<ol class="mods" id="mods-{c.id}">
+									{#each mods as m (m.slug)}
+										{@const href = moduleHref(lang, m.chapter, m.slug)}
+										<li>
+											<a {href} aria-current={isCurrent(href) ? 'page' : undefined}
+												>{m.title[lang]}</a
+											>
+										</li>
+									{/each}
+								</ol>
+							</div>
 						{/if}
 					</li>
 				{/each}
@@ -174,7 +199,65 @@
 		padding: 0;
 	}
 	.chapters > li {
-		margin-bottom: 0.5rem;
+		margin-bottom: 0.25rem;
+	}
+	.chapter-row {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+	}
+	.chapter-row .chapter-link {
+		flex: 1;
+		min-width: 0;
+	}
+	.toggle {
+		flex: none;
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		padding: 0;
+		border: 0;
+		border-radius: 6px;
+		background: none;
+		color: var(--muted);
+		cursor: pointer;
+	}
+	.toggle:hover {
+		background: var(--surface-2);
+		color: var(--ink);
+	}
+	.toggle svg {
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		transition: transform 0.2s ease;
+	}
+	.toggle[aria-expanded='true'] svg {
+		transform: rotate(90deg);
+	}
+	.mods-wrap {
+		display: grid;
+		grid-template-rows: 0fr;
+		transition: grid-template-rows 0.2s ease;
+	}
+	.mods-wrap.open {
+		grid-template-rows: 1fr;
+	}
+	.mods-wrap > .mods {
+		overflow: hidden;
+		min-height: 0;
+	}
+	.mods > li:last-child {
+		margin-bottom: 0.35rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.mods-wrap,
+		.toggle svg {
+			transition: none;
+		}
 	}
 	.chapter-link {
 		display: flex;

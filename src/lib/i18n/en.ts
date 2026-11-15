@@ -9,6 +9,7 @@ export default {
 	'nav.language': 'Language',
 	'nav.prev': 'Previous',
 	'nav.next': 'Next',
+	'nav.showModules': 'Modules in {chapter}',
 	'nav.glossary': 'Glossary',
 	'glossary.title': 'Glossary',
 	'glossary.intro':

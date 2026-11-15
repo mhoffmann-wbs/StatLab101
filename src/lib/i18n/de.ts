@@ -11,6 +11,7 @@ export default {
 	'nav.language': 'Sprache',
 	'nav.prev': 'Zurück',
 	'nav.next': 'Weiter',
+	'nav.showModules': 'Module in {chapter}',
 	'nav.glossary': 'Glossar',
 	'glossary.title': 'Glossar',
 	'glossary.intro':
