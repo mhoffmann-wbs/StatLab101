@@ -10,6 +10,7 @@ export default {
 	related: [
 		'inference/hypothesis-testing',
 		'ab-testing/conversion-simulator',
-		'inference/bootstrap'
+		'inference/bootstrap',
+		'inference/small-numbers'
 	]
 } satisfies ModuleMetaInput;

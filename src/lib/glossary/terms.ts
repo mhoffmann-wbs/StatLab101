@@ -205,7 +205,7 @@ export const terms: GlossaryTerm[] = [
 			en: 'A rule for reversing a conditional probability: P(A | B) = P(B | A) · P(A) / P(B). It updates a prior probability with new evidence.',
 			de: 'Eine Regel, um eine bedingte Wahrscheinlichkeit umzukehren: P(A | B) = P(B | A) · P(A) / P(B). Sie aktualisiert eine Ausgangswahrscheinlichkeit mit neuer Evidenz.'
 		},
-		modules: ['probability/bayes'],
+		modules: ['probability/bayes', 'ab-testing/bayesian-ab'],
 		see: ['conditional-probability', 'base-rate', 'sensitivity', 'specificity']
 	},
 	{
@@ -349,6 +349,16 @@ export const terms: GlossaryTerm[] = [
 		modules: ['inference/law-of-large-numbers'],
 		see: ['central-limit-theorem', 'probability']
 	},
+	{
+		id: 'funnel-plot',
+		term: { en: 'Funnel plot', de: 'Funnel-Plot (Trichterdiagramm)' },
+		definition: {
+			en: "A chart of each group's rate against its size, with control limits that narrow as the groups get bigger. Small groups scatter more by chance, so the best and the worst rates are often the smallest groups; only points outside the funnel are surprising.",
+			de: 'Ein Diagramm der Rate jeder Gruppe gegen ihre Größe, mit Kontrollgrenzen, die mit wachsender Gruppengröße enger werden. Kleine Gruppen streuen zufällig stärker, deshalb sind die besten und die schlechtesten Raten oft die kleinsten Gruppen; nur Punkte außerhalb des Trichters überraschen.'
+		},
+		modules: ['inference/small-numbers'],
+		see: ['standard-error', 'law-of-large-numbers', 'multiple-testing']
+	},
 	// Inference
 	{
 		id: 'population',
@@ -423,6 +433,16 @@ export const terms: GlossaryTerm[] = [
 		},
 		modules: ['inference/confidence-intervals'],
 		see: ['standard-error', 'significance-level', 'sample-size']
+	},
+	{
+		id: 'credible-interval',
+		term: { en: 'Credible interval', de: 'Glaubwürdigkeitsintervall' },
+		definition: {
+			en: 'In Bayesian statistics, a range that contains the parameter with a stated probability (for example 95 %), given the data and the prior. A confidence interval instead describes how often the procedure catches the true value over many repeated experiments.',
+			de: 'In der bayesschen Statistik ein Bereich, der den Parameter mit einer festgelegten Wahrscheinlichkeit (zum Beispiel 95 %) enthält, gegeben die Daten und den Prior. Ein Konfidenzintervall beschreibt dagegen, wie oft das Verfahren über viele wiederholte Experimente den wahren Wert erfasst.'
+		},
+		modules: ['ab-testing/bayesian-ab'],
+		see: ['confidence-interval', 'bayes-theorem']
 	},
 	{
 		id: 'hypothesis',
@@ -595,7 +615,7 @@ export const terms: GlossaryTerm[] = [
 			en: 'A test that compares observed counts with the counts expected under the null hypothesis. It can compare conversions across more than two variants at once.',
 			de: 'Ein Test, der beobachtete Häufigkeiten mit den unter der Nullhypothese erwarteten vergleicht. Er kann Conversions über mehr als zwei Varianten gleichzeitig vergleichen.'
 		},
-		modules: ['ab-testing/multiple-variants'],
+		modules: ['ab-testing/multiple-variants', 'ab-testing/sample-ratio-mismatch'],
 		see: ['multiple-testing', 'z-test']
 	},
 	{
@@ -630,6 +650,16 @@ export const terms: GlossaryTerm[] = [
 		},
 		modules: ['ab-testing/peeking'],
 		see: ['p-value', 'multiple-testing', 'sample-size']
+	},
+	{
+		id: 'sample-ratio-mismatch',
+		term: { en: 'Sample ratio mismatch (SRM)', de: 'Sample Ratio Mismatch (SRM)' },
+		definition: {
+			en: 'The group sizes of an A/B test differ from the planned split by more than chance allows, checked with a chi-square goodness-of-fit test (often at p < 0.001). It usually points to a bug, and the visitors who went missing make the comparison untrustworthy.',
+			de: 'Die Gruppengrößen eines A/B-Tests weichen stärker von der geplanten Aufteilung ab, als der Zufall erlaubt, geprüft mit einem Chi-Quadrat-Anpassungstest (oft bei p < 0,001). Meist steckt ein Fehler dahinter, und die verlorenen Besucher machen den Vergleich unzuverlässig.'
+		},
+		modules: ['ab-testing/sample-ratio-mismatch'],
+		see: ['chi-square-test', 'randomization']
 	},
 	// Models
 	{
