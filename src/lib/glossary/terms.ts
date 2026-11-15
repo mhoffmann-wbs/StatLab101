@@ -250,6 +250,26 @@ export const terms: GlossaryTerm[] = [
 		see: ['normal-distribution', 'binomial-distribution', 'poisson-distribution']
 	},
 	{
+		id: 'random-variable',
+		term: { en: 'Random variable', de: 'Zufallsvariable' },
+		definition: {
+			en: 'A rule that turns each outcome of a random experiment into a number, such as the pips on a die or the prize of a ticket. Its distribution lists the possible values and their probabilities.',
+			de: 'Eine Vorschrift, die jedem Ergebnis eines Zufallsexperiments eine Zahl zuordnet, etwa die Augenzahl eines Würfels oder den Gewinn eines Loses. Ihre Verteilung listet die möglichen Werte und ihre Wahrscheinlichkeiten auf.'
+		},
+		modules: ['distributions/random-variables'],
+		see: ['expected-value', 'distribution']
+	},
+	{
+		id: 'expected-value',
+		term: { en: 'Expected value', de: 'Erwartungswert' },
+		definition: {
+			en: 'The probability-weighted average E[X] = Σ x·P(X = x): the balance point of a distribution and the value the average of many repetitions settles on. It need not be a possible value, like 3.5 for a die.',
+			de: 'Der mit den Wahrscheinlichkeiten gewichtete Mittelwert E[X] = Σ x·P(X = x): der Schwerpunkt einer Verteilung und der Wert, auf den sich der Durchschnitt vieler Wiederholungen einpendelt. Er muss kein möglicher Wert sein, etwa 3,5 beim Würfel.'
+		},
+		modules: ['distributions/random-variables', 'inference/law-of-large-numbers'],
+		see: ['random-variable', 'mean', 'law-of-large-numbers']
+	},
+	{
 		id: 'binomial-distribution',
 		term: { en: 'Binomial distribution', de: 'Binomialverteilung' },
 		definition: {
@@ -288,6 +308,16 @@ export const terms: GlossaryTerm[] = [
 		},
 		modules: ['distributions/poisson'],
 		see: ['binomial-distribution']
+	},
+	{
+		id: 'exponential-distribution',
+		term: { en: 'Exponential distribution', de: 'Exponentialverteilung' },
+		definition: {
+			en: 'The distribution of the waiting time between events that happen independently at a constant rate λ. Mean and standard deviation are both 1/λ; it is right-skewed and memoryless: having waited already does not shorten the remaining wait.',
+			de: 'Die Verteilung der Wartezeit zwischen Ereignissen, die unabhängig mit konstanter Rate λ eintreten. Mittelwert und Standardabweichung sind beide 1/λ; sie ist rechtsschief und gedächtnislos: Bereits gewartete Zeit verkürzt die restliche Wartezeit nicht.'
+		},
+		modules: ['distributions/exponential'],
+		see: ['poisson-distribution', 'distribution']
 	},
 	{
 		id: 'z-score',
@@ -463,6 +493,16 @@ export const terms: GlossaryTerm[] = [
 		},
 		modules: ['inference/errors-and-power', 'ab-testing/sample-size'],
 		see: ['type-ii-error', 'sample-size', 'mde']
+	},
+	{
+		id: 'effect-size',
+		term: { en: "Effect size (Cohen's d)", de: 'Effektstärke (Cohens d)' },
+		definition: {
+			en: "A number for how big a difference is, independent of the sample size. Cohen's d divides the difference in means by the pooled standard deviation; 0.2, 0.5 and 0.8 are rough conventions for small, medium and large. Unlike a p-value, it does not shrink as n grows.",
+			de: 'Eine Zahl dafür, wie groß ein Unterschied ist, unabhängig vom Stichprobenumfang. Cohens d teilt die Mittelwertdifferenz durch die gepoolte Standardabweichung; 0,2, 0,5 und 0,8 sind grobe Konventionen für klein, mittel und groß. Anders als ein p-Wert schrumpft sie nicht mit wachsendem n.'
+		},
+		modules: ['inference/effect-size'],
+		see: ['p-value', 'power', 'standard-deviation']
 	},
 	// A/B testing
 	{
