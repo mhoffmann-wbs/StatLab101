@@ -6,3 +6,5 @@ export * from './tests.ts';
 export * from './intervals.ts';
 export * from './power.ts';
 export * from './regression.ts';
+export * from './resampling.ts';
+export * from './multiple.ts';

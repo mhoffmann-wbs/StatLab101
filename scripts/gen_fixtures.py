@@ -115,6 +115,37 @@ for xs in samples:
     fx["normalQQ"].append({"values": [float(v) for v in xs[::-1]], "theoretical": [f(t) for t in theo],
                            "sample": [f(v) for v in xs], "slope": f(slope), "intercept": f(q1 - slope * z1)})
 
+# Percentile interval of given bootstrap replicates (deterministic part of the bootstrap).
+fx["percentileInterval"] = [
+    {"values": [float(v) for v in xs], "confidence": c,
+     "ci": [f(np.percentile(xs, 50 * (1 - c))), f(np.percentile(xs, 50 * (1 + c)))]}
+    for xs in samples for c in (0.9, 0.95)
+]
+
+# Exact permutation tests on small groups (all splits); the JS test runs a seeded randomised version.
+fx["permutation"] = []
+for a, b in [([12.1, 9.8, 11.4, 10.2, 13.0], [13.5, 12.2, 14.8, 11.9, 15.1, 13.3]),
+             ([3.0, 5.0, 4.0, 6.0, 2.0, 5.5], [4.5, 6.5, 5.0, 7.0, 3.5, 6.0])]:
+    for alt in ALTERNATIVES:
+        r = stats.permutation_test((a, b), lambda x, y: np.mean(y) - np.mean(x), permutation_type="independent",
+                                   alternative=alt, n_resamples=np.inf)
+        fx["permutation"].append({"a": a, "b": b, "alternative": alt, "observed": f(r.statistic),
+                                  "pValue": f(r.pvalue)})
+
+# Multiple-testing corrections. Holm written out by hand (step-down, running maximum).
+def holm(ps):
+    ps = np.asarray(ps); m = len(ps); order = np.argsort(ps)
+    adj = np.empty(m); running = 0.0
+    for k, i in enumerate(order):
+        running = max(running, min(1.0, (m - k) * ps[i])); adj[i] = running
+    return adj
+fx["multiple"] = []
+for ps in [[0.01, 0.04, 0.03, 0.005, 0.2], [0.001, 0.008, 0.039, 0.041, 0.042, 0.06, 0.074, 0.205, 0.212, 0.216],
+           [0.5, 0.5, 0.01, 0.9]]:
+    fx["multiple"].append({"p": ps, "bonferroni": [f(min(1, p * len(ps))) for p in ps],
+                           "holm": [f(v) for v in holm(ps)],
+                           "bh": [f(v) for v in stats.false_discovery_control(ps, method="bh")]})
+
 # Two-proportion z-test (pooled SE for z, unpooled Wald CI), written out from the textbook formulas.
 fx["twoProportion"] = []
 for xa, na, xb, nb in [(120, 1000, 150, 1000), (45, 500, 38, 480), (2010, 20000, 2105, 20000), (3, 40, 9, 41)]:
