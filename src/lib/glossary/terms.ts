@@ -357,8 +357,32 @@ export const terms: GlossaryTerm[] = [
 			en: 'The standard deviation of an estimate across repeated samples. For a mean it is σ / √n, so quadrupling the sample size halves it.',
 			de: 'Die Standardabweichung einer Schätzung über wiederholte Stichproben. Beim Mittelwert beträgt er σ / √n, vervierfachst du den Stichprobenumfang, halbiert er sich.'
 		},
-		modules: ['inference/central-limit-theorem', 'inference/confidence-intervals'],
-		see: ['standard-deviation', 'confidence-interval', 'central-limit-theorem']
+		modules: [
+			'inference/central-limit-theorem',
+			'inference/confidence-intervals',
+			'inference/bootstrap'
+		],
+		see: ['standard-deviation', 'confidence-interval', 'central-limit-theorem', 'bootstrap']
+	},
+	{
+		id: 'bootstrap',
+		term: { en: 'Bootstrap', de: 'Bootstrap' },
+		definition: {
+			en: 'A way to estimate the uncertainty of any statistic from one sample: draw many resamples of the same size with replacement, recompute the statistic on each, and read its standard error or a percentile interval from the spread of the results.',
+			de: 'Ein Weg, die Unsicherheit einer beliebigen Kennzahl aus einer einzigen Stichprobe zu schätzen: Ziehe viele Neuziehungen gleicher Größe mit Zurücklegen, berechne die Kennzahl auf jeder neu und lies Standardfehler oder Perzentilintervall an der Streuung der Ergebnisse ab.'
+		},
+		modules: ['inference/bootstrap'],
+		see: ['standard-error', 'confidence-interval', 'permutation-test']
+	},
+	{
+		id: 'permutation-test',
+		term: { en: 'Permutation test', de: 'Permutationstest' },
+		definition: {
+			en: 'A test that shuffles the group labels many times and recomputes the difference each time; the share of shuffles at least as extreme as the observed difference is the p-value. It assumes only that the labels are exchangeable under the null hypothesis, as with random assignment.',
+			de: 'Ein Test, der die Gruppenzuordnung viele Male neu mischt und die Differenz jedes Mal neu berechnet; der Anteil der Mischungen, die mindestens so extrem sind wie die beobachtete Differenz, ist der p-Wert. Er setzt nur voraus, dass die Zuordnung unter der Nullhypothese austauschbar ist, wie bei zufälliger Zuteilung.'
+		},
+		modules: ['inference/permutation-test'],
+		see: ['p-value', 'null-hypothesis', 'bootstrap']
 	},
 	{
 		id: 'confidence-interval',
@@ -397,7 +421,7 @@ export const terms: GlossaryTerm[] = [
 			en: 'The probability of a result at least as extreme as the one observed, if the null hypothesis were true. It is not the probability that the null hypothesis is true, and it does not measure the size of an effect.',
 			de: 'Die Wahrscheinlichkeit für ein mindestens so extremes Ergebnis wie das beobachtete, wenn die Nullhypothese gilt. Sie ist nicht die Wahrscheinlichkeit, dass die Nullhypothese stimmt, und sagt nichts über die Größe eines Effekts.'
 		},
-		modules: ['ab-testing/p-value', 'inference/hypothesis-testing'],
+		modules: ['ab-testing/p-value', 'inference/hypothesis-testing', 'inference/permutation-test'],
 		see: ['null-hypothesis', 'significance-level', 'peeking']
 	},
 	{
@@ -544,8 +568,18 @@ export const terms: GlossaryTerm[] = [
 			en: 'Every additional test adds a chance of a false alarm: with m tests the risk of at least one is about 1 − (1 − α)^m. The Bonferroni correction tests each at α / m to keep the overall risk at α.',
 			de: 'Jeder zusätzliche Test erhöht die Chance auf einen Fehlalarm: Bei m Tests beträgt das Risiko für mindestens einen etwa 1 − (1 − α)^m. Die Bonferroni-Korrektur testet jeden zum Niveau α / m, damit das Gesamtrisiko bei α bleibt.'
 		},
-		modules: ['ab-testing/multiple-variants'],
+		modules: ['ab-testing/multiple-testing', 'ab-testing/multiple-variants'],
 		see: ['type-i-error', 'peeking', 'chi-square-test']
+	},
+	{
+		id: 'false-discovery-rate',
+		term: { en: 'False discovery rate (FDR)', de: 'False Discovery Rate (FDR)' },
+		definition: {
+			en: 'The expected share of false positives among all results declared significant. The Benjamini–Hochberg procedure controls it and keeps more power than corrections that guard against any single false positive, such as Bonferroni or Holm.',
+			de: 'Der erwartete Anteil falsch positiver Ergebnisse unter allen, die für signifikant erklärt werden. Das Benjamini–Hochberg-Verfahren begrenzt ihn und behält mehr Power als Korrekturen, die jeden einzelnen Fehlalarm verhindern sollen, etwa Bonferroni oder Holm.'
+		},
+		modules: ['ab-testing/multiple-testing'],
+		see: ['multiple-testing', 'type-i-error', 'power']
 	},
 	{
 		id: 'peeking',

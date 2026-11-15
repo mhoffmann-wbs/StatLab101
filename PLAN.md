@@ -162,9 +162,9 @@ Top tier, in this order (fill real gaps; #1 replaces the "look at your data" gap
 1. [x] _Seeing a distribution_ (Ch1, 2026-11-15): histogram bin width, KDE bandwidth, strip / box / violin / ECDF of the same data;
        a two-peaked dataset the box plot hides
 2. [x] _Q-Q plot: is it normal?_ (Ch3, 2026-11-15): points bend away from the diagonal with skew or heavy tails
-3. [ ] _Bootstrap_ (Ch4): resample with replacement, histogram of medians, percentile CI
-4. [ ] _Permutation test_ (Ch4, linked from A/B): shuffle group labels to build the null distribution
-5. [ ] _Multiple testing & p-hacking_ (Ch5): 20 metrics, one "wins"; p-value histogram under H0 vs H1; Bonferroni vs
+3. [x] _Bootstrap_ (Ch4, 2026-11-16): resample with replacement, histogram of medians, percentile CI
+4. [x] _Permutation test_ (Ch4, linked from A/B, 2026-11-16): shuffle group labels to build the null distribution
+5. [x] _Multiple testing & p-hacking_ (Ch5, 2026-11-16): 20 metrics, one "wins"; p-value histogram under H0 vs H1; Bonferroni vs
        Benjamini–Hochberg
 
 Second tier:
