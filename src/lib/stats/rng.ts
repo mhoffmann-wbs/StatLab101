@@ -15,6 +15,10 @@ export interface Rng {
 	exponential(rate: number): number;
 	/** Number of events in one time unit with rate lambda (counts exponential gaps; cost grows with lambda). */
 	poisson(lambda: number): number;
+	/** Gamma with the given shape and scale 1 (Marsaglia–Tsang). */
+	gamma(shape: number): number;
+	/** Beta(a, b), as X / (X + Y) with X ~ Gamma(a), Y ~ Gamma(b). */
+	beta(a: number, b: number): number;
 }
 
 export function createRng(seed: number): Rng {
@@ -50,16 +54,39 @@ export function createRng(seed: number): Rng {
 		}
 		return count;
 	};
+	const normal = (mean = 0, sd = 1) => {
+		const u = 1 - next(); // (0, 1], avoids log(0)
+		const v = next();
+		return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+	};
+	const gamma = (shape: number): number => {
+		// Shapes below 1 use the boost Gamma(a) = Gamma(a + 1) · U^(1/a).
+		if (shape < 1) return gamma(shape + 1) * Math.pow(1 - next(), 1 / shape);
+		const d = shape - 1 / 3;
+		const c = 1 / Math.sqrt(9 * d);
+		for (;;) {
+			let x: number;
+			let v: number;
+			do {
+				x = normal();
+				v = 1 + c * x;
+			} while (v <= 0);
+			v = v * v * v;
+			const u = 1 - next();
+			if (Math.log(u) < 0.5 * x * x + d - d * v + d * Math.log(v)) return d * v;
+		}
+	};
 	return {
 		next,
 		bernoulli: (p) => next() < p,
 		binomial,
 		exponential,
 		poisson,
-		normal: (mean = 0, sd = 1) => {
-			const u = 1 - next(); // (0, 1], avoids log(0)
-			const v = next();
-			return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+		normal,
+		gamma,
+		beta: (a, b) => {
+			const x = gamma(a);
+			return x / (x + gamma(b));
 		}
 	};
 }

@@ -29,3 +29,12 @@ export function meanCI(s: Summary, confidence = 0.95): [number, number] {
 	const half = studentT(s.n - 1).quantile(1 - (1 - confidence) / 2) * (s.sd / Math.sqrt(s.n));
 	return [s.mean - half, s.mean + half];
 }
+
+/**
+ * Control limits of a funnel plot for proportions: where the observed rate of a group of size n falls
+ * with the given probability if its true rate is p0 (normal approximation, clamped to [0, 1]).
+ */
+export function funnelLimits(p0: number, n: number, confidence = 0.95): [number, number] {
+	const half = zFor(confidence) * Math.sqrt((p0 * (1 - p0)) / n);
+	return [Math.max(0, p0 - half), Math.min(1, p0 + half)];
+}

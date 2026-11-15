@@ -146,6 +146,71 @@ for ps in [[0.01, 0.04, 0.03, 0.005, 0.2], [0.001, 0.008, 0.039, 0.041, 0.042, 0
                            "holm": [f(v) for v in holm(ps)],
                            "bh": [f(v) for v in stats.false_discovery_control(ps, method="bh")]})
 
+# Exponential and beta distributions.
+fx["exponential"] = [{"rate": r, "x": x, "pdf": f(stats.expon.pdf(x, scale=1 / r)), "cdf": f(stats.expon.cdf(x, scale=1 / r)),
+                      "sf": f(stats.expon.sf(x, scale=1 / r)), "q": q, "quantile": f(stats.expon.ppf(q, scale=1 / r))}
+                     for r, x, q in [(0.5, 1.3, 0.1), (2.0, 0.25, 0.5), (1 / 30, 45.0, 0.95), (4.0, 3.0, 0.999)]]
+fx["beta"] = [{"a": a, "b": b, "x": x, "pdf": f(stats.beta.pdf(x, a, b)), "cdf": f(stats.beta.cdf(x, a, b)),
+               "sf": f(stats.beta.sf(x, a, b)), "q": q, "quantile": f(stats.beta.ppf(q, a, b)),
+               "mean": f(stats.beta.mean(a, b)), "sd": f(stats.beta.std(a, b))}
+              for a, b, x, q in [(1, 1, 0.3, 0.2), (2, 5, 0.25, 0.5), (121, 881, 0.12, 0.025), (0.5, 0.5, 0.9, 0.975),
+                                 (501, 4501, 0.1, 0.9)]]
+
+# Discrete expected value and variance (scipy rv_discrete).
+fx["discreteMoments"] = []
+for xs, ps in [([1, 2, 3, 4, 5, 6], [1 / 6] * 6), ([0, 10, 100], [0.7, 0.25, 0.05]), ([-2, 0, 3], [0.2, 0.5, 0.3])]:
+    d = stats.rv_discrete(values=(xs, ps))
+    fx["discreteMoments"].append({"values": xs, "probs": ps, "mean": f(d.mean()), "variance": f(d.var()), "sd": f(d.std())})
+
+# P(p_B > p_A) for Beta posteriors by numerical integration.
+from scipy import integrate
+fx["probBGreaterA"] = []
+for aA, bA, aB, bB in [(11, 91, 15, 87), (121, 881, 151, 851), (2, 2, 3, 1), (501, 4501, 541, 4461), (1, 1, 1, 1)]:
+    val, _ = integrate.quad(lambda x: stats.beta.pdf(x, aB, bB) * stats.beta.cdf(x, aA, bA), 0, 1, limit=500, points=[aB / (aB + bB)])
+    fx["probBGreaterA"].append({"aA": aA, "bA": bA, "aB": aB, "bB": bB, "p": f(val)})
+
+# Chi-square goodness of fit (sample ratio mismatch).
+fx["goodnessOfFit"] = []
+for obs, probs in [([5100, 4900], [0.5, 0.5]), ([50550, 49450], [0.5, 0.5]), ([3010, 2950, 3200], [1, 1, 1]), ([90, 10], [0.8, 0.2])]:
+    exp = np.array(probs) / np.sum(probs) * np.sum(obs)
+    r = stats.chisquare(obs, exp)
+    fx["goodnessOfFit"].append({"observed": obs, "probs": probs, "statistic": f(r.statistic), "pValue": f(r.pvalue)})
+
+# Funnel limits (normal approximation) and effect sizes.
+fx["funnel"] = [{"p0": p0, "n": n, "confidence": c,
+                 "limits": [f(max(0, p0 - stats.norm.ppf(1 - (1 - c) / 2) * np.sqrt(p0 * (1 - p0) / n))),
+                            f(min(1, p0 + stats.norm.ppf(1 - (1 - c) / 2) * np.sqrt(p0 * (1 - p0) / n)))]}
+                for p0, n, c in [(0.1, 100, 0.95), (0.1, 10, 0.95), (0.03, 5000, 0.998), (0.5, 40, 0.9)]]
+fx["effectSize"] = []
+for a, b in [([3.1, 2.4, 4.0, 3.6, 2.9], [3.9, 4.4, 3.5, 5.1, 4.2, 4.8]), (list(np.round(rng.normal(10, 2, 30), 3)), list(np.round(rng.normal(11, 2, 25), 3)))]:
+    na, nb = len(a), len(b)
+    sp = np.sqrt(((na - 1) * np.var(a, ddof=1) + (nb - 1) * np.var(b, ddof=1)) / (na + nb - 2))
+    d = (np.mean(b) - np.mean(a)) / sp
+    fx["effectSize"].append({"a": a, "b": b, "d": f(d), "overlap": f(2 * stats.norm.cdf(-abs(d) / 2)),
+                             "superiority": f(stats.norm.cdf(d / np.sqrt(2))), "u3": f(stats.norm.cdf(d))})
+
+# Logistic regression (statsmodels Logit, Newton) and polynomial fits (numpy.polyfit).
+import statsmodels.api as sm
+fx["logistic"] = []
+for xs, ys in [([0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0], [0, 0, 1, 0, 0, 1, 1, 0, 1, 1]),
+               (list(np.round(rng.normal(0, 1, 60), 3)), None)]:
+    xs = np.asarray(xs)
+    if ys is None:
+        ys = (rng.random(len(xs)) < 1 / (1 + np.exp(-(0.4 + 1.3 * xs)))).astype(int)
+    m = sm.Logit(np.asarray(ys), sm.add_constant(xs)).fit(disp=0, method="newton", tol=1e-12)
+    fx["logistic"].append({"x": [float(v) for v in xs], "y": [int(v) for v in ys], "coef": [f(v) for v in m.params],
+                           "se": [f(v) for v in m.bse], "logLik": f(m.llf)})
+fx["polyfit"] = []
+px = np.round(np.sort(rng.uniform(0, 10, 25)), 3)
+py = np.round(np.sin(px) + 0.3 * rng.normal(size=25), 3)
+for deg in [1, 3, 8, 12]:
+    # Polynomial.fit maps x to [-1, 1] first; raw-power np.polyfit is too ill-conditioned at degree 12.
+    poly = np.polynomial.Polynomial.fit(px, py, deg)
+    at = list(np.linspace(px.min(), px.max(), 7))
+    fx["polyfit"].append({"x": [float(v) for v in px], "y": [float(v) for v in py], "degree": deg,
+                          "at": [f(a) for a in at], "fitted": [f(v) for v in poly(np.asarray(at))],
+                          "rss": f(np.sum((py - poly(px)) ** 2))})
+
 # Two-proportion z-test (pooled SE for z, unpooled Wald CI), written out from the textbook formulas.
 fx["twoProportion"] = []
 for xa, na, xb, nb in [(120, 1000, 150, 1000), (45, 500, 38, 480), (2010, 20000, 2105, 20000), (3, 40, 9, 41)]:

@@ -174,3 +174,23 @@ export function chiSquareTest(observed: number[][]): ChiSquareResult {
 	const df = (rows.length - 1) * (cols.length - 1);
 	return { statistic, df, pValue: chiSquare(df).sf(statistic), expected };
 }
+
+export interface GoodnessOfFitResult {
+	statistic: number;
+	df: number;
+	pValue: number;
+	expected: number[];
+}
+
+/**
+ * Pearson chi-square goodness-of-fit test: do the counts match the expected shares? `probs` are
+ * normalised to sum to 1. Same as `scipy.stats.chisquare(observed, f_exp)`.
+ */
+export function chiSquareGoodnessOfFit(observed: number[], probs: number[]): GoodnessOfFitResult {
+	const total = observed.reduce((s, x) => s + x, 0);
+	const ptot = probs.reduce((s, x) => s + x, 0);
+	const expected = probs.map((p) => (total * p) / ptot);
+	const statistic = observed.reduce((s, o, i) => s + (o - expected[i]) ** 2 / expected[i], 0);
+	const df = observed.length - 1;
+	return { statistic, df, pValue: chiSquare(df).sf(statistic), expected };
+}

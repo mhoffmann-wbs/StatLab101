@@ -120,3 +120,81 @@ export function poisson(lambda: number): Discrete {
 		sd: Math.sqrt(lambda)
 	};
 }
+
+/** Exponential distribution with the given rate (mean 1 / rate): waiting times between Poisson events. */
+export function exponential(rate: number): Continuous {
+	return {
+		pdf: (x) => (x < 0 ? 0 : rate * Math.exp(-rate * x)),
+		cdf: (x) => (x <= 0 ? 0 : -Math.expm1(-rate * x)),
+		sf: (x) => (x <= 0 ? 1 : Math.exp(-rate * x)),
+		quantile: (p) => (p <= 0 ? 0 : p >= 1 ? Infinity : -Math.log1p(-p) / rate),
+		mean: 1 / rate,
+		sd: 1 / rate
+	};
+}
+
+/** Beta(a, b) on [0, 1], e.g. the posterior of a conversion rate. */
+export function beta(a: number, b: number): Continuous {
+	const lnB = lgamma(a) + lgamma(b) - lgamma(a + b);
+	const cdf = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : betaInc(x, a, b));
+	const m = a / (a + b);
+	return {
+		pdf: (x) => {
+			if (x < 0 || x > 1) return 0;
+			if (x === 0) return a < 1 ? Infinity : a === 1 ? b : 0;
+			if (x === 1) return b < 1 ? Infinity : b === 1 ? a : 0;
+			return Math.exp((a - 1) * Math.log(x) + (b - 1) * Math.log1p(-x) - lnB);
+		},
+		cdf,
+		sf: (x) => (x <= 0 ? 1 : x >= 1 ? 0 : betaInc(1 - x, b, a)),
+		quantile: (p) => (p <= 0 ? 0 : p >= 1 ? 1 : invertCdf(cdf, p, 0, 1)),
+		mean: m,
+		sd: Math.sqrt((m * (1 - m)) / (a + b + 1))
+	};
+}
+
+export interface DiscreteMoments {
+	mean: number;
+	variance: number;
+	sd: number;
+}
+
+/** Expected value E[X] = Σ x·p(x) and variance Σ (x − E[X])²·p(x) of a finite discrete distribution. */
+export function discreteMoments(
+	values: ArrayLike<number>,
+	probs: ArrayLike<number>
+): DiscreteMoments {
+	let total = 0;
+	let m = 0;
+	for (let i = 0; i < values.length; i++) {
+		total += probs[i];
+		m += values[i] * probs[i];
+	}
+	m /= total;
+	let v = 0;
+	for (let i = 0; i < values.length; i++) v += (values[i] - m) ** 2 * probs[i];
+	v /= total;
+	return { mean: m, variance: v, sd: Math.sqrt(v) };
+}
+
+/**
+ * P(p_B > p_A) for independent Beta posteriors, ∫ f_B(x) · F_A(x) dx by Simpson's rule over the region
+ * where B has its mass (mean ± 12 sd), which stays accurate even for very narrow posteriors.
+ */
+export function probBGreaterA(aA: number, bA: number, aB: number, bB: number): number {
+	const A = beta(aA, bA);
+	const B = beta(aB, bB);
+	const lo = Math.max(0, B.mean - 12 * B.sd);
+	const hi = Math.min(1, B.mean + 12 * B.sd);
+	const steps = 2000;
+	const h = (hi - lo) / steps;
+	let s = 0;
+	for (let i = 0; i <= steps; i++) {
+		const x = lo + i * h;
+		const w = i === 0 || i === steps ? 1 : i % 2 ? 4 : 2;
+		const fx = B.pdf(x);
+		if (Number.isFinite(fx)) s += w * fx * A.cdf(x);
+	}
+	// Mass of B below lo counts with F_A ≤ F_A(lo); it is negligible by construction.
+	return Math.min(1, Math.max(0, (s * h) / 3));
+}
