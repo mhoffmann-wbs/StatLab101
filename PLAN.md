@@ -159,7 +159,7 @@ Covariance vs. correlation, regression with draggable points and residuals, resi
 
 Top tier, in this order (fill real gaps; #1 replaces the "look at your data" gap in Ch1, #2 strengthens the thin Ch3):
 
-1. [ ] _Seeing a distribution_ (Ch1): histogram bin width, KDE bandwidth, strip / box / violin / ECDF of the same data;
+1. [x] _Seeing a distribution_ (Ch1, 2026-11-15): histogram bin width, KDE bandwidth, strip / box / violin / ECDF of the same data;
        a two-peaked dataset the box plot hides
 2. [ ] _Q-Q plot: is it normal?_ (Ch3): points bend away from the diagonal with skew or heavy tails
 3. [ ] _Bootstrap_ (Ch4): resample with replacement, histogram of medians, percentile CI

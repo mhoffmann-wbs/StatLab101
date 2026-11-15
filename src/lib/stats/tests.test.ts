@@ -3,9 +3,12 @@ import {
 	boxStats,
 	correlation,
 	covariance,
+	freedmanDiaconisWidth,
+	kde,
 	mean,
 	median,
 	quantile,
+	scottBandwidth,
 	sd,
 	variance
 } from './descriptive.ts';
@@ -30,6 +33,15 @@ describe('descriptive', () => {
 		expectClose(quantile(c.values, 0.1), c.q10);
 		expectClose(quantile(c.values, 0.25), c.q25);
 		expectClose(quantile(c.values, 0.75), c.q75);
+	});
+});
+
+describe('kernel density estimate and bin-width rules', () => {
+	it.each(fx.kde)('matches SciPy for sample $# (h = $h)', (c) => {
+		const f = kde(c.values, c.h);
+		c.at.forEach((x, i) => expectClose(f(x), c.density[i]));
+		expectClose(scottBandwidth(c.values), c.scott);
+		expectClose(freedmanDiaconisWidth(c.values), c.fd);
 	});
 });
 

@@ -95,6 +95,49 @@ export const terms: GlossaryTerm[] = [
 		see: ['iqr', 'mean', 'median']
 	},
 	{
+		id: 'histogram',
+		term: { en: 'Histogram', de: 'Histogramm' },
+		definition: {
+			en: 'A chart that cuts the value axis into bins and draws a bar for the number of values in each. The bin width changes the picture: too wide hides features, too narrow shows mostly chance.',
+			de: 'Ein Diagramm, das die Werteachse in Klassen teilt und für jede Klasse einen Balken mit der Anzahl ihrer Werte zeichnet. Die Klassenbreite verändert das Bild: zu breit versteckt Merkmale, zu schmal zeigt vor allem Zufall.'
+		},
+		modules: ['descriptive/seeing-distributions', 'descriptive/distribution-explorer'],
+		see: ['kernel-density-estimate', 'box-plot']
+	},
+	{
+		id: 'kernel-density-estimate',
+		term: { en: 'Kernel density estimate (KDE)', de: 'Kerndichteschätzung (KDE)' },
+		definition: {
+			en: 'A smooth curve estimated from data: every value is replaced by a small bell curve and the bells are added up. Their width, the bandwidth, decides how smooth the curve is.',
+			de: 'Eine aus Daten geschätzte glatte Kurve: Jeder Wert wird durch eine kleine Glockenkurve ersetzt, und die Glocken werden addiert. Ihre Breite, die Bandbreite, bestimmt, wie glatt die Kurve ist.'
+		},
+		modules: ['descriptive/seeing-distributions'],
+		see: ['histogram', 'distribution']
+	},
+	{
+		id: 'box-plot',
+		term: { en: 'Box plot', de: 'Boxplot' },
+		definition: {
+			en: 'A compact chart of the quartiles: the box runs from Q1 to Q3 with a line at the median, whiskers reach out to the most extreme values within 1.5 IQR, and points beyond are drawn as outliers. It cannot show whether the data have one peak or two.',
+			de: 'Ein kompaktes Diagramm der Quartile: Die Box reicht von Q1 bis Q3 mit einem Strich beim Median, die Whisker reichen bis zu den extremsten Werten innerhalb von 1,5 IQR, und Punkte darüber hinaus werden als Ausreißer gezeichnet. Ob die Daten einen oder zwei Gipfel haben, kann er nicht zeigen.'
+		},
+		modules: ['descriptive/seeing-distributions', 'descriptive/quantiles', 'descriptive/outliers'],
+		see: ['iqr', 'outlier', 'histogram']
+	},
+	{
+		id: 'ecdf',
+		term: {
+			en: 'Empirical distribution function (ECDF)',
+			de: 'Empirische Verteilungsfunktion (ECDF)'
+		},
+		definition: {
+			en: 'For every value x, the share of the data that is at most x. It is a staircase from 0 to 1 that needs no bin width or bandwidth; percentiles can be read straight off it.',
+			de: 'Für jeden Wert x der Anteil der Daten, die höchstens x sind. Sie ist eine Treppe von 0 bis 1, die weder Klassen- noch Bandbreite braucht; Perzentile lassen sich direkt ablesen.'
+		},
+		modules: ['descriptive/seeing-distributions', 'descriptive/quantiles'],
+		see: ['quantile', 'histogram']
+	},
+	{
 		id: 'correlation',
 		term: { en: 'Correlation', de: 'Korrelation' },
 		definition: {

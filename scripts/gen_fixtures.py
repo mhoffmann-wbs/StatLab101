@@ -90,6 +90,19 @@ fx["descriptive"] = [
     for xs in samples
 ]
 
+# Gaussian KDE: scipy scales the bandwidth factor by the sample sd (ddof=1), so bw_method = h / sd gives bandwidth h.
+fx["kde"] = []
+for xs in samples:
+    xs = np.asarray(xs)
+    sd = np.std(xs, ddof=1)
+    scott = stats.gaussian_kde(xs).factor * sd
+    q25, q75 = np.quantile(xs, [0.25, 0.75])
+    for h in [scott, 0.5 * sd]:
+        at = list(np.linspace(xs.min() - sd, xs.max() + sd, 5))
+        fx["kde"].append({"values": [float(v) for v in xs], "h": f(h), "at": [f(a) for a in at],
+                          "density": [f(d) for d in stats.gaussian_kde(xs, bw_method=h / sd)(at)],
+                          "scott": f(scott), "fd": f(2 * (q75 - q25) * len(xs) ** (-1 / 3))})
+
 # Two-proportion z-test (pooled SE for z, unpooled Wald CI), written out from the textbook formulas.
 fx["twoProportion"] = []
 for xa, na, xb, nb in [(120, 1000, 150, 1000), (45, 500, 38, 480), (2010, 20000, 2105, 20000), (3, 40, 9, 41)]:

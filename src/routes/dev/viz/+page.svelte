@@ -18,6 +18,9 @@
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import DraggableDots from '#lib/viz/DraggableDots.svelte';
 	import DraggablePoints from '#lib/viz/DraggablePoints.svelte';
+	import BoxPlot from '#lib/viz/BoxPlot.svelte';
+	import Violin from '#lib/viz/Violin.svelte';
+	import { boxStats, kde, scottBandwidth } from '#lib/stats/descriptive.ts';
 
 	const pdf = (x: number) => Math.exp(-(x * x) / 2) / Math.sqrt(2 * Math.PI);
 
@@ -34,6 +37,9 @@
 		Array.from({ length: 15 }, (_, i) => -3.5 + i * 0.5),
 		[-4, 4]
 	).map((b) => ({ ...b, count: b.count / values.length / (b.x1 - b.x0) }));
+
+	const box = boxStats(values);
+	const density = kde(values, scottBandwidth(values));
 
 	const linePts = Array.from({ length: 40 }, (_, i) => ({
 		x: i,
@@ -116,6 +122,27 @@
 				<Histogram {bins} xScale={x} yScale={y} highlight={(b) => b.x0 >= z} />
 				<DensityCurve fn={pdf} xScale={x} yScale={y} color="var(--ink)" />
 				<RuleX value={z} xScale={x} {innerHeight} label="critical value" />
+			{/snippet}
+		</Chart>
+	</section>
+
+	<section class="panel">
+		<h2>BoxPlot + Violin</h2>
+		<Chart label="Box plot and violin demo" height={200}>
+			{#snippet children({ innerWidth, innerHeight })}
+				{@const x = scaleLinear().domain([-4, 4]).range([0, innerWidth])}
+				<AxisX scale={x} {innerHeight} />
+				<BoxPlot stats={box} xScale={x} y={innerHeight * 0.25} showFences />
+				<Violin
+					fn={density}
+					xScale={x}
+					y={innerHeight * 0.7}
+					from={Math.min(...values)}
+					to={Math.max(...values)}
+					max={density(0)}
+					color="var(--series-2)"
+					stats={box}
+				/>
 			{/snippet}
 		</Chart>
 	</section>

@@ -76,6 +76,30 @@ export function boxStats(xs: ArrayLike<number>): BoxStats {
 	};
 }
 
+/**
+ * Gaussian kernel density estimate with bandwidth `h` (the standard deviation of each kernel).
+ * Same as `scipy.stats.gaussian_kde(xs, bw_method=h / sd(xs))`.
+ */
+export function kde(xs: ArrayLike<number>, h: number): (x: number) => number {
+	const data = Array.from(xs);
+	const c = 1 / (data.length * h * Math.sqrt(2 * Math.PI));
+	return (x) => {
+		let s = 0;
+		for (const v of data) s += Math.exp(-0.5 * ((x - v) / h) ** 2);
+		return c * s;
+	};
+}
+
+/** Scott's rule h = s·n^(−1/5), the default bandwidth of `scipy.stats.gaussian_kde`. */
+export function scottBandwidth(xs: ArrayLike<number>): number {
+	return sd(xs) * xs.length ** (-1 / 5);
+}
+
+/** Freedman–Diaconis histogram bin width 2·IQR·n^(−1/3) (NumPy's `bins="fd"` before rounding to whole bins). */
+export function freedmanDiaconisWidth(xs: ArrayLike<number>): number {
+	return 2 * (quantile(xs, 0.75) - quantile(xs, 0.25)) * xs.length ** (-1 / 3);
+}
+
 /** Sample covariance (n − 1 in the denominator). */
 export function covariance(xs: ArrayLike<number>, ys: ArrayLike<number>): number {
 	const n = xs.length;
