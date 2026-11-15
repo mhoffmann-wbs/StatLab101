@@ -69,6 +69,11 @@ if (script) {
 	});
 	console.log('result:', JSON.stringify(res.result?.result?.value ?? res.result));
 }
+// HOVER="x,y" moves the mouse there after the script ran, e.g. to trigger :hover animations.
+if (process.env.HOVER) {
+	const [x, y] = process.env.HOVER.split(',').map(Number);
+	await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+}
 await sleep(Number(wait));
 const shot = await send('Page.captureScreenshot', { format: 'png' });
 writeFileSync(out, Buffer.from(shot.result.data, 'base64'));

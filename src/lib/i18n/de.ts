@@ -25,6 +25,7 @@ export default {
 	'glossary.none': 'Kein Begriff passt zu deiner Suche.',
 	'home.glossary': 'Einen Begriff im Glossar nachschlagen',
 	'theme.toggle': 'Farbschema wechseln',
+	'chapter.label': 'Kapitel {n}',
 	'chapter.modules': 'Module',
 	'chapter.comingSoon': 'Folgt bald',
 	'chapter.count': '{n} Module',

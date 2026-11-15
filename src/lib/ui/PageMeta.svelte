@@ -3,12 +3,14 @@
 
 	// Title, description and Open Graph tags for link previews.
 	let { title, description, lang }: { title: string; description: string; lang: Lang } = $props();
+	// Soft hyphens (used in long titles for line breaking) don't belong in link previews.
+	const plain = $derived(title.replaceAll('\u00AD', ''));
 </script>
 
 <svelte:head>
-	<title>{title}</title>
+	<title>{plain}</title>
 	<meta name="description" content={description} />
-	<meta property="og:title" content={title} />
+	<meta property="og:title" content={plain} />
 	<meta property="og:description" content={description} />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content="StatLab101" />

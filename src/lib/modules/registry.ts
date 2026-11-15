@@ -22,6 +22,7 @@ const metaFiles = import.meta.glob<ModuleMetaInput>('./*/*/meta.ts', {
 	import: 'default'
 });
 const contentFiles = import.meta.glob<Component>('./*/*/content.*.md', { import: 'default' });
+const artFiles = import.meta.glob<Component>('./*/*/Art.svelte', { import: 'default' });
 
 export const modules: ModuleMeta[] = Object.entries(metaFiles)
 	.map(([path, meta]) => {
@@ -69,4 +70,9 @@ export async function loadContent(m: ModuleMeta, lang: Lang): Promise<Component>
 	const loader = contentFiles[`./${m.chapter}/${m.slug}/content.${lang}.md`];
 	if (!loader) throw new Error(`Missing content.${lang}.md for ${m.chapter}/${m.slug}`);
 	return loader();
+}
+
+/** The module's tile illustration (`Art.svelte` in its folder), if it has one. */
+export async function loadArt(m: ModuleMeta): Promise<Component | undefined> {
+	return artFiles[`./${m.chapter}/${m.slug}/Art.svelte`]?.();
 }

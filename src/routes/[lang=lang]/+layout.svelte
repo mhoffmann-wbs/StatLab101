@@ -16,9 +16,9 @@
 
 	const isCurrent = (href: string) => page.url.pathname === href;
 
-	// Chapters start collapsed, except the one you are in; a click on the toggle overrides that.
+	// Chapters start collapsed; the one you are in always stays open.
 	let expanded = $state<Record<string, boolean>>({});
-	const isOpen = (id: string) => expanded[id] ?? id === page.params.chapter;
+	const isOpen = (id: string) => id === page.params.chapter || !!expanded[id];
 </script>
 
 <svelte:head>
@@ -67,13 +67,14 @@
 								href={chapterHref(lang, c.id)}
 								aria-current={isCurrent(chapterHref(lang, c.id)) ? 'page' : undefined}
 							>
-								<span class="num">{c.number}</span>{c.title[lang]}
+								<span class="num">{c.number}</span><span class="title">{c.title[lang]}</span>
 							</a>
 							{#if mods.length}
 								<button
 									class="toggle"
 									aria-expanded={open}
 									aria-controls="mods-{c.id}"
+									disabled={c.id === page.params.chapter}
 									onclick={() => (expanded[c.id] = !open)}
 								>
 									<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
@@ -223,7 +224,10 @@
 		color: var(--muted);
 		cursor: pointer;
 	}
-	.toggle:hover {
+	.toggle:disabled {
+		cursor: default;
+	}
+	.toggle:not(:disabled):hover {
 		background: var(--surface-2);
 		color: var(--ink);
 	}
@@ -258,6 +262,12 @@
 		.toggle svg {
 			transition: none;
 		}
+	}
+	/* Long German compounds: hyphenate where the browser can, otherwise break inside the word. */
+	.title,
+	.mods a {
+		min-width: 0;
+		overflow-wrap: anywhere;
 	}
 	.chapter-link {
 		display: flex;

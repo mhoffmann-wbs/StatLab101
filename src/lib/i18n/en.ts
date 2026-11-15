@@ -23,6 +23,7 @@ export default {
 	'glossary.none': 'No terms match your search.',
 	'home.glossary': 'Look up a term in the glossary',
 	'theme.toggle': 'Switch colour theme',
+	'chapter.label': 'Chapter {n}',
 	'chapter.modules': 'Modules',
 	'chapter.comingSoon': 'Coming soon',
 	'chapter.count': '{n} modules',

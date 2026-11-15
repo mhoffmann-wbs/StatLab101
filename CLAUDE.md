@@ -60,6 +60,9 @@ CI (`.github/workflows/deploy.yml`) runs check, lint, test and build. On `main` 
   - `Simulation.svelte` – owns all parameter state. Module-specific UI strings live in a local `{ en: {...}, de: {...} }`
     object. Only shared strings go in `src/lib/i18n/{en,de}.ts` (`de.ts` must have the same keys; `satisfies` enforces it).
   - `python.ts` – `(params) => string` template. The simulation renders `<PythonPanel code={python(...)} />`.
+  - `Art.svelte` – decorative 240×120 SVG for the module's tile on the chapter page, built from the shared classes in
+    `src/lib/ui/art.css` (+ helpers in `art.ts`): finished picture at rest, short animation on hover. Chapter tiles on the
+    start page use `ChapterArt.svelte`.
   - The `inference/law-of-large-numbers` module is the reference implementation to copy from.
 - **`src/lib/modules/registry.ts`** discovers modules via `import.meta.glob`. Nav, chapter pages, prev/next links and
   prerender `entries()` all derive from it, so adding a module never touches routes. Chapters are fixed in `chapters.ts`.
@@ -92,8 +95,8 @@ Run `npm run dev` (or build + `vite preview`), then use the headless-Chrome help
 
 - `node scripts/screenshot.mjs <url> <out.png> "<js>" [waitMs]` – runs JS in the page (inside an async function; it
   may `await` and must `return` a value, e.g. click buttons or dispatch synthetic PointerEvents to test dragging), then
-  saves a screenshot and prints the return value and console messages. Env: `W`/`H` window size, `CDP_PORT` when
-  running several at once. Use unique output file names.
+  saves a screenshot and prints the return value and console messages. Env: `W`/`H` window size, `HOVER=x,y` (move
+  the mouse there before the screenshot, for hover states), `CDP_PORT` when running several at once. Use unique output file names.
 - `node scripts/a11y-audit.mjs http://localhost:4173 dark $(find build/en build/de -name index.html | sed -e 's#build##' -e 's#index.html##')`
   – axe-core audit of all pages; run for `light` and `dark`. Keep it at zero violations. Text colours must use text
   tokens (`--ink`, `--ink-2`, `--series-1-ink`, `--series-2-ink`, `--code-*`), never raw series colours.

@@ -30,7 +30,8 @@ export const chapters: Chapter[] = [
 	{
 		id: 'distributions',
 		number: 3,
-		title: { en: 'Probability distributions', de: 'Wahrscheinlichkeitsverteilungen' },
+		// Soft hyphen: the word breaks there in browsers that cannot hyphenate German.
+		title: { en: 'Probability distributions', de: 'Wahrscheinlichkeits\u00ADverteilungen' },
 		summary: {
 			en: 'Binomial, normal, Poisson and the Central Limit Theorem.',
 			de: 'Binomial-, Normal- und Poisson-Verteilung und der Zentrale Grenzwertsatz.'

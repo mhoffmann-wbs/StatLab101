@@ -1,5 +1,6 @@
 <script lang="ts">
 	import PageMeta from '#lib/ui/PageMeta.svelte';
+	import Tile from '#lib/ui/Tile.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import { moduleHref } from '#lib/paths.ts';
 	import type { PageProps } from './$types';
@@ -15,18 +16,19 @@
 />
 
 <div class="wrap">
-	<p class="eyebrow">{t(lang, 'nav.chapters')} {data.chapter.number}</p>
+	<p class="eyebrow">{t(lang, 'chapter.label', { n: data.chapter.number })}</p>
 	<h1>{data.chapter.title[lang]}</h1>
 	<p class="lead">{data.chapter.summary[lang]}</p>
 
 	{#if data.modules.length}
-		<ol class="list">
+		<ol class="tile-grid">
 			{#each data.modules as m (m.slug)}
 				<li>
-					<a class="panel" href={moduleHref(lang, m.chapter, m.slug)}>
+					<Tile href={moduleHref(lang, m.chapter, m.slug)}>
+						{#snippet art()}{#if m.Art}<m.Art />{/if}{/snippet}
 						<h2>{m.title[lang]}</h2>
 						<p>{m.summary[lang]}</p>
-					</a>
+					</Tile>
 				</li>
 			{/each}
 		</ol>
@@ -52,27 +54,12 @@
 		font-size: 1.1rem;
 		color: var(--ink-2);
 	}
-	.list {
-		list-style: none;
-		padding: 0;
-		display: grid;
-		gap: 0.75rem;
-	}
-	.list a {
-		display: block;
-		color: inherit;
-		text-decoration: none;
-	}
-	.list a:hover {
-		border-color: var(--accent);
+	.tile-grid {
+		margin-top: 2rem;
 	}
 	h2 {
 		font-size: 1.1rem;
-		margin: 0 0 0.25rem;
-	}
-	.list p {
-		margin: 0;
-		color: var(--ink-2);
+		margin: 0 0 0.4rem;
 	}
 	.soon {
 		color: var(--muted);
