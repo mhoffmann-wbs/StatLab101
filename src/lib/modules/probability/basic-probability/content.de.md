@@ -27,6 +27,15 @@ Wirf zwei Würfel und addiere die Augen: Die 7 kommt viel häufiger vor als die 
 
 </TryThis>
 
+**Drittes Beispiel: Münzen.** Wechsle zu _Münzen_. Wirf drei faire Münzen gemeinsam und notiere die Reihenfolge, z. B. KKZ (K = Kopf, Z = Zahl). Alle 2<sup>3</sup> = 8 Folgen sind gleich wahrscheinlich, das Raster listet sie auf, und du zählst die günstigen wie bei den Würfeln. Vorsicht bei der „Anzahl Kopf“: Sie kann 0, 1, 2 oder 3 sein, aber diese vier Werte sind _nicht_ gleich wahrscheinlich – 2-mal Kopf geht als KKZ, KZK oder ZKK, 0-mal Kopf dagegen nur als ZZZ.
+
+<TryThis>
+
+- _Münzen:_ Wähle **genau 2-mal Kopf**. Zähle die markierten Folgen: 3 von 8, die Wahrscheinlichkeit ist also 3/8 – nicht 1/4, obwohl es vier mögliche Kopf-Anzahlen gibt. Warum sind die Kopf-Anzahlen nicht gleich wahrscheinlich?
+- _Münzen:_ Wähle **mindestens 1-mal Kopf** und wirf **1.000**-mal. Im Raster fehlt nur eine Folge (ZZZ), die Wahrscheinlichkeit ist also 1 − 1/8 = 7/8. Stelle dann die Anzahl der Münzen auf 4: Wie ändert sich die Wahrscheinlichkeit?
+
+</TryThis>
+
 ## Ergebnisse abzählen
 
 Sind alle Ergebnisse gleich wahrscheinlich, ist die Wahrscheinlichkeit eines Ereignisses A die Anzahl der günstigen Ergebnisse geteilt durch die Anzahl aller möglichen Ergebnisse. Bei zwei Würfeln gibt es 36 davon:

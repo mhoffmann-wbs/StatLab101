@@ -2,11 +2,11 @@
 	import { currentLang } from '#lib/i18n/index.ts';
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 
-	let { example = $bindable() }: { example: 'freethrow' | 'galton' } = $props();
+	let { example = $bindable() }: { example: 'freethrow' | 'galton' | 'guess' } = $props();
 
 	const text = {
-		en: { label: 'Example', freethrow: 'Free throws', galton: 'Galton board' },
-		de: { label: 'Beispiel', freethrow: 'Freiwürfe', galton: 'Galtonbrett' }
+		en: { label: 'Example', freethrow: 'Free throws', galton: 'Galton board', guess: 'Guessing' },
+		de: { label: 'Beispiel', freethrow: 'Freiwürfe', galton: 'Galtonbrett', guess: 'Raten' }
 	};
 	const L = $derived(text[currentLang()]);
 </script>
@@ -17,7 +17,8 @@
 		label={L.label}
 		options={[
 			{ value: 'freethrow', label: L.freethrow },
-			{ value: 'galton', label: L.galton }
+			{ value: 'galton', label: L.galton },
+			{ value: 'guess', label: L.guess }
 		]}
 		bind:value={example}
 	/>

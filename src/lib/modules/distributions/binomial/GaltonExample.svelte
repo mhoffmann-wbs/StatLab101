@@ -17,7 +17,7 @@
 	import { pythonGalton } from './python';
 	import ExampleSwitch from './ExampleSwitch.svelte';
 
-	let { example = $bindable() }: { example: 'freethrow' | 'galton' } = $props();
+	let { example = $bindable() }: { example: 'freethrow' | 'galton' | 'guess' } = $props();
 
 	const MAX_BALLS = 20000;
 	/** At most this many balls are animated at once; the rest of a drop lands instantly. */

@@ -27,6 +27,15 @@ Roll two dice and add them up: 7 shows up far more often than 2 or 12. The reaso
 
 </TryThis>
 
+**Third example: coins.** Switch to _Coins_. Toss three fair coins together and write down the sequence, e.g. HHT. All 2<sup>3</sup> = 8 sequences are equally likely, so the grid lists them and you count favourable ones just as with the dice. Careful with "number of heads": it can be 0, 1, 2 or 3, but these four values are _not_ equally likely – 2 heads can happen as HHT, HTH or THH, while 0 heads is only TTT.
+
+<TryThis>
+
+- _Coins:_ Choose **exactly 2 heads**. Count the highlighted sequences: 3 of 8, so the probability is 3/8 – not 1/4, even though there are four possible head counts. Why does the count of heads not give equally likely outcomes?
+- _Coins:_ Choose **at least 1 head** and toss **1,000** times. Only one sequence (TTT) is missing from the grid, so the probability is 1 − 1/8 = 7/8. Then set the number of coins to 4: what does the probability become?
+
+</TryThis>
+
 ## Counting outcomes
 
 When all outcomes are equally likely, the probability of an event A is the number of favourable outcomes divided by the number of all possible outcomes. For two dice there are 36 of them:

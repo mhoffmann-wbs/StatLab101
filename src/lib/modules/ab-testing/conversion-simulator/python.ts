@@ -52,3 +52,51 @@ plt.ylabel("p-value")
 plt.legend()
 plt.show()
 `;
+
+export interface EmailParams {
+	rateA: number;
+	rateB: number;
+	n: number;
+	seed: number;
+}
+
+export const pythonEmail = ({ rateA, rateB, n, seed }: EmailParams) => `import numpy as np
+from scipy.stats import norm
+from statsmodels.stats.proportion import proportions_ztest
+
+rng = np.random.default_rng(seed=${seed})
+rate_a, rate_b = ${rateA}, ${rateB}   # true click-through rates (unknown in a real test)
+n = ${n}                              # delivered e-mails per subject line
+alpha = 0.05
+z_crit = norm.ppf(1 - alpha / 2)
+
+# One newsletter: clicks per subject line
+clicks_a = rng.binomial(n, rate_a)
+clicks_b = rng.binomial(n, rate_b)
+p_a, p_b = clicks_a / n, clicks_b / n
+se = np.sqrt(p_a * (1 - p_a) / n + p_b * (1 - p_b) / n)
+diff = p_b - p_a
+_, p_value = proportions_ztest([clicks_b, clicks_a], [n, n])  # order B, A -> effect is B - A
+
+print(f"A: {clicks_a} / {n} = {p_a:.2%}")
+print(f"B: {clicks_b} / {n} = {p_b:.2%}")
+print(f"Difference B - A: {diff:+.2%}  (CI {diff - z_crit * se:+.2%} to {diff + z_crit * se:+.2%})")
+print(f"Relative lift: {diff / p_a:+.1%}")
+print(f"p-value: {p_value:.4f} ->", "significant" if p_value < alpha else "not significant")
+
+# Send 100 newsletters and count how often the test detects the difference (empirical power)
+runs = 100
+ca = rng.binomial(n, rate_a, size=runs)
+cb = rng.binomial(n, rate_b, size=runs)
+pool = (ca + cb) / (2 * n)
+z = (cb / n - ca / n) / np.sqrt(pool * (1 - pool) * 2 / n)
+p_values = 2 * norm.sf(np.abs(z))
+print(f"Significant in {np.sum(p_values < alpha)} of {runs} sends")
+
+# Per-group sample size for 80 % power (normal approximation)
+p_bar = (rate_a + rate_b) / 2
+num = z_crit * np.sqrt(2 * p_bar * (1 - p_bar)) + norm.ppf(0.8) * np.sqrt(
+    rate_a * (1 - rate_a) + rate_b * (1 - rate_b)
+)
+print(f"Needed per group for 80 % power: {int(np.ceil((num / (rate_b - rate_a)) ** 2))}")
+`;

@@ -15,6 +15,10 @@ The simulation has a second example, the **Galton board** (switch it at the top 
 right with probability p at each one. Its final bin is the number of right bounces, a sum of n Bernoulli trials, so the bins fill like a
 binomial distribution. Tick the normal approximation to see the bell curve that the binomial approaches for larger n.
 
+The third example is **guessing** on a multiple-choice test. Each of n questions has m answer options, so a blind guess is right with probability
+p = 1/m. You pass with at least k correct answers. Optionally you know some answers for sure and only guess the rest: your score is
+then those known answers plus a binomial number of lucky guesses. The shaded region shows the passing scores, and the dashed line your expected score.
+
 <TryThis>
 
 - Set **n = 1** and run 1,000 sessions. There are only two possible results, 0 and 1. How does the share of 1s compare with p?
@@ -24,6 +28,8 @@ binomial distribution. Tick the normal approximation to see the bell curve that 
 - Change p and watch the shaded band around the mean. For which p is the spread largest at a fixed n?
 - _Galton board:_ set n = 10 and p = 0.5, then drop 1,000 balls. How close are the bars to the dots, and how does the shape change when you raise n to 20?
 - _Galton board:_ switch on the normal approximation and set p = 0.1. For which n does the curve follow the bars well, and when does it fail near 0?
+- _Guessing:_ keep n = 20 with 4 options and a pass mark of 10. How likely is it to pass by pure guessing? Then raise the number of answers you know until passing is more likely than not, and until it is at least 90 %. How many do you need?
+- _Guessing:_ compare 2 and 5 answer options with the same test. How does the chance of passing change, and where does the expected score sit relative to the pass mark?
 
 </TryThis>
 

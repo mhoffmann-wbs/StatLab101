@@ -31,6 +31,19 @@ einzelnen Wurfs.
 
 </TryThis>
 
+**Beispiel „Roulette“:** Ein Glücksspiel zeigt dasselbe Gesetz mit negativem Erwartungswert. Beim
+europäischen Roulette setzt du 1 € auf Rot. Wegen der grünen 0 gewinnt Rot mit Wahrscheinlichkeit 18/37,
+ein Einsatz ist also im Mittel −1/37 ≈ −0,027 € wert. Anfangs kann eine Glückssträhne wie ein Gewinn
+aussehen; auf lange Sicht pendelt sich der laufende Durchschnitt bei etwa −2,7 Cent pro Euro ein. Der
+Bereich ist −1/37 ± 1,96 · σ/√n mit σ = √(1 − (1/37)²) ≈ 1.
+
+<TryThis>
+
+- _Roulette:_ Drücke ein paar Mal **+10 Spiele** und starte mehrere neue Zufallsläufe. Wie oft liegt der Durchschnitt nach 20 Spielen über null, wie oft nach 1.000?
+- _Roulette:_ Lass 5.000 Spiele laufen. Der Durchschnitt pro Einsatz ist stabil, die Summe sinkt aber weiter (etwa um n/37). Wie passt beides zusammen?
+
+</TryThis>
+
 ## Die Idee in einer Formel
 
 Der Anteil von Kopf nach _n_ Würfen ist der Durchschnitt der einzelnen Ergebnisse (1 = Kopf, 0 = Zahl):

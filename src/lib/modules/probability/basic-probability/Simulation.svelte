@@ -15,7 +15,13 @@
 	import Button from '#lib/ui/Button.svelte';
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
-	import { python, type CardEventKey, type DiceEventKey, type Example } from './python';
+	import {
+		python,
+		type CardEventKey,
+		type CoinEventKey,
+		type DiceEventKey,
+		type Example
+	} from './python';
 
 	const MAX_ROLLS = 10000;
 	const FACES = [1, 2, 3, 4, 5, 6];
@@ -91,7 +97,31 @@
 			scenario:
 				'Draw one card from a well-shuffled deck of 52, put it back and reshuffle. Every draw is independent of the previous ones, and each card has probability 1/52.',
 			redKingNote: '26 red cards + 4 kings − 2 red kings (counted twice) = 28 favourable cards',
-			tipDraws: 'Draws: {n}'
+			tipDraws: 'Draws: {n}',
+			coins: 'Coins',
+			coinCount: 'Number of coins',
+			exactly2: 'exactly 2 heads',
+			atLeast1: 'at least 1 head',
+			allSame: 'all the same',
+			firstHeads: 'first coin heads',
+			toss: 'Toss once',
+			tossK: 'Toss {k}',
+			coinScenario:
+				'Toss fair coins together and record the sequence, e.g. HHT (H = heads, T = tails). With {k} coins there are {total} sequences, and each is equally likely.',
+			coinsGrid: 'All {total} sequences',
+			coinsNote: 'favourable / possible = {f}/{total}',
+			coinTip: '{seq}: tossed {c}×',
+			lastToss: 'Last toss',
+			noToss: 'No toss yet',
+			coinsOcc: '{x} times in {n} tosses',
+			coinsNoData: 'Toss the coins to start counting.',
+			tossesAxis: 'Number of tosses',
+			legendCoins: 'probability {f}/{total}',
+			coinsChart:
+				'Running relative frequency of the chosen coin event over the number of tosses, compared with its theoretical probability',
+			tipTosses: 'Tosses: {n}',
+			complementNote:
+				'Complement rule: "no head" is the single sequence {seq}, so P(at least 1 head) = 1 − 1/{total} = {f}/{total}.'
 		},
 		de: {
 			event: 'Ereignis',
@@ -164,7 +194,31 @@
 				'Ziehe eine Karte aus einem gut gemischten Stapel mit 52 Karten, lege sie zurück und mische neu. Jeder Zug ist unabhängig von den vorherigen, und jede Karte hat die Wahrscheinlichkeit 1/52.',
 			redKingNote:
 				'26 rote Karten + 4 Könige − 2 rote Könige (doppelt gezählt) = 28 günstige Karten',
-			tipDraws: 'Züge: {n}'
+			tipDraws: 'Züge: {n}',
+			coins: 'Münzen',
+			coinCount: 'Anzahl Münzen',
+			exactly2: 'genau 2-mal Kopf',
+			atLeast1: 'mindestens 1-mal Kopf',
+			allSame: 'alle gleich',
+			firstHeads: 'erste Münze Kopf',
+			toss: 'Einmal werfen',
+			tossK: '{k}× werfen',
+			coinScenario:
+				'Wirf faire Münzen gemeinsam und notiere die Reihenfolge, z. B. KKZ (K = Kopf, Z = Zahl). Bei {k} Münzen gibt es {total} Folgen, und jede ist gleich wahrscheinlich.',
+			coinsGrid: 'Alle {total} Folgen',
+			coinsNote: 'günstige / mögliche = {f}/{total}',
+			coinTip: '{seq}: {c}× geworfen',
+			lastToss: 'Letzter Wurf',
+			noToss: 'Noch kein Wurf',
+			coinsOcc: '{x}× bei {n} Würfen',
+			coinsNoData: 'Wirf die Münzen, um mit dem Zählen zu beginnen.',
+			tossesAxis: 'Anzahl Würfe',
+			legendCoins: 'Wahrscheinlichkeit {f}/{total}',
+			coinsChart:
+				'Laufende relative Häufigkeit des gewählten Münzereignisses über die Anzahl der Würfe, im Vergleich zur theoretischen Wahrscheinlichkeit',
+			tipTosses: 'Würfe: {n}',
+			complementNote:
+				'Gegenereignis: „kein Kopf“ ist die eine Folge {seq}, also P(mindestens 1-mal Kopf) = 1 − 1/{total} = {f}/{total}.'
 		}
 	};
 
@@ -193,12 +247,24 @@
 	const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
 	const cardName = (i: number) => `${RANKS[i % 13]}${SUITS[Math.floor(i / 13)]}`;
 
+	const COIN_EVENTS: Record<CoinEventKey, (heads: number, first: boolean, k: number) => boolean> = {
+		exactly2: (h) => h === 2,
+		atLeast1: (h) => h >= 1,
+		allSame: (h, _, k) => h === 0 || h === k,
+		firstHeads: (_, first) => first
+	};
+	const coinKeys = Object.keys(COIN_EVENTS) as CoinEventKey[];
+	const MAX_COINS = 4;
+
 	let example = $state<Example>('dice');
+	let coinEvent = $state<CoinEventKey>('exactly2');
+	let coinN = $state(3);
 	let diceEvent = $state<DiceEventKey>('sum7');
 	let cardEvent = $state<CardEventKey>('heart');
 	const isDice = $derived(example === 'dice');
-	const total = $derived(isDice ? 36 : 52);
-	const eventLabel = $derived(isDice ? L[diceEvent] : L[cardEvent]);
+	const isCoins = $derived(example === 'coins');
+	const total = $derived(isDice ? 36 : isCoins ? 2 ** coinN : 52);
+	const eventLabel = $derived(isDice ? L[diceEvent] : isCoins ? L[coinEvent] : L[cardEvent]);
 	let seed = $state(42);
 	let n = $state(0);
 	let logScale = $state(true);
@@ -224,6 +290,35 @@
 		return c;
 	});
 
+	// Coin tosses: up to 4 coins per toss (1 = tails). Using fewer coins just ignores the later ones.
+	const coinTosses = $derived.by(() => {
+		const rng = createRng(seed);
+		const c = new Uint8Array(MAX_ROLLS * MAX_COINS);
+		for (let i = 0; i < c.length; i++) c[i] = rng.next() < 0.5 ? 0 : 1;
+		return c;
+	});
+	// Outcome index with the first coin as the highest bit: 0 = HH…H, 1 = HH…T, …
+	const coinOutcome = (i: number, k: number) => {
+		let idx = 0;
+		for (let j = 0; j < k; j++) idx = idx * 2 + coinTosses[i * MAX_COINS + j];
+		return idx;
+	};
+	const isFavCoin = $derived((idx: number) => {
+		const k = coinN;
+		let heads = 0;
+		for (let j = 0; j < k; j++) heads += (idx >> (k - 1 - j)) & 1 ? 0 : 1;
+		return COIN_EVENTS[coinEvent](heads, ((idx >> (k - 1)) & 1) === 0, k);
+	});
+	const coinSeq = (idx: number, k: number) => {
+		const [h, tl] = lang === 'de' ? ['K', 'Z'] : ['H', 'T'];
+		let out = '';
+		for (let j = k - 1; j >= 0; j--) out += (idx >> j) & 1 ? tl : h;
+		return out;
+	};
+	const coinFav = $derived(
+		Array.from({ length: 2 ** coinN }, (_, i) => isFavCoin(i)).filter(Boolean).length
+	);
+
 	const isFav = $derived(EVENTS[diceEvent]);
 	const isFavCard = $derived((i: number) => CARD_EVENTS[cardEvent](Math.floor(i / 13), i % 13));
 	const diceFav = $derived(
@@ -232,7 +327,7 @@
 	const cardFav = $derived(
 		Array.from({ length: 52 }, (_, i) => isFavCard(i)).filter(Boolean).length
 	);
-	const favCount = $derived(isDice ? diceFav : cardFav);
+	const favCount = $derived(isDice ? diceFav : isCoins ? coinFav : cardFav);
 	const prob = $derived(favCount / total);
 	const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 	const reduced = $derived(`${favCount / gcd(favCount, total)}/${total / gcd(favCount, total)}`);
@@ -241,7 +336,12 @@
 		const out = new Int32Array(n);
 		let h = 0;
 		for (let i = 0; i < n; i++) {
-			if (isDice ? isFav(rolls.d1[i], rolls.d2[i]) : isFavCard(cards[i])) h++;
+			const hit = isDice
+				? isFav(rolls.d1[i], rolls.d2[i])
+				: isCoins
+					? isFavCoin(coinOutcome(i, coinN))
+					: isFavCard(cards[i]);
+			if (hit) h++;
 			out[i] = h;
 		}
 		return out;
@@ -258,6 +358,11 @@
 		for (let i = 0; i < n; i++) c[cards[i]]++;
 		return c;
 	});
+	const coinCounts = $derived.by(() => {
+		const c = new Int32Array(2 ** coinN);
+		for (let i = 0; i < n; i++) c[coinOutcome(i, coinN)]++;
+		return c;
+	});
 	const sumCounts = $derived.by(() => {
 		const c = new Array<number>(13).fill(0);
 		for (let a = 1; a <= 6; a++)
@@ -266,6 +371,7 @@
 	});
 
 	const lastCard = $derived(n ? cards[n - 1] : -1);
+	const lastCoin = $derived(n ? coinOutcome(n - 1, coinN) : -1);
 	const lastA = $derived(n ? rolls.d1[n - 1] : 0);
 	const lastB = $derived(n ? rolls.d2[n - 1] : 0);
 
@@ -299,6 +405,7 @@
 	// Switching the example starts a fresh run; each example keeps its own chosen event.
 	$effect(() => {
 		void example;
+		void coinN;
 		untrack(reset);
 	});
 
@@ -359,6 +466,22 @@
 	const CH = 44;
 	const CARDS_W = HEAD + 13 * CW;
 	const CARDS_H = HEAD + 4 * CH;
+	const COIN_W = 80;
+	const COIN_H = 46;
+	const COIN_COLS = 4;
+	const seqIdx = $derived(Array.from({ length: 2 ** coinN }, (_, i) => i));
+	const coinRows = $derived(Math.ceil(2 ** coinN / COIN_COLS));
+	const coinCols = $derived(Math.min(COIN_COLS, 2 ** coinN));
+
+	// Per-example wording for the shared readout, chart and buttons
+	const U = $derived({
+		go: isDice ? L.roll : isCoins ? L.toss : L.draw,
+		goK: isDice ? L.rollK : isCoins ? L.tossK : L.drawK,
+		axis: isDice ? L.xLabel : isCoins ? L.tossesAxis : L.drawsAxis,
+		chart: isDice ? L.chart : isCoins ? L.coinsChart : L.cardsChart,
+		tip: isDice ? L.tipRolls : isCoins ? L.tipTosses : L.tipDraws,
+		legend: isDice ? L.legendTheory : isCoins ? L.legendCoins : L.legendCards
+	});
 </script>
 
 <div class="panel sim">
@@ -368,12 +491,15 @@
 			label={L.example}
 			options={[
 				{ value: 'dice', label: L.dice },
-				{ value: 'cards', label: L.cards }
+				{ value: 'cards', label: L.cards },
+				{ value: 'coins', label: L.coins }
 			]}
 			bind:value={example}
 		/>
 	</div>
-	{#if !isDice}
+	{#if isCoins}
+		<p class="scenario">{fill(L.coinScenario, { k: coinN, total })}</p>
+	{:else if !isDice}
 		<p class="scenario">{L.scenario}</p>
 	{/if}
 	<div class="controls">
@@ -385,6 +511,12 @@
 						<option value={k}>{L[k]}</option>
 					{/each}
 				</select>
+			{:else if isCoins}
+				<select bind:value={coinEvent} aria-label={L.select}>
+					{#each coinKeys as k (k)}
+						<option value={k}>{L[k]}</option>
+					{/each}
+				</select>
 			{:else}
 				<select bind:value={cardEvent} aria-label={L.select}>
 					{#each cardKeys as k (k)}
@@ -393,13 +525,21 @@
 				</select>
 			{/if}
 		</label>
+		{#if isCoins}
+			<div class="select">
+				<span>{L.coinCount}</span>
+				<SegmentedControl
+					label={L.coinCount}
+					options={[2, 3, 4].map((v) => ({ value: v, label: String(v) }))}
+					bind:value={coinN}
+				/>
+			</div>
+		{/if}
 		<div class="buttons">
-			<Button variant="primary" onclick={() => add(1)} disabled={n >= MAX_ROLLS}
-				>{isDice ? L.roll : L.draw}</Button
-			>
+			<Button variant="primary" onclick={() => add(1)} disabled={n >= MAX_ROLLS}>{U.go}</Button>
 			{#each [10, 100, 1000] as k (k)}
 				<Button onclick={() => add(k)} disabled={n >= MAX_ROLLS}
-					>{fill(isDice ? L.rollK : L.drawK, { k: k.toLocaleString(lang) })}</Button
+					>{fill(U.goK, { k: k.toLocaleString(lang) })}</Button
 				>
 			{/each}
 			<Button onclick={togglePlay}>
@@ -530,6 +670,131 @@
 				</div>
 			</div>
 		</div>
+	{:else if isCoins}
+		<div class="top coins">
+			<figure class="gridbox">
+				<figcaption>
+					{fill(L.coinsGrid, { total })} ·
+					<strong class="tabular">{fill(L.coinsNote, { f: favCount, total })}</strong>
+				</figcaption>
+				<svg
+					viewBox="0 0 {coinCols * COIN_W + 1} {coinRows * COIN_H + 1}"
+					role="group"
+					aria-label={fill(L.coinsGrid, { total })}
+				>
+					{#each seqIdx as i (i)}
+						{@const fav = isFavCoin(i)}
+						{@const cx = 1 + (i % COIN_COLS) * COIN_W}
+						{@const cy = 1 + Math.floor(i / COIN_COLS) * COIN_H}
+						<g>
+							<title
+								>{fill(L.coinTip, { seq: coinSeq(i, coinN), c: coinCounts[i] })}{fav
+									? ` · ${L.favourable}`
+									: ''}</title
+							>
+							<rect
+								class="cell"
+								class:fav
+								x={cx}
+								y={cy}
+								width={COIN_W - 4}
+								height={COIN_H - 4}
+								rx="6"
+							/>
+							{#if fav}
+								<circle class="mark" cx={cx + 8} cy={cy + 8} r="3.5" />
+							{/if}
+							<text class="seq" x={cx + (COIN_W - 4) / 2} y={cy + 19} text-anchor="middle"
+								>{coinSeq(i, coinN)}</text
+							>
+							{#if n > 0}
+								<text
+									class="count tabular"
+									x={cx + (COIN_W - 4) / 2}
+									y={cy + 35}
+									text-anchor="middle">{coinCounts[i]}</text
+								>
+							{/if}
+							{#if n > 0 && i === lastCoin}
+								<rect
+									class="last-outline"
+									x={cx + 2}
+									y={cy + 2}
+									width={COIN_W - 8}
+									height={COIN_H - 8}
+									rx="5"
+								/>
+							{/if}
+						</g>
+					{/each}
+				</svg>
+				<Legend
+					items={[
+						{ label: L.favourable, color: 'var(--series-1)', kind: 'swatch', opacity: 0.35 },
+						{ label: L.lastToss, color: 'var(--ink)', kind: 'line' }
+					]}
+				/>
+				{#if coinEvent === 'atLeast1'}
+					<p class="note">
+						{fill(L.complementNote, {
+							seq: coinSeq(total - 1, coinN),
+							total,
+							f: favCount
+						})}
+					</p>
+				{/if}
+			</figure>
+
+			<div class="side">
+				<div class="dice-card">
+					<span class="label">{L.lastToss}</span>
+					<div class="dice" role="status">
+						{#each seqIdx.slice(0, coinN) as j (j)}
+							{@const tails = lastCoin >= 0 ? (lastCoin >> (coinN - 1 - j)) & 1 : -1}
+							<svg
+								viewBox="0 0 60 60"
+								width="52"
+								height="52"
+								aria-label={tails >= 0 ? coinSeq(lastCoin, coinN)[j] : undefined}
+							>
+								<circle cx="30" cy="30" r="27" class="die" class:heads={tails === 0} />
+								{#if tails >= 0}
+									<text class="coinface" x="30" y="39" text-anchor="middle"
+										>{coinSeq(lastCoin, coinN)[j]}</text
+									>
+								{/if}
+							</svg>
+						{/each}
+						<div class="sumbox tabular">
+							{#if n}
+								<strong>{coinSeq(lastCoin, coinN)}</strong>
+								<span class="verdict" class:yes={isFavCoin(lastCoin)}
+									>{isFavCoin(lastCoin) ? `✓ ${L.inEvent}` : `✗ ${L.notInEvent}`}</span
+								>
+							{:else}
+								<span class="label">{L.noToss}</span>
+							{/if}
+						</div>
+					</div>
+				</div>
+				<div class="readout tabular" role="status">
+					<span class="label">{L.occurred}: {eventLabel}</span>
+					{#if n}
+						<p class="big">
+							{fill(L.coinsOcc, { x: hits.toLocaleString(lang), n: n.toLocaleString(lang) })}
+							= {pct(hits / n)}
+						</p>
+					{:else}
+						<p class="big muted">{L.coinsNoData}</p>
+					{/if}
+					<p class="sub">
+						{L.theory}: {favCount}/{total}{reduced !== `${favCount}/${total}`
+							? ` = ${reduced}`
+							: ''} = {pct(prob)}
+					</p>
+				</div>
+			</div>
+		</div>
 	{:else}
 		<div class="top cards">
 			<figure class="gridbox">
@@ -651,14 +916,14 @@
 		items={[
 			{ label: L.legendFreq, color: 'var(--series-1)' },
 			{
-				label: fill(isDice ? L.legendTheory : L.legendCards, { f: favCount }),
+				label: fill(U.legend, { f: favCount, total }),
 				color: 'var(--ink-2)',
 				dashed: true
 			},
 			{ label: L.band, color: 'var(--series-1)', kind: 'swatch', opacity: 0.2 }
 		]}
 	/>
-	<Chart label={isDice ? L.chart : L.cardsChart} height={300}>
+	<Chart label={U.chart} height={300}>
 		{#snippet children({ innerWidth, innerHeight })}
 			{@const x = (logScale ? scaleLog() : scaleLinear()).domain([1, xMax]).range([0, innerWidth])}
 			{@const y = scaleLinear().domain([0, 1]).range([innerHeight, 0])}
@@ -677,7 +942,7 @@
 			<AxisX
 				scale={x}
 				{innerHeight}
-				label={isDice ? L.xLabel : L.drawsAxis}
+				label={U.axis}
 				tickValues={logScale ? logTicks : undefined}
 				format={(v) => v.toLocaleString(lang)}
 			/>
@@ -695,7 +960,7 @@
 					y={hy}
 					{innerWidth}
 					lines={[
-						fill(isDice ? L.tipRolls : L.tipDraws, { n: hoverN.toLocaleString(lang) }),
+						fill(U.tip, { n: hoverN.toLocaleString(lang) }),
 						fill(L.tipFreq, { v: pct(cum[hoverN - 1] / hoverN) })
 					]}
 				/>
@@ -768,7 +1033,8 @@
 <PythonPanel
 	code={python({
 		example,
-		event: isDice ? diceEvent : cardEvent,
+		event: isDice ? diceEvent : isCoins ? coinEvent : cardEvent,
+		coins: coinN,
 		n: Math.max(n, 1000),
 		seed
 	})}
@@ -865,6 +1131,20 @@
 	.cardsuit {
 		font-size: 40px;
 		fill: var(--ink);
+	}
+	.seq {
+		font-size: 14px;
+		font-weight: 600;
+		fill: var(--ink-2);
+		letter-spacing: 0.08em;
+	}
+	.coinface {
+		font-size: 24px;
+		font-weight: 700;
+		fill: var(--ink);
+	}
+	.die.heads {
+		fill: color-mix(in srgb, var(--series-1) 25%, var(--surface));
 	}
 	.top.cards {
 		grid-template-columns: minmax(0, 520px) minmax(0, 1fr);

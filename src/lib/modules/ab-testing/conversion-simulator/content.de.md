@@ -14,6 +14,13 @@ beobachtet.
 
 <Simulation />
 
+Die Simulation hat ein zweites Beispiel, **E-Mail-Betreffzeilen** (oben im Panel umschalten). Ein Newsletter geht mit
+zwei Betreffzeilen raus, und jeder Empfänger bekommt zufällig eine davon. Die Kennzahl ist die **Klickrate**: Klicks
+geteilt durch zugestellte E-Mails. Anders als beim Button-Test geht die ganze Liste auf einmal raus, und die
+Basisraten sind niedrig. Ein relativer Zuwachs von 20 % bei einer Klickrate von 2 % sind nur 0,4 Prozentpunkte. Der
+**Power-Check** zeigt, wie oft der Test so einen Unterschied bemerkt und wie viele Empfänger pro Betreffzeile du für
+80 % Power bräuchtest.
+
 <TryThis>
 
 - Drücke **Abspielen** mit den Standardeinstellungen. An welchem Tag wird das Ergebnis signifikant? Starte ein paar
@@ -25,6 +32,10 @@ beobachtet.
   mehr Besucher pro Tag oder ein größeres α?
 - Schalte das obere Diagramm auf **Unterschied B − A**. Vergleiche den Moment, in dem das schattierte Band die
   Linie „kein Unterschied“ nicht mehr berührt, mit dem Moment, in dem der p-Wert unter α fällt.
+- _E-Mail-Betreff:_ Drücke mit den Standardwerten (2,0 % vs. 2,4 %, 5.000 Empfänger pro Betreffzeile) auf **100-mal senden**.
+  In wie vielen der 100 Newsletter ist das Ergebnis signifikant? Vergleiche das mit der theoretischen Power.
+- _E-Mail-Betreff:_ Erhöhe die Listengröße, bis etwa 80 von 100 Versendungen signifikant sind. Passt das zur
+  benötigten Empfängerzahl im Power-Check?
 
 </TryThis>
 

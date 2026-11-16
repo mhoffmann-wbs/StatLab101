@@ -30,6 +30,18 @@ mean of the pips settles at the expected value 3.5. The shaded band is now 3.5 �
 
 </TryThis>
 
+**Example "Roulette":** a casino game shows the same law with a negative expected value. In European
+roulette you bet €1 on red. Red wins with probability 18/37 because of the green 0, so one bet is worth
+−1/37 ≈ −€0.027 on average. Early on a lucky streak can look like a profit; in the long run the running
+average settles at about −2.7 cents per euro. The band is −1/37 ± 1.96 · σ/√n with σ = √(1 − (1/37)²) ≈ 1.
+
+<TryThis>
+
+- _Roulette:_ Press **Spin +10** a few times and start several new random runs. How often is the average above zero after 20 spins, and after 1,000?
+- _Roulette:_ Run to 5,000 spins. The average per bet is stable, yet the total keeps drifting down (about n/37). Why do both statements fit together?
+
+</TryThis>
+
 ## The idea in one formula
 
 The share of heads after _n_ flips is the average of the individual results (1 = heads, 0 = tails):

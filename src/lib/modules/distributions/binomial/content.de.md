@@ -16,6 +16,10 @@ Die Simulation hat ein zweites Beispiel, das **Galtonbrett** (oben im Panel umsc
 mit Wahrscheinlichkeit p nach rechts. Ihr Fach ist die Anzahl der Rechtssprünge, also eine Summe aus n Bernoulli-Versuchen, und die Fächer füllen sich
 wie eine Binomialverteilung. Schalte die Normalverteilung als Näherung ein, um die Glockenkurve zu sehen, der sich die Binomialverteilung für größere n annähert.
 
+Das dritte Beispiel ist **Raten** bei einem Multiple-Choice-Test. Jede der n Fragen hat m Antwortmöglichkeiten, ein blinder Tipp stimmt also mit
+Wahrscheinlichkeit p = 1/m. Du bestehst mit mindestens k richtigen Antworten. Optional weißt du einige Antworten sicher und rätst nur den Rest: Dein
+Ergebnis ist dann die Zahl der gewussten Antworten plus eine binomialverteilte Zahl richtiger Tipps. Der markierte Bereich zeigt die Ergebnisse, mit denen du bestehst, die gestrichelte Linie dein erwartetes Ergebnis.
+
 <TryThis>
 
 - Stelle **n = 1** ein und lass 1.000 Durchgänge laufen. Es gibt nur zwei mögliche Ergebnisse, 0 und 1. Wie verhält sich der Anteil der Einsen zu p?
@@ -25,6 +29,8 @@ wie eine Binomialverteilung. Schalte die Normalverteilung als Näherung ein, um 
 - Verändere p und beobachte das schattierte Band um den Mittelwert. Bei welchem p ist die Streuung für festes n am größten?
 - _Galtonbrett:_ Setze n = 10 und p = 0,5 und lass 1.000 Kugeln fallen. Wie nah liegen die Balken an den Punkten, und wie ändert sich die Form bei n = 20?
 - _Galtonbrett:_ Schalte die Normalnäherung ein und setze p = 0,1. Ab welchem n folgt die Kurve den Balken gut, und wo versagt sie nahe 0?
+- _Raten:_ Lass n = 20 mit 4 Antwortmöglichkeiten und Bestehensgrenze 10. Wie wahrscheinlich ist es, durch reines Raten zu bestehen? Erhöhe dann die Zahl der sicher gewussten Antworten, bis Bestehen wahrscheinlicher ist als nicht, und bis es mindestens 90 % sind. Wie viele brauchst du?
+- _Raten:_ Vergleiche 2 und 5 Antwortmöglichkeiten bei demselben Test. Wie ändert sich die Bestehenschance, und wo liegt das erwartete Ergebnis relativ zur Bestehensgrenze?
 
 </TryThis>
 

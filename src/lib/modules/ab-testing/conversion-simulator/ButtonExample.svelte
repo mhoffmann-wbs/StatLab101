@@ -18,6 +18,9 @@
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import { python } from './python';
+	import ExampleSwitch from './ExampleSwitch.svelte';
+
+	let { example = $bindable() }: { example: 'button' | 'email' } = $props();
 
 	const MAX_DAYS = 42;
 	const MAX_PER_GROUP_DAY = 2500;
@@ -240,6 +243,7 @@
 </script>
 
 <div class="panel sim">
+	<ExampleSwitch bind:example />
 	<div class="controls">
 		<Slider
 			label={L.rateA}

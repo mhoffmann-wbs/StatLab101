@@ -1,10 +1,12 @@
 export type DiceEventKey = 'sum7' | 'six' | 'doubles' | 'sum10';
 export type CardEventKey = 'heart' | 'face' | 'ace' | 'redKing';
-export type Example = 'dice' | 'cards';
+export type CoinEventKey = 'exactly2' | 'atLeast1' | 'allSame' | 'firstHeads';
+export type Example = 'dice' | 'cards' | 'coins';
 
 export interface Params {
 	example?: Example;
-	event: DiceEventKey | CardEventKey;
+	event: DiceEventKey | CardEventKey | CoinEventKey;
+	coins?: number;
 	n: number;
 	seed: number;
 }
@@ -61,10 +63,57 @@ plt.tight_layout()
 plt.show()
 `;
 
-export const python = ({ example = 'dice', event, n, seed }: Params) =>
-	example === 'cards'
-		? cards(event as CardEventKey, n, seed)
-		: dice(event as DiceEventKey, n, seed);
+const COIN_EVENTS: Record<CoinEventKey, { label: string; expr: string }> = {
+	exactly2: { label: 'exactly 2 heads', expr: 'heads == 2' },
+	atLeast1: { label: 'at least 1 head', expr: 'heads >= 1' },
+	allSame: { label: 'all the same', expr: '(heads == 0) | (heads == k)' },
+	firstHeads: { label: 'first coin heads', expr: 'first' }
+};
+
+const coins = (event: CoinEventKey, k: number, n: number, seed: number) => `import numpy as np
+import matplotlib.pyplot as plt
+from fractions import Fraction
+
+rng = np.random.default_rng(seed=${seed})
+k = ${k}         # number of coins tossed together
+n = ${n}        # number of tosses
+
+# Event: ${COIN_EVENTS[event].label}
+# heads = number of heads, first = True if the first coin shows heads
+def event(heads, first):
+    return ${COIN_EVENTS[event].expr}
+
+# Classical probability: list all 2**k equally likely sequences (1 = heads)
+outcomes = (np.arange(2**k)[:, None] >> np.arange(k - 1, -1, -1)) & 1
+favourable = int(event(outcomes.sum(axis=1), outcomes[:, 0] == 1).sum())
+theory = Fraction(favourable, 2**k)
+
+# Toss k coins n times (each coin: heads with probability 1/2)
+tosses = rng.integers(0, 2, size=(n, k))
+hits = event(tosses.sum(axis=1), tosses[:, 0] == 1)
+rel_freq = hits.cumsum() / np.arange(1, n + 1)   # running relative frequency
+
+print(f"Theory: {favourable}/{2**k} = {float(theory):.4f} (reduced: {theory})")
+print(f"Simulated: {hits.sum()} of {n} tosses = {rel_freq[-1]:.4f}")
+
+plt.figure(figsize=(7, 4))
+plt.plot(np.arange(1, n + 1), rel_freq, label="relative frequency")
+plt.axhline(float(theory), linestyle="--", color="grey", label=f"theory {favourable}/{2**k}")
+plt.xscale("log")
+plt.ylim(0, 1)
+plt.xlabel("number of tosses")
+plt.ylabel("relative frequency")
+plt.legend()
+plt.tight_layout()
+plt.show()
+`;
+
+export const python = ({ example = 'dice', event, coins: k = 3, n, seed }: Params) =>
+	example === 'coins'
+		? coins(event as CoinEventKey, k, n, seed)
+		: example === 'cards'
+			? cards(event as CardEventKey, n, seed)
+			: dice(event as DiceEventKey, n, seed);
 
 const dice = (event: DiceEventKey, n: number, seed: number) => `import numpy as np
 import matplotlib.pyplot as plt

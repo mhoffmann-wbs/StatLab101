@@ -13,6 +13,12 @@ _true_ rates yourself – something you never know in real life – and watch wh
 
 <Simulation />
 
+The simulation has a second example, **e-mail subject lines** (switch it at the top of the panel). A newsletter goes
+out with two subject lines, and each recipient randomly gets one. The metric is the **click-through rate**:
+clicks divided by delivered e-mails. Unlike the button test, the whole list is sent at once, and the base rates are
+low. A 20 % relative lift on a 2 % click-through rate is only 0.4 percentage points. The **power check** shows how
+often the test notices such a difference, and how many recipients per subject line you would need for 80 % power.
+
 <TryThis>
 
 - Press **Play** with the default settings. On which day does the result become significant? Start a few
@@ -23,6 +29,10 @@ _true_ rates yourself – something you never know in real life – and watch wh
   more visitors per day or a larger α?
 - Switch the top chart to **Difference B − A**. Compare the moment the shaded band no longer touches the
   "no difference" line with the moment the p-value drops below α.
+- _E-mail subject:_ With the defaults (2.0 % vs. 2.4 %, 5,000 recipients per subject line) press **Send 100 times**.
+  In how many of the 100 newsletters is the result significant? Compare that with the theoretical power.
+- _E-mail subject:_ Raise the list size until about 80 out of 100 sends are significant. Does it match the
+  required number of recipients shown in the power check?
 
 </TryThis>
 

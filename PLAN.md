@@ -183,27 +183,27 @@ Second tier (done 2026-11-16):
 
 Every module ships with one example first. More examples are added later as a switch inside the same module.
 
-| Module                  | Further example ideas                                                                                      | Status   |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------- | -------- |
-| Law of Large Numbers    | one die (share of sixes, running mean of the pips), roulette (red)                                         | ✅ die   |
-| Probability with dice   | drawing a card (events: heart, face card, ace of spades …), coin flips                                     | ✅ cards |
-| Conditional probability | drawing two cards with vs without replacement (independence vs dependence)                                 | batch 1  |
-| Simpson's paradox       | scatter version: positive trend within each group, negative overall (regression lines per group vs pooled) | batch 1  |
-| Confidence intervals    | proportions (conversion rate): Wald vs Wilson coverage for small n / extreme p                             | batch 1  |
-| Correlation             | Anscombe's quartet (same r, very different data)                                                           | batch 1  |
-| Mean, median, mode      | shoe sizes (mode for discrete/categorical data), house prices                                              | batch 3  |
-| Bayes                   | spam filter (word in e-mail → spam?)                                                                       | batch 3  |
-| Poisson                 | website requests per second, goals per football match                                                      | batch 3  |
-| Normal distribution     | IQ-style scores (μ = 100, σ = 15), measurement error                                                       | batch 3  |
-| Binomial                | multiple-choice guessing (number of correct answers)                                                       |          |
-| A/B test simulator      | click-through rate of e-mail subject lines                                                                 |          |
-| Sample size             | continuous metric (revenue per user) via sampleSizeTwoMeans                                                | batch 2  |
-| Linear regression       | house size vs price, with a log transform option                                                           | batch 3  |
-| Central Limit Theorem   | real-world population (e.g. waiting times), sums instead of means                                          | batch 3  |
-| Binomial                | Galton board (path of falling balls → binomial → normal approximation)                                     | batch 2  |
-| Conditional probability | Monty Hall (switch or stay, simulated many times)                                                          | batch 2  |
-| Counting possibilities  | birthday problem (shared birthday in a group of n)                                                         | batch 2  |
-| Sampling bias           | survivorship bias (only the planes that came back)                                                         | batch 2  |
+| Module                  | Further example ideas                                                                                      | Status  |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------- | ------- |
+| Law of Large Numbers    | one die (share of sixes, running mean of the pips), roulette (red)                                         | ✅ all  |
+| Probability with dice   | drawing a card (events: heart, face card, ace of spades …), coin flips                                     | ✅ all  |
+| Conditional probability | drawing two cards with vs without replacement (independence vs dependence)                                 | batch 1 |
+| Simpson's paradox       | scatter version: positive trend within each group, negative overall (regression lines per group vs pooled) | batch 1 |
+| Confidence intervals    | proportions (conversion rate): Wald vs Wilson coverage for small n / extreme p                             | batch 1 |
+| Correlation             | Anscombe's quartet (same r, very different data)                                                           | batch 1 |
+| Mean, median, mode      | shoe sizes (mode for discrete/categorical data), house prices                                              | batch 3 |
+| Bayes                   | spam filter (word in e-mail → spam?)                                                                       | batch 3 |
+| Poisson                 | website requests per second, goals per football match                                                      | batch 3 |
+| Normal distribution     | IQ-style scores (μ = 100, σ = 15), measurement error                                                       | batch 3 |
+| Binomial                | multiple-choice guessing (number of correct answers)                                                       | batch 4 |
+| A/B test simulator      | click-through rate of e-mail subject lines                                                                 | batch 4 |
+| Sample size             | continuous metric (revenue per user) via sampleSizeTwoMeans                                                | batch 2 |
+| Linear regression       | house size vs price, with a log transform option                                                           | batch 3 |
+| Central Limit Theorem   | real-world population (e.g. waiting times), sums instead of means                                          | batch 3 |
+| Binomial                | Galton board (path of falling balls → binomial → normal approximation)                                     | batch 2 |
+| Conditional probability | Monty Hall (switch or stay, simulated many times)                                                          | batch 2 |
+| Counting possibilities  | birthday problem (shared birthday in a group of n)                                                         | batch 2 |
+| Sampling bias           | survivorship bias (only the planes that came back)                                                         | batch 2 |
 
 ## Working with subagents
 

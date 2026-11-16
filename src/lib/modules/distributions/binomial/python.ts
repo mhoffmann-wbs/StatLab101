@@ -90,3 +90,49 @@ plt.ylabel("balls")
 plt.legend()
 plt.show()
 `;
+
+export interface GuessParams {
+	n: number;
+	m: number;
+	k: number;
+	known: number;
+	seed: number;
+}
+
+export const pythonGuess = ({ n, m, k, known, seed }: GuessParams) => `import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+
+rng = np.random.default_rng(seed=${seed})
+n = ${n}        # questions
+m = ${m}         # answer options per question
+k = ${k}        # pass mark: at least k correct
+known = ${known}    # answers you know for sure; you guess the rest
+p = 1 / m       # chance that a guess is right
+
+# Score = known answers + correct guesses ~ Binomial(n - known, p)
+guessed = stats.binom(n - known, p)
+scores = np.arange(known, n + 1)
+pmf = guessed.pmf(scores - known)
+
+# P(score >= k) = P(correct guesses >= k - known); sf(x) = P(X > x)
+p_pass = guessed.sf(k - known - 1)
+expected = known + (n - known) * p
+print(f"Expected score: {expected:.2f} of {n}")
+print(f"P(score >= {k}) = {p_pass:.4f}  (about 1 in {1 / p_pass:,.0f})")
+
+# Simulate 1 000 test takers
+takers = known + rng.binomial(n - known, p, size=1000)
+freq = np.bincount(takers, minlength=n + 1) / len(takers)
+print(f"Simulated: {np.mean(takers >= k):.3f} of 1 000 test takers passed")
+
+# Bars = simulated shares, dots = theory
+plt.axvspan(k - 0.5, n + 0.5, color="orange", alpha=0.25, label=f"pass (score >= {k})")
+plt.bar(np.arange(n + 1), freq, alpha=0.6, label="simulated (1 000 test takers)")
+plt.plot(scores, pmf, "o", color="black", markersize=4, label="theory")
+plt.axvline(expected, linestyle="--", color="grey", label="expected score")
+plt.xlabel("score (correct answers)")
+plt.ylabel("probability")
+plt.legend()
+plt.show()
+`;

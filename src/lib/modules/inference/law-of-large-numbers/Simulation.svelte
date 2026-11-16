@@ -49,7 +49,25 @@
 			scenarioCoin:
 				'A coin lands heads with probability p. The line shows the running share of heads.',
 			scenarioDie:
-				'A fair die is rolled again and again. The line shows the running mean of the pips; the expected value is 3.5.'
+				'A fair die is rolled again and again. The line shows the running mean of the pips; the expected value is 3.5.',
+			roulette: 'Roulette',
+			scenarioRoulette:
+				'European roulette has 37 pockets: 18 red, 18 black and the green 0. You bet €1 on red every spin: you win €1 with probability 18/37, otherwise you lose it. The line shows the average winnings per bet.',
+			spins: 'Spins',
+			redShare: 'Share of red (18/37 ≈ 0.486)',
+			totalWin: 'Total winnings',
+			avgWin: 'Average per bet',
+			evAvg: 'Expected average: −1/37 ≈ −€0.027 per bet',
+			evTotal: 'Expected total after {n} spins: {v} – it keeps growing, about n/37.',
+			recentSpins: 'Latest spins',
+			addSpin: 'Spin +{k}',
+			xLabelSpin: 'Number of spins',
+			bandRoulette: '95 % range (−1/37 ± 1.96 · σ/√n)',
+			chartRoulette:
+				'Running average winnings per €1 bet on red in European roulette compared with the expected value −1/37',
+			red: 'red',
+			black: 'black',
+			green: 'green'
 		},
 		de: {
 			p: 'Wahrscheinlichkeit für Kopf p',
@@ -81,7 +99,25 @@
 			scenarioCoin:
 				'Eine Münze zeigt mit der Wahrscheinlichkeit p Kopf. Die Linie zeigt den laufenden Anteil von Kopf.',
 			scenarioDie:
-				'Ein fairer Würfel wird immer wieder geworfen. Die Linie zeigt den laufenden Mittelwert der Augenzahlen; der Erwartungswert ist 3,5.'
+				'Ein fairer Würfel wird immer wieder geworfen. Die Linie zeigt den laufenden Mittelwert der Augenzahlen; der Erwartungswert ist 3,5.',
+			roulette: 'Roulette',
+			scenarioRoulette:
+				'Europäisches Roulette hat 37 Fächer: 18 rote, 18 schwarze und die grüne 0. Du setzt bei jedem Spiel 1 € auf Rot: Mit Wahrscheinlichkeit 18/37 gewinnst du 1 €, sonst ist der Einsatz weg. Die Linie zeigt den durchschnittlichen Gewinn pro Einsatz.',
+			spins: 'Spiele',
+			redShare: 'Anteil Rot (18/37 ≈ 0,486)',
+			totalWin: 'Gesamtgewinn',
+			avgWin: 'Durchschnitt pro Einsatz',
+			evAvg: 'Erwarteter Durchschnitt: −1/37 ≈ −0,027 € pro Einsatz',
+			evTotal: 'Erwartete Summe nach {n} Spielen: {v} – sie wächst weiter, etwa um n/37.',
+			recentSpins: 'Letzte Spiele',
+			addSpin: '+{k} Spiele',
+			xLabelSpin: 'Anzahl Spiele',
+			bandRoulette: '95-%-Bereich (−1/37 ± 1,96 · σ/√n)',
+			chartRoulette:
+				'Laufender Durchschnittsgewinn pro 1 € Einsatz auf Rot beim europäischen Roulette im Vergleich zum Erwartungswert −1/37',
+			red: 'rot',
+			black: 'schwarz',
+			green: 'grün'
 		}
 	};
 
@@ -90,8 +126,13 @@
 
 	const SIGMA = Math.sqrt(35 / 12); // standard deviation of one roll of a fair die
 
-	let example = $state<'coin' | 'die'>('coin');
+	const EV_ROUL = -1 / 37; // expected winnings per €1 bet on red
+	const SIGMA_ROUL = Math.sqrt(1 - EV_ROUL ** 2); // sd of one bet: ±1 with p = 18/37
+	const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+
+	let example = $state<'coin' | 'die' | 'roulette'>('coin');
 	const die = $derived(example === 'die');
+	const roul = $derived(example === 'roulette');
 	let p = $state(0.5);
 	let seed = $state(42);
 	let n = $state(0);
@@ -106,13 +147,31 @@
 	});
 
 	const pips = (u: number) => Math.floor(6 * u) + 1;
+	const pocket = (u: number) => Math.floor(37 * u);
+	const colorOf = (u: number) => {
+		const k = pocket(u);
+		return k === 0 ? 'green' : RED.has(k) ? 'red' : 'black';
+	};
+	const money = (v: number) => {
+		const a = fmt(lang, Math.abs(v), 2);
+		const sign = v < 0 ? '−' : v > 0 ? '+' : '';
+		return lang === 'de' ? `${sign}${a} €` : `${sign}€${a}`;
+	};
 
 	// Running total: number of heads (coin) or sum of pips (die).
 	const cumHeads = $derived.by(() => {
 		const out = new Int32Array(n);
 		let h = 0;
 		for (let i = 0; i < n; i++) {
-			h += die ? pips(draws[i]) : draws[i] < p ? 1 : 0;
+			h += roul
+				? colorOf(draws[i]) === 'red'
+					? 1
+					: -1
+				: die
+					? pips(draws[i])
+					: draws[i] < p
+						? 1
+						: 0;
 			out[i] = h;
 		}
 		return out;
@@ -120,7 +179,9 @@
 
 	const heads = $derived(n ? cumHeads[n - 1] : 0);
 	const share = $derived(n ? heads / n : NaN);
-	const center = $derived(die ? 3.5 : p);
+	const center = $derived(roul ? EV_ROUL : die ? 3.5 : p);
+	const sigma = $derived(roul ? SIGMA_ROUL : die ? SIGMA : Math.sqrt(p * (1 - p)));
+	const redCount = $derived((n + heads) / 2);
 	const recent = $derived(Array.from({ length: Math.min(n, 24) }, (_, i) => draws[n - 1 - i]));
 
 	function add(k: number) {
@@ -180,14 +241,15 @@
 			bind:value={example}
 			options={[
 				{ value: 'coin', label: L.coin },
-				{ value: 'die', label: L.die }
+				{ value: 'die', label: L.die },
+				{ value: 'roulette', label: L.roulette }
 			]}
 		/>
 	</div>
-	<p class="scenario">{die ? L.scenarioDie : L.scenarioCoin}</p>
+	<p class="scenario">{roul ? L.scenarioRoulette : die ? L.scenarioDie : L.scenarioCoin}</p>
 
-	<div class="controls" class:single={die}>
-		{#if !die}<Slider
+	<div class="controls" class:single={die || roul}>
+		{#if !die && !roul}<Slider
 				label={L.p}
 				bind:value={p}
 				min={0.05}
@@ -201,7 +263,7 @@
 			</Button>
 			{#each [1, 10, 100] as k (k)}
 				<Button onclick={() => add(k)} disabled={n >= MAX_FLIPS}
-					>{(die ? L.addRoll : L.add).replace('{k}', String(k))}</Button
+					>{(roul ? L.addSpin : die ? L.addRoll : L.add).replace('{k}', String(k))}</Button
 				>
 			{/each}
 			<Button onclick={reset}>{t(lang, 'controls.reset')}</Button>
@@ -210,34 +272,60 @@
 	</div>
 
 	<dl class="stats tabular">
-		<div>
-			<dt>{die ? L.rolls : L.flips}</dt>
-			<dd>{n}</dd>
-		</div>
-		<div>
-			<dt>{die ? L.sum : L.heads}</dt>
-			<dd>{heads}</dd>
-		</div>
-		<div>
-			<dt>{die ? L.mean : L.share}</dt>
-			<dd>{n ? fmt(lang, share, 3) : '–'}</dd>
-		</div>
-		<div>
-			<dt>{die ? L.distMean : L.deviation}</dt>
-			<dd>{n ? fmt(lang, Math.abs(share - center), 3) : '–'}</dd>
-		</div>
+		{#if roul}
+			<div>
+				<dt>{L.spins}</dt>
+				<dd>{n}</dd>
+			</div>
+			<div>
+				<dt>{L.redShare}</dt>
+				<dd>{n ? fmt(lang, redCount / n, 3) : '–'}</dd>
+			</div>
+			<div>
+				<dt>{L.totalWin}</dt>
+				<dd>{n ? money(heads) : '–'}</dd>
+			</div>
+			<div>
+				<dt>{L.avgWin} (−0{lang === 'de' ? ',' : '.'}027)</dt>
+				<dd>{n ? fmt(lang, share, 3) : '–'}</dd>
+			</div>
+		{:else}
+			<div>
+				<dt>{die ? L.rolls : L.flips}</dt>
+				<dd>{n}</dd>
+			</div>
+			<div>
+				<dt>{die ? L.sum : L.heads}</dt>
+				<dd>{heads}</dd>
+			</div>
+			<div>
+				<dt>{die ? L.mean : L.share}</dt>
+				<dd>{n ? fmt(lang, share, 3) : '–'}</dd>
+			</div>
+			<div>
+				<dt>{die ? L.distMean : L.deviation}</dt>
+				<dd>{n ? fmt(lang, Math.abs(share - center), 3) : '–'}</dd>
+			</div>
+		{/if}
 	</dl>
+	{#if roul}
+		<p class="scenario ev">
+			{L.evAvg}. {L.evTotal
+				.replace('{n}', n.toLocaleString(lang))
+				.replace('{v}', n ? money(EV_ROUL * n) : money(0))}
+		</p>
+	{/if}
 
-	<Chart label={die ? L.chartDie : L.chart} height={340}>
+	<Chart label={roul ? L.chartRoulette : die ? L.chartDie : L.chart} height={340}>
 		{#snippet children({ innerWidth, innerHeight })}
 			{@const x = (logScale ? scaleLog() : scaleLinear()).domain([1, xMax]).range([0, innerWidth])}
 			{@const y = scaleLinear()
-				.domain(die ? [1, 6] : [0, 1])
+				.domain(roul ? [-1, 1] : die ? [1, 6] : [0, 1])
 				.range([innerHeight, 0])}
 			{@const idx = samplePoints(xMax)}
-			{@const lo = die ? 1 : 0}
+			{@const lo = roul ? -1 : die ? 1 : 0}
 			{@const hi = die ? 6 : 1}
-			{@const se = (k: number) => (1.96 * (die ? SIGMA : Math.sqrt(p * (1 - p)))) / Math.sqrt(k)}
+			{@const se = (k: number) => (1.96 * sigma) / Math.sqrt(k)}
 			{@const band = idx.map((k) => ({
 				x: k,
 				y0: Math.max(lo, center - se(k)),
@@ -251,14 +339,14 @@
 			<AxisY
 				scale={y}
 				{innerWidth}
-				label={die ? L.mean : L.share}
+				label={roul ? `${L.avgWin} (€)` : die ? L.mean : L.share}
 				tickValues={die ? [1, 2, 3, 4, 5, 6] : undefined}
 				format={(v) => fmt(lang, v, die ? 0 : 1)}
 			/>
 			<AxisX
 				scale={x}
 				{innerHeight}
-				label={die ? L.xLabelRoll : L.xLabel}
+				label={roul ? L.xLabelSpin : die ? L.xLabelRoll : L.xLabel}
 				tickValues={logScale ? logTicks : undefined}
 				format={(v) => v.toLocaleString(lang)}
 			/>
@@ -268,13 +356,13 @@
 				class="band-label"
 				x={innerWidth - 4}
 				y={y(Math.min(hi, center + se(xMax))) - 6}
-				text-anchor="end">{die ? L.bandDie : L.band}</text
+				text-anchor="end">{roul ? L.bandRoulette : die ? L.bandDie : L.band}</text
 			>
 			<RuleY
 				value={center}
 				yScale={y}
 				{innerWidth}
-				label={die ? fmt(lang, 3.5, 1) : `p = ${fmt(lang, p, 2)}`}
+				label={roul ? fmt(lang, EV_ROUL, 3) : die ? fmt(lang, 3.5, 1) : `p = ${fmt(lang, p, 2)}`}
 			/>
 			<Line points={sharePoints} xScale={x} yScale={y} />
 
@@ -288,8 +376,8 @@
 					y={hy}
 					{innerWidth}
 					lines={[
-						`${die ? L.rolls : L.flips}: ${hoverN.toLocaleString(lang)}`,
-						`${die ? L.mean : L.share}: ${fmt(lang, cumHeads[hoverN - 1] / hoverN, 3)}`
+						`${roul ? L.spins : die ? L.rolls : L.flips}: ${hoverN.toLocaleString(lang)}`,
+						`${roul ? L.avgWin : die ? L.mean : L.share}: ${fmt(lang, cumHeads[hoverN - 1] / hoverN, 3)}`
 					]}
 				/>
 			{/if}
@@ -300,10 +388,13 @@
 
 	<div class="below">
 		<label class="check"><input type="checkbox" bind:checked={logScale} /> {L.logScale}</label>
-		<div class="recent" aria-label={die ? L.recentRolls : L.recent}>
-			<span>{die ? L.recentRolls : L.recent}:</span>
+		<div class="recent" aria-label={roul ? L.recentSpins : die ? L.recentRolls : L.recent}>
+			<span>{roul ? L.recentSpins : die ? L.recentRolls : L.recent}:</span>
 			{#each recent as u, i (i)}
-				{#if die}
+				{#if roul}
+					{@const c = colorOf(u)}
+					<span class="pocket {c}" title={L[c]}>{pocket(u)}</span>
+				{:else if die}
 					<span class="face">{pips(u)}</span>
 				{:else}
 					{@const h = u < p}
@@ -421,6 +512,26 @@
 		font-weight: 700;
 		border: 1.5px solid var(--series-1);
 		color: var(--series-1-ink);
+	}
+	.pocket {
+		display: inline-grid;
+		place-items: center;
+		min-width: 22px;
+		height: 20px;
+		padding: 0 2px;
+		border-radius: 5px;
+		font-size: 11px;
+		font-weight: 700;
+		color: var(--surface);
+	}
+	.pocket.red {
+		background: var(--series-2-ink);
+	}
+	.pocket.black {
+		background: var(--ink);
+	}
+	.pocket.green {
+		background: var(--good);
 	}
 	.coin.heads {
 		background: var(--series-1);
