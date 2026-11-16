@@ -16,9 +16,11 @@
 />
 
 <div class="wrap">
-	<p class="eyebrow">{t(lang, 'chapter.label', { n: data.chapter.number })}</p>
-	<h1>{data.chapter.title[lang]}</h1>
-	<p class="lead">{data.chapter.summary[lang]}</p>
+	<header>
+		<p class="eyebrow">{t(lang, 'chapter.label', { n: data.chapter.number })}</p>
+		<h1>{data.chapter.title[lang]}</h1>
+		<p class="lead">{data.chapter.summary[lang]}</p>
+	</header>
 
 	{#if data.modules.length}
 		<ol class="tile-grid">
@@ -38,7 +40,7 @@
 </div>
 
 <style>
-	.wrap {
+	header {
 		max-width: var(--content-width);
 	}
 	.eyebrow {
