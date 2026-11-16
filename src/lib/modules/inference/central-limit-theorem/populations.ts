@@ -67,3 +67,15 @@ export const populations: Record<PopId, Population> = {
 		draw: (rng) => 1 + Math.floor(rng.next() * 6)
 	}
 };
+
+// Call durations (minutes): lognormal with mean exactly CALL_MEAN. Used by the "call durations" example.
+export const CALL_MEAN = 6;
+export const CALL_S = 0.65;
+export const CALL_M = Math.log(CALL_MEAN) - CALL_S ** 2 / 2;
+export const CALL_SIGMA = CALL_MEAN * Math.sqrt(Math.exp(CALL_S ** 2) - 1);
+export const callPdf = (x: number) =>
+	x > 0
+		? Math.exp(-((Math.log(x) - CALL_M) ** 2) / (2 * CALL_S ** 2)) /
+			(x * CALL_S * Math.sqrt(2 * Math.PI))
+		: 0;
+export const drawCall = (rng: Rng) => Math.exp(rng.normal(CALL_M, CALL_S));

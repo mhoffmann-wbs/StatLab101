@@ -65,3 +65,45 @@ plt.legend()
 plt.show()
 `;
 };
+
+export interface CallsParams {
+	n: number;
+	thresholdHours: number;
+	shifts: number;
+	seed: number;
+}
+
+export const pythonCalls = ({ n, thresholdHours, shifts, seed }: CallsParams) => `import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm
+
+rng = np.random.default_rng(seed=${seed})
+n = ${n}                # calls per shift
+threshold = ${thresholdHours} * 60   # minutes (${thresholdHours} h)
+shifts = ${shifts}      # simulated shifts
+
+# One call: lognormal duration in minutes with mean exactly 6
+s = 0.65
+m = np.log(6) - s**2 / 2
+mu = 6.0
+sigma = mu * np.sqrt(np.exp(s**2) - 1)
+
+# Total duration of each shift = sum of n calls
+totals = rng.lognormal(m, s, size=(shifts, n)).sum(axis=1)
+
+# Normal approximation for the total: N(n * mu, sigma * sqrt(n))
+center, spread = n * mu, sigma * np.sqrt(n)
+print(f"expected total: {center:.1f} min,  sd of the total: {spread:.2f} min  (simulated: {totals.std(ddof=1):.2f})")
+print(f"sd of the mean S/n: {spread / n:.3f} min")
+print(f"P(S > {threshold:.0f} min), normal approximation: {norm.sf(threshold, center, spread):.3f}")
+print(f"P(S > {threshold:.0f} min), simulated share:      {(totals > threshold).mean():.3f}")
+
+# Histogram of the totals (in hours) with the normal curve
+plt.hist(totals / 60, bins=40, density=True, alpha=0.6, label="shift totals")
+xs = np.linspace(totals.min(), totals.max(), 400)
+plt.plot(xs / 60, norm.pdf(xs, center, spread) * 60, label="normal curve")
+plt.axvline(threshold / 60, color="grey", linestyle="--", label="threshold")
+plt.xlabel("total duration of a shift (hours)")
+plt.legend()
+plt.show()
+`;

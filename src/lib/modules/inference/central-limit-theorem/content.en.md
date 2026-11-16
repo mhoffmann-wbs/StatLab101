@@ -10,12 +10,16 @@ The surprise is the shape. Whether the population is flat, lopsided or has two h
 
 <Simulation />
 
+**Call durations.** The second example works with sums. A support hotline handles n calls in a shift, and each call lasts a skewed, random time (mean 6 minutes). The total duration of the shift is a sum of n such calls. Because S = n·X̄, the Central Limit Theorem covers sums too: the total is approximately normal with mean nμ and spread σ√n. Switch to **Call durations** to see how well this works for the question "will the shift total exceed T?".
+
 <TryThis>
 
 - Choose **Skewed** and draw 1,000 samples for n = 1, 2, 5 and 30. For n = 1 the means simply reproduce the population. From which n on does the histogram look reasonably symmetric? Watch the skewness of the means fall towards 0.
 - Choose **Bimodal** with n = 2 and draw 1,000 samples: you get three bumps (two low values, one of each, two high values). Now try n = 30. Where did the bumps go?
 - Choose **One die** with n = 2. The histogram is a triangle: 7 is the most likely sum of two dice, and the mean is the sum divided by 2. Then try n = 30.
 - With any population and n = 5, compare "sd of the means" with σ / √n. Then set n = 100: the spread should be about 4.5 times smaller than at n = 5, because √(100 / 5) ≈ 4.5.
+- _Call durations:_ Set n = 1 and T = 0.25 hours (15 minutes) and simulate 1,000 shifts. The normal approximation of P(S &gt; T) and the simulated share differ clearly, because a single call is far from normal. Now try n = 40 with T = 4.5 hours: how close do the two numbers get?
+- _Call durations:_ Start with n = 40 and T = 4.5 hours, then double both (n = 80, T = 9 hours). Does P(S &gt; T) stay the same? Compare the expected total, the spread σ√n and where T lies relative to them. Then look at σ/√n: the average call gets steadier while the total gets wider.
 - Switch the normal curve off and on. Where does it fit well, and where does it miss for the skewed population at n = 5?
 
 </TryThis>
@@ -25,6 +29,12 @@ The surprise is the shape. Whether the population is flat, lopsided or has two h
 Draw n independent values from a population with mean μ and standard deviation σ (both finite). For large n, the sample mean is approximately normally distributed:
 
 <Formula tex={String.raw`\bar{X} \;\approx\; \mathcal{N}\!\left(\mu,\; \frac{\sigma^2}{n}\right), \qquad \text{SE}(\bar{X}) = \frac{\sigma}{\sqrt{n}}`} />
+
+For sums, the same statement reads:
+
+<Formula tex={String.raw`S_n = X_1 + \dots + X_n \;\approx\; \mathcal{N}\!\left(n\mu,\; n\sigma^2\right)`} />
+
+The total has mean nμ and standard deviation σ√n: its spread grows with √n, while the spread of the mean S/n shrinks with 1/√n.
 
 The centre μ and the spread σ / √n hold for every n (when drawing with replacement). Only the bell shape is an approximation that improves with n. The normal curve in the chart uses exactly these two numbers.
 

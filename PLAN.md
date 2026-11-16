@@ -199,7 +199,7 @@ Every module ships with one example first. More examples are added later as a sw
 | A/B test simulator      | click-through rate of e-mail subject lines                                                                 |          |
 | Sample size             | continuous metric (revenue per user) via sampleSizeTwoMeans                                                | batch 2  |
 | Linear regression       | house size vs price, with a log transform option                                                           | batch 3  |
-| Central Limit Theorem   | real-world population (e.g. waiting times), sums instead of means                                          |          |
+| Central Limit Theorem   | real-world population (e.g. waiting times), sums instead of means                                          | batch 3  |
 | Binomial                | Galton board (path of falling balls → binomial → normal approximation)                                     | batch 2  |
 | Conditional probability | Monty Hall (switch or stay, simulated many times)                                                          | batch 2  |
 | Counting possibilities  | birthday problem (shared birthday in a group of n)                                                         | batch 2  |
