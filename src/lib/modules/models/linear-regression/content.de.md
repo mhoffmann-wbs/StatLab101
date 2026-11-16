@@ -14,6 +14,11 @@ Kleinste-Quadrate-Geraden. Die Punkte kannst du auch verschieben.
 
 <Simulation />
 
+Die Simulation hat ein zweites Beispiel, **Hauspreise** (oben im Panel umschalten). Preise wachsen nicht um einen festen Betrag
+pro m², sondern um einen festen Prozentsatz. Deshalb krümmt sich die Wolke nach oben und fächert bei großen Häusern auf,
+und eine Gerade passt schlecht. Schalte die Skala auf **log(Preis)**: Der Zusammenhang wird zur Geraden mit gleichmäßiger
+Streuung, und die Steigung lässt sich als Prozentsatz lesen.
+
 <TryThis>
 
 - Stell deine Gerade mit den Reglern so ein, dass sie der Wolke möglichst gut folgt, und lies dann die **SSE**
@@ -27,6 +32,9 @@ Kleinste-Quadrate-Geraden. Die Punkte kannst du auch verschieben.
 - Zieh die Punkte in ein waagerechtes Band. Was passiert mit der Steigung und mit R²?
 - Drück ein paar Mal auf **Neuer Zufallslauf**. Der wahre Zusammenhang bleibt gleich – wie stark schwanken
   Steigung und Achsenabschnitt trotzdem?
+
+- _Hauspreise:_ Vergleiche den Residuenplot auf der Skala **Preis** und **log(Preis)**. Wo wächst die Streuung auf der Rohskala, und was wird aus dem Verhältnis groß zu klein nach der Log-Transformation?
+- _Hauspreise:_ Lies auf der Log-Skala die Steigung und den Prozentsatz pro m² ab. Wie teuer ist ein um 100 m² größeres Haus im Verhältnis zu einem sonst ähnlichen, und warum ist das nicht einfach das 100-Fache des Prozentsatzes?
 
 </TryThis>
 
@@ -47,6 +55,10 @@ Mittelwertpunkt (x̄, ȳ). R² vergleicht die SSE mit der SST, den quadrierten A
 jede Woche ȳ vorhersagst. Es ist also der Anteil der Varianz von y, den die Gerade erfasst. In der einfachen
 Regression ist er gleich r². Punkte weit von x̄ haben einen hohen Hebel (Leverage) und können die Gerade kippen, weil
 die Steigung von cov(x, y) abhängt.
+
+Ein Modell mit logarithmiertem Ergebnis multipliziert statt zu addieren. Steigt ln(Preis) um b₁ pro m², wird der Preis pro m² mit e^b₁ multipliziert, also für kleines b₁ ein Plus von etwa b₁ · 100 %:
+
+<Formula tex={String.raw`\ln(\text{Preis}) = b_0 + b_1 \cdot \text{Fläche} \quad\Rightarrow\quad \text{Preis} = e^{b_0} \cdot \left(e^{b_1}\right)^{\text{Fläche}}, \qquad \text{pro zusätzlichem m}^2\text{: } (e^{b_1} - 1) \cdot 100\,\%`} />
 
 **Fazit:** Die Kleinste-Quadrate-Gerade ist die eine Gerade mit der kleinsten Summe der quadrierten Residuen. Ihre
 Steigung beschreibt einen Zusammenhang, R² sagt, wie viel der Schwankung sie erfasst, und ein einzelner Punkt weit

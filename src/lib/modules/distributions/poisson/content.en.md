@@ -13,6 +13,11 @@ distribution.
 
 <Simulation />
 
+The simulation has a second example, **football goals** (switch it at the top of the panel). Goals also fall at random moments at a roughly
+constant rate, and about 2.8 per match is a typical average, which is the default here. Play single matches to see the goals on a 90-minute
+timeline, or play a whole season of matches at once. Note that the share of goalless matches is e^(−λ) and that a few high-scoring matches
+turn up even though the average stays below three. The numbers are a typical rate, not data from a specific league.
+
 <TryThis>
 
 - Set λ to **0.5** and press **Simulate 1,000 minutes**. Roughly how many minutes stay empty? Is the shape
@@ -23,6 +28,8 @@ distribution.
   within one minute? Raise λ to **4**: what happens to that chance, and would you want a second barista?
 - Press **Play** at λ = **3** and watch the timeline. The average rate never changes – why do some minutes
   have no customers at all while others bring six or more?
+- _Football goals:_ keep λ = 2.8 and play a season of 306 matches. How many matches end goalless, and how close is that share to e^(−λ)?
+- _Football goals:_ play a few single matches and look at the timeline. Do goals come at evenly spaced moments, or do they cluster? Then compare the share of matches with 5 or more goals with the theory.
 
 </TryThis>
 

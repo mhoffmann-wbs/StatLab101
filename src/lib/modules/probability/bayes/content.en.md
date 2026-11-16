@@ -13,6 +13,11 @@ This is a made-up test for illustration, not medical advice.
 
 <Simulation />
 
+The simulation has a second example, a **spam filter** (switch it at the top of the panel). Some share of incoming e-mails is
+spam, and a word such as "free" turns up in many spam e-mails but also in a few normal ones. An e-mail contains the word:
+how likely is it spam? The logic is the same as with the test – base rate, then evidence – only the "positive result" is now
+"contains the word". Switch to **Two words** to let the answer from the first word become the starting point for the second.
+
 <TryThis>
 
 - Start with the defaults (1 % prevalence, 90 % sensitivity, 95 % specificity). Of about 59 positive results, how many
@@ -23,6 +28,8 @@ This is a made-up test for illustration, not medical advice.
 - Press **Test again** after a positive result: the posterior becomes the new prevalence, as if a second independent
   test were done on the positives. Do it twice – how does the probability grow?
 - Switch to **Test negative**. How reliable is a negative result at 1 % prevalence – and at 50 %?
+- _Spam filter:_ keep the defaults (20 % spam, the word in 60 % of spam and 5 % of normal e-mails). Of the e-mails with the word, how many are spam? Now lower the base rate to 2 % – what happens to the false alarms?
+- _Spam filter:_ switch to **Two words** and make both words fairly typical of spam. How far does the probability rise after the second word, and what does the independence assumption have to do with it?
 
 </TryThis>
 

@@ -13,6 +13,8 @@ Unten folgt die Körpergröße Erwachsener einer Normalverteilung. Verändere μ
 
 <Simulation />
 
+Die Simulation hat ein zweites Beispiel, **Testwerte** auf einer Skala im IQ-Stil (oben im Panel umschalten). Solche Skalen sind so gebaut, dass die Werte μ = 100 und σ = 15 haben. Zieh am Wert und beobachte drei Zahlen: den z-Wert (wie viele σ er vom Mittelwert entfernt liegt), das Perzentil (der Anteil der Menschen darunter) und wie selten er ist, als „1 von N“. Die kleine z-Achse über dem Diagramm zeigt dieselben Stellen in Standardabweichungen.
+
 <TryThis>
 
 - Ändere nur μ. Die ganze Kurve verschiebt sich entlang der Achse, ihre Form bleibt gleich. Die Wahrscheinlichkeit für einen festen Bereich zwischen a und b ändert sich nur, weil der Bereich jetzt anders zum Gipfel liegt.
@@ -20,6 +22,8 @@ Unten folgt die Körpergröße Erwachsener einer Normalverteilung. Verändere μ
 - Wähle **über b** und verschiebe b, bis die Wahrscheinlichkeit nahe bei 5 % liegt. Mit den Startwerten sind etwa 5 % der Menschen größer als rund 187 cm. Vergleiche das mit μ + 1,64 σ.
 - Schalte ±1σ, ±2σ und ±3σ ein und drücke ein paar Mal auf **1.000 Personen ziehen**. Wie nah kommen die Anteile der Stichprobe an 68,3 %, 95,4 % und 99,7 %? Hängt die Übereinstimmung von μ und σ ab?
 - Wähle **über b** mit b = 190. Lies den z-Wert einer 190 cm großen Person ab und vergleiche ihn mit der Fläche unter der Standardnormalkurve. Setze dann σ auf 6 cm: z ändert sich, aber bleibt die Standardnormalkurve dieselbe?
+- _Testwerte:_ Zieh den Wert auf 130. Wie groß ist z, und welcher Anteil der Menschen liegt ungefähr darüber? Probiere dann 115 und 145 und vergleiche die „1 von N“-Werte: Wie schnell wird der Rand dünn?
+- _Testwerte:_ Setze σ = 10 und lass den Wert bei 130. z ändert sich, aber markiert die z-Achse noch dieselbe Form? Welcher Wert hat jetzt dasselbe Perzentil, das 130 vorher hatte?
 
 </TryThis>
 

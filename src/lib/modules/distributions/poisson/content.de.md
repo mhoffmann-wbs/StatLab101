@@ -14,6 +14,11 @@ Minute zu einer Verteilung aufbaut.
 
 <Simulation />
 
+Die Simulation hat ein zweites Beispiel, **Fußballtore** (oben im Panel umschaltbar). Auch Tore fallen zu zufälligen Zeitpunkten mit ungefähr
+konstanter Rate, und etwa 2,8 pro Spiel ist ein typischer Durchschnitt, der hier voreingestellt ist. Spiele einzelne Spiele, um die Tore auf einer
+Zeitleiste über 90 Minuten zu sehen, oder spiele gleich eine ganze Saison. Achte darauf, dass der Anteil torloser Spiele e^(−λ) beträgt und dass
+ab und zu torreiche Spiele vorkommen, obwohl der Schnitt unter drei bleibt. Die Zahlen sind eine typische Rate, keine Daten einer bestimmten Liga.
+
 <TryThis>
 
 - Stelle λ auf **0,5** und drücke **1.000 Minuten simulieren**. Wie viele Minuten bleiben ungefähr leer? Ist die
@@ -25,6 +30,8 @@ Minute zu einer Verteilung aufbaut.
   Barista einplanen?
 - Drücke bei λ = **3** auf **Abspielen** und beobachte die Zeitleiste. Die mittlere Rate ändert sich nie – warum
   bleiben dann manche Minuten ganz leer, während andere sechs oder mehr Kunden bringen?
+- _Fußballtore:_ Lass λ = 2,8 und spiele eine Saison mit 306 Spielen. Wie viele Spiele enden torlos, und wie nah liegt dieser Anteil an e^(−λ)?
+- _Fußballtore:_ Spiele ein paar einzelne Spiele und schau auf die Zeitleiste. Fallen die Tore in gleichmäßigen Abständen oder ballen sie sich? Vergleiche dann den Anteil der Spiele mit 5 oder mehr Toren mit der Theorie.
 
 </TryThis>
 

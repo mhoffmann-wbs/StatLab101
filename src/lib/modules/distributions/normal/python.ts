@@ -66,3 +66,47 @@ plt.ylabel("density")
 plt.legend()
 plt.show()
 `;
+
+export interface ScoresParams {
+	mu: number;
+	sigma: number;
+	x: number;
+}
+
+export const pythonScores = ({ mu, sigma, x }: ScoresParams) => `import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm
+
+mu = ${mu}        # mean of the score scale
+sigma = ${sigma}      # standard deviation of the score scale
+x = ${x}        # the score to look at
+
+scores = norm(mu, sigma)
+
+# Standardise: how many standard deviations is x from the mean?
+z = (x - mu) / sigma
+below = norm.cdf(z)   # same as scores.cdf(x)
+above = norm.sf(z)    # 1 - cdf, keeps precision for tiny tails
+print(f"z = {z:.2f}")
+print(f"share below: {below:.4%}  (percentile {100 * below:.1f})")
+print(f"share at or above: {above:.4%}")
+print(f"about 1 in {1 / above:,.0f} score this high or higher")
+
+# Going back: which score belongs to a given z or percentile?
+print(f"z = 2 -> score {mu + 2 * sigma:.1f}")
+print(f"97.5th percentile -> score {scores.ppf(0.975):.1f}")
+
+# Plot the score curve with the area below x shaded, z on a second axis
+xs = np.linspace(mu - 4 * sigma, mu + 4 * sigma, 500)
+fig, ax = plt.subplots()
+ax.plot(xs, scores.pdf(xs))
+mask = xs <= x
+ax.fill_between(xs[mask], scores.pdf(xs[mask]), alpha=0.4, label=f"below: {below:.1%}")
+ax.axvline(x, linestyle="--")
+ax.set_xlabel("score")
+ax.set_ylabel("density")
+ax.legend()
+top = ax.secondary_xaxis("top", functions=(lambda s: (s - mu) / sigma, lambda z: mu + sigma * z))
+top.set_xlabel("z")
+plt.show()
+`;

@@ -37,3 +37,38 @@ plt.yticks([])
 plt.legend()
 plt.show()
 `;
+
+export interface ShoeParams {
+	sizes: number[];
+}
+
+export const pythonShoes = ({ sizes }: ShoeParams) => `import numpy as np
+import matplotlib.pyplot as plt
+from statistics import multimode
+from collections import Counter
+
+# EU shoe sizes of the customers
+sizes = [${[...sizes].sort((a, b) => a - b).join(', ')}]
+
+mean = np.mean(sizes)
+median = np.median(sizes)
+modes = multimode(sizes)           # every most frequent size (ties are all listed)
+
+print(f"n      = {len(sizes)}")
+print(f"mean   = {mean:.1f}   <- not a size you can stock")
+print(f"median = {median:.1f}")
+print("mode   =", ", ".join(str(m) for m in modes))
+
+# Bar chart: how many customers wear each size
+counts = Counter(sizes)
+ks = list(range(min(sizes), max(sizes) + 1))
+plt.bar(ks, [counts[k] for k in ks], color="tab:blue", alpha=0.7, label="customers")
+plt.axvline(mean, color="tab:orange", label="mean")
+plt.axvline(median, color="tab:green", linestyle="--", label="median")
+for m in modes:
+    plt.axvline(m, color="tab:red", linestyle=":", label="mode" if m == modes[0] else None)
+plt.xlabel("EU shoe size")
+plt.ylabel("customers")
+plt.legend()
+plt.show()
+`;

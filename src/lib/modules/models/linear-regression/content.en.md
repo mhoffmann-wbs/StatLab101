@@ -13,6 +13,11 @@ drag the points.
 
 <Simulation />
 
+The simulation has a second example, **house prices** (switch it at the top of the panel). Prices do not grow by a fixed amount
+per m² but by a fixed percentage, so the cloud curves upwards and fans out for large houses, and a straight line fits badly.
+Switch the scale to **log(price)**: the relationship becomes a straight line with an even spread, and the slope now reads
+as a percentage.
+
 <TryThis>
 
 - Set your line with the sliders so that it follows the cloud as closely as you can, then read the **SSE** of both
@@ -23,6 +28,9 @@ drag the points.
 - Drag the points into a horizontal band. What happens to the slope and to R²?
 - Press **New random run** a few times. The true relationship stays the same – how much do the fitted slope and
   intercept still wobble?
+
+- _House prices:_ compare the residual plot on the **price** and the **log(price)** scale. Where does the spread grow on the raw scale, and what does the large-to-small ratio become after the log transform?
+- _House prices:_ on the log scale, read the slope and the percentage per m². What would a 100 m² larger house cost relative to a similar one, and why is that not simply 100 times the percentage?
 
 </TryThis>
 
@@ -41,6 +49,10 @@ spend of 0, which can lie far outside the data. The line always passes through t
 R² compares the SSE with the SST, the squared misses you would have if you predicted ȳ for every week. So it is the
 share of the variance of y that the line accounts for. In simple regression it equals r². Points far from x̄ have
 high leverage and can tilt the line, since the slope depends on cov(x, y).
+
+A model with a log-transformed outcome multiplies instead of adds. If ln(price) rises by b₁ per m², the price is multiplied by e^b₁ per m², a rise of about b₁ · 100 % for small b₁:
+
+<Formula tex={String.raw`\ln(\text{price}) = b_0 + b_1 \cdot \text{area} \quad\Rightarrow\quad \text{price} = e^{b_0} \cdot \left(e^{b_1}\right)^{\text{area}}, \qquad \text{per extra m}^2\text{: } (e^{b_1} - 1) \cdot 100\,\%`} />
 
 **Takeaway:** the least-squares line is the one straight line with the smallest sum of squared residuals. Its slope
 describes an association, R² says how much of the variation it accounts for, and a single point far out in x can

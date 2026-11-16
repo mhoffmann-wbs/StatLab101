@@ -191,14 +191,14 @@ Every module ships with one example first. More examples are added later as a sw
 | Simpson's paradox       | scatter version: positive trend within each group, negative overall (regression lines per group vs pooled) | batch 1  |
 | Confidence intervals    | proportions (conversion rate): Wald vs Wilson coverage for small n / extreme p                             | batch 1  |
 | Correlation             | Anscombe's quartet (same r, very different data)                                                           | batch 1  |
-| Mean, median, mode      | shoe sizes (mode for discrete/categorical data), house prices                                              |          |
-| Bayes                   | spam filter (word in e-mail → spam?)                                                                       |          |
-| Poisson                 | website requests per second, goals per football match                                                      |          |
-| Normal distribution     | IQ-style scores (μ = 100, σ = 15), measurement error                                                       |          |
+| Mean, median, mode      | shoe sizes (mode for discrete/categorical data), house prices                                              | batch 3  |
+| Bayes                   | spam filter (word in e-mail → spam?)                                                                       | batch 3  |
+| Poisson                 | website requests per second, goals per football match                                                      | batch 3  |
+| Normal distribution     | IQ-style scores (μ = 100, σ = 15), measurement error                                                       | batch 3  |
 | Binomial                | multiple-choice guessing (number of correct answers)                                                       |          |
 | A/B test simulator      | click-through rate of e-mail subject lines                                                                 |          |
 | Sample size             | continuous metric (revenue per user) via sampleSizeTwoMeans                                                | batch 2  |
-| Linear regression       | house size vs price, with a log transform option                                                           |          |
+| Linear regression       | house size vs price, with a log transform option                                                           | batch 3  |
 | Central Limit Theorem   | real-world population (e.g. waiting times), sums instead of means                                          |          |
 | Binomial                | Galton board (path of falling balls → binomial → normal approximation)                                     | batch 2  |
 | Conditional probability | Monty Hall (switch or stay, simulated many times)                                                          | batch 2  |

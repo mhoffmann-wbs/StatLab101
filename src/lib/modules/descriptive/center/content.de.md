@@ -11,6 +11,8 @@ aber ein einziger Extremwert kann sie auseinanderziehen.
 
 <Simulation />
 
+Die Simulation hat ein zweites Beispiel, die **Schuhgrößen** (oben im Panel umschalten). Ein Geschäft muss entscheiden, welche Größe es am häufigsten einkauft, und jeder Punkt ist ein Kunde. Die Größen bilden zwei Gruppen, daher landet der Mittelwert auf einem Wert, der nicht einmal eine ganze Größe ist und den fast niemand trägt. Der Median liegt dazwischen, und nur der Modus zeigt auf die Größe, die am meisten gekauft wird.
+
 <TryThis>
 
 - Klicke auf **Chef hinzufügen** und vergleiche Mittelwert und Median mit den Ausgangsdaten. Welcher Wert ist
@@ -23,6 +25,8 @@ aber ein einziger Extremwert kann sie auseinanderziehen.
   ein typisches Gehalt? Und der Median?
 - Entferne Gehälter, bis jeder Wert nur einmal vorkommt. Was passiert mit dem Modus? Warum ist der Modus bei
   Kategorien oder Schuhgrößen nützlicher als bei Gehältern in Euro?
+- _Schuhgrößen:_ Schau dir den Mittelwert an und wie viele Kunden die nächste ganze Größe tragen. Könnte das Geschäft den Mittelwert einkaufen? Welche Größe sollte es stattdessen einkaufen?
+- _Schuhgrößen:_ Ziehe Punkte aus der rechten Gruppe in die linke, bis sich der Modus ändert oder es einen Gleichstand gibt. Wie reagieren Mittelwert und Median, und wie der Modus?
 
 </TryThis>
 

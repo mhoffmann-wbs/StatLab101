@@ -14,6 +14,11 @@ schau, wer wo landet. Der Test ist erfunden und dient nur der Veranschaulichung 
 
 <Simulation />
 
+Die Simulation hat ein zweites Beispiel, einen **Spamfilter** (oben im Panel umschalten). Ein Teil der eingehenden E-Mails
+ist Spam, und ein Wort wie „gratis“ steckt in vielen Spam-Mails, aber auch in einigen normalen. Eine E-Mail enthält das Wort:
+Wie wahrscheinlich ist sie Spam? Die Logik ist dieselbe wie beim Test – erst die Grundrate, dann der Hinweis –, nur dass das
+„positive Ergebnis“ jetzt „enthält das Wort“ heißt. Mit **Zwei Wörter** wird das Ergebnis des ersten Worts zum Ausgangspunkt für das zweite.
+
 <TryThis>
 
 - Starte mit den Voreinstellungen (1 % Prävalenz, 90 % Sensitivität, 95 % Spezifität). Wie viele der etwa 59 positiven
@@ -24,6 +29,8 @@ schau, wer wo landet. Der Test ist erfunden und dient nur der Veranschaulichung 
 - Klicke nach einem positiven Ergebnis auf **Nochmal testen**: Die Wahrscheinlichkeit wird zur neuen Prävalenz, als würden
   die Positiven ein zweites, unabhängiges Mal getestet. Mach das zweimal – wie wächst die Wahrscheinlichkeit?
 - Wechsle zu **Test negativ**. Wie verlässlich ist ein negatives Ergebnis bei 1 % Prävalenz – und bei 50 %?
+- _Spamfilter:_ Behalte die Voreinstellungen (20 % Spam, das Wort in 60 % der Spam- und 5 % der normalen Mails). Wie viele der Mails mit dem Wort sind Spam? Senke nun die Grundrate auf 2 % – was passiert mit den Fehlalarmen?
+- _Spamfilter:_ Wechsle zu **Zwei Wörter** und wähle beide Wörter als ziemlich typisch für Spam. Wie weit steigt die Wahrscheinlichkeit nach dem zweiten Wort, und was hat die Unabhängigkeitsannahme damit zu tun?
 
 </TryThis>
 
