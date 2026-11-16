@@ -10,6 +10,12 @@ Below, a city of 10,000 adults with four groups lets you see what that does to y
 
 <Simulation />
 
+The **Survivorship bias** example switches the story: you can only examine what made it through. In the Second World War,
+the statistician Abraham Wald looked at bomber planes that returned from missions, covered in bullet holes on the
+fuselage and wings. The obvious idea was to add armour where the holes are. Wald saw the catch: the planes that were hit
+in the engine or cockpit never came back, so the returned planes could not show those holes. The same trap sits in
+modern advice built only on successful startups, apps that survived, or customers who did not cancel.
+
 <TryThis>
 
 - Keep **Random sample** at n = 100 and draw 200 samples. Compare the orange line (average of the estimates) with the
@@ -21,6 +27,10 @@ Below, a city of 10,000 adults with four groups lets you see what that does to y
   the population?
 - A truly random sample is hard to get in real life, because you would need a list of everyone and each chosen person
   would have to answer. Why is that harder than it sounds?
+- In **Survivorship bias**, keep "Returned planes only" and look at the plane and the two cards. Where would you add
+  armour? Now switch to "All planes, including lost ones": where were the missing holes?
+- Set the lethality of an engine or cockpit hit to its minimum (5 %), then raise it step by step. How do the bars for
+  the returned planes change, and what happens to the bars for all planes?
 
 </TryThis>
 

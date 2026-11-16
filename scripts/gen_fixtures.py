@@ -5,6 +5,8 @@ Writes:    src/lib/stats/__fixtures__/scipy.json
 """
 
 import json
+import math
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -291,6 +293,13 @@ for p1, p2, alpha, alt, power in [(0.10, 0.12, 0.05, "two-sided", 0.8), (0.05, 0
         pw += stats.norm.cdf((-abs(p2 - p1) * np.sqrt(n) - za * sd0) / sd1)
     fx["powerTwoProportions"].append({"p1": p1, "p2": p2, "alpha": alpha, "alternative": alt, "power": power,
                                       "n": n, "achievedPower": f(pw)})
+
+# Birthday problem, exact with integer arithmetic.
+fx["birthday"] = []
+for n, d in [(1, 365), (2, 365), (10, 365), (23, 365), (50, 365), (70, 365), (366, 365), (5, 12), (40, 1000)]:
+    no_match = Fraction(math.perm(d, n), d ** n) if n <= d else Fraction(0)
+    you = 1 - Fraction(d - 1, d) ** (n - 1) if n >= 2 else Fraction(0)
+    fx["birthday"].append({"n": n, "days": d, "p": f(float(1 - no_match)), "pYou": f(float(you))})
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(fx, indent=1))

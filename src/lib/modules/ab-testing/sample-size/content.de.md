@@ -39,6 +39,29 @@ z₁₋α/₂ der Wert z₁₋α. Die Simulation nutzt dasselbe Modell, beide Za
 
 Die Differenz p₂ − p₁ steht **quadriert** im Nenner. Das ist die ganze Geschichte dieses Moduls.
 
+## Eine andere Kennzahl: Umsatz pro Nutzer
+
+Nicht jeder Test zählt Conversions. Vergleichst du den **Umsatz pro Nutzer**, ist die Kennzahl stetig, und du brauchst
+statt einer Basisrate die Standardabweichung σ des Umsatzes. Umsatz ist schief verteilt – die meisten Nutzer kaufen
+nichts, wenige kaufen viel – deshalb ist σ oft größer als der Mittelwert. Stelle das **Beispiel** oben auf _Umsatz pro
+Nutzer_ und sieh, wie viele Nutzer dieses Rauschen kostet. Extreme Bestellungen zu kappen (Winsorizing) senkt σ und
+verkleinert den Test.
+
+<TryThis>
+
+- Senke im Umsatz-Beispiel die Standardabweichung von **20 €** auf **10 €**. Um welchen Faktor schrumpft die Stichprobe?
+- Lass σ bei 20 € und verlange einen MDE von **2,5 %** statt **5 %** (relativ). Was passiert mit n, und wie lange liefe
+  der Test bei 5.000 Besuchern pro Tag?
+
+</TryThis>
+
+Für zwei Mittelwerte mit gleich vielen Nutzern **n** pro Gruppe und gemeinsamer Standardabweichung σ gilt:
+
+<Formula tex={String.raw`n = \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2}`} />
+
+Dabei ist δ die Differenz der Mittelwerte, die du nachweisen willst. Die Stichprobe wächst mit (σ/δ)²: Eine
+rauschigere Kennzahl oder ein kleinerer Effekt werden beide schnell teuer.
+
 ## Fazit
 
 Die nötige Stichprobe wächst mit 1/MDE²: Den halben Effekt nachzuweisen kostet den vierfachen Traffic. Leg deshalb vorab einen realistischen MDE fest, berechne die Stichprobengröße und lass den Test bis dahin laufen – wer

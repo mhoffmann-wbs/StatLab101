@@ -12,6 +12,10 @@ wie oft diese Trefferzahl in deinen simulierten Durchgängen tatsächlich vorkam
 
 <Simulation />
 
+Die Simulation hat ein zweites Beispiel, das **Galtonbrett** (oben im Panel umschalten). Eine Kugel fällt durch n Nagelreihen und springt an jeder
+mit Wahrscheinlichkeit p nach rechts. Ihr Fach ist die Anzahl der Rechtssprünge, also eine Summe aus n Bernoulli-Versuchen, und die Fächer füllen sich
+wie eine Binomialverteilung. Schalte die Normalverteilung als Näherung ein, um die Glockenkurve zu sehen, der sich die Binomialverteilung für größere n annähert.
+
 <TryThis>
 
 - Stelle **n = 1** ein und lass 1.000 Durchgänge laufen. Es gibt nur zwei mögliche Ergebnisse, 0 und 1. Wie verhält sich der Anteil der Einsen zu p?
@@ -19,6 +23,8 @@ wie oft diese Trefferzahl in deinen simulierten Durchgängen tatsächlich vorkam
 - Setze p = 0,3 und erhöhe n bis auf 100. Welche Form nimmt die Verteilung an, und wie verändern sich Mittelwert und Streuung?
 - Wähle bei n = 20 und p = 0,3 **mindestens k** und schiebe k auf 10. Wie wahrscheinlich sind 10 oder mehr Treffer? Stimmt der simulierte Anteil nach einigen Tausend Durchgängen damit überein?
 - Verändere p und beobachte das schattierte Band um den Mittelwert. Bei welchem p ist die Streuung für festes n am größten?
+- _Galtonbrett:_ Setze n = 10 und p = 0,5 und lass 1.000 Kugeln fallen. Wie nah liegen die Balken an den Punkten, und wie ändert sich die Form bei n = 20?
+- _Galtonbrett:_ Schalte die Normalnäherung ein und setze p = 0,1. Ab welchem n folgt die Kurve den Balken gut, und wo versagt sie nahe 0?
 
 </TryThis>
 

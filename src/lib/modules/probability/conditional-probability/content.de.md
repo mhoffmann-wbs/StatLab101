@@ -19,6 +19,15 @@ P(B | A) = P(B) = 4/52. Behältst du die erste Karte, verändert sich der Stapel
 unter 51 Karten, also P(B | A) = 3/51 ≈ 5,9 %, nach einem Nicht-Ass dagegen 4/51 ≈ 7,8 %. Die beiden Ziehungen sind
 dann abhängig, obwohl P(B) ohne Blick auf die erste Karte weiterhin 4/52 ≈ 7,7 % beträgt.
 
+Wechsle zu **Ziegenproblem**, einem Klassiker, bei dem die bedingte Wahrscheinlichkeit überrascht. Du wählst eine von
+drei Türen, hinter einer steht ein Auto. Der Moderator, der weiß, wo es steht, öffnet eine Tür mit einer Ziege und
+bietet dir den Wechsel an. Bleiben gewinnt mit der Wahrscheinlichkeit 1/3, Wechseln mit 2/3. Die Intuition sagt „zwei
+Türen übrig, also 50:50“, doch die Wahl des Moderators ist nicht zufällig: Er muss das Auto und deine Tür vermeiden.
+Hast du zuerst das Auto gewählt (1/3), darf er irgendeine Ziegentür geschlossen lassen; war es eine Ziege (2/3), muss
+er die Autotür geschlossen lassen. Die geschlossen gelassene Tür enthält also Information, und die Bedingung darauf
+verschiebt die Wahrscheinlichkeit auf 2/3. Erhöhe die Anzahl der Türen: Der Moderator öffnet alle bis auf eine
+weitere Tür, Bleiben gewinnt mit 1/n, Wechseln mit (n − 1)/n.
+
 <TryThis>
 
 - Wähle die Bedingung **mobil** und lies den Anteil der Käufer ab. Wähle dann **gekauft** und lies den Anteil der
@@ -40,6 +49,10 @@ dann abhängig, obwohl P(B) ohne Blick auf die erste Karte weiterhin 4/52 ≈ 7,
   Paare steht ein Ass an zweiter Stelle, aber nur bei etwa 5,9 % derer, die mit einem Ass beginnen. Warum schwankt der
   simulierte Anteil noch deutlich um den exakten Wert? (Nur etwa 77 der 1.000 Paare beginnen mit einem Ass, der Anteil
   beruht also auf wenigen Paaren.)
+- Wechsle zu **Ziegenproblem** und spiel zehn Runden von Hand, immer mit Wechseln. Spiel dann zehn Runden und bleib
+  immer. Vergleiche deine Zähler, drücke dann **+1.000 Spiele** und vergleiche mit 1/3 und 2/3.
+- Stelle die Türen auf **10**. Bleiben gewinnt weiterhin mit 1/10, Wechseln aber nun mit 9/10. Warum macht das Öffnen
+  von 8 Türen die letzte geschlossene Tür so wertvoll?
 
 </TryThis>
 

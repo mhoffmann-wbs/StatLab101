@@ -39,6 +39,28 @@ z₁₋α/₂ becomes z₁₋α. The simulation uses the same model, so the two 
 
 The difference p₂ − p₁ sits **squared** in the denominator. That is the whole story of this module.
 
+## Another metric: revenue per user
+
+Not every test counts conversions. If you compare the **revenue per user**, the metric is continuous and you need
+the standard deviation σ of revenue instead of a baseline rate. Revenue is skewed – most users spend nothing, a few
+spend a lot – so σ is often larger than the mean. Switch the **Example** above to _Revenue per user_ and watch how
+many users that noise costs. Capping extreme orders (winsorising) lowers σ and shrinks the test.
+
+<TryThis>
+
+- In the revenue example, cut the standard deviation from **20 €** to **10 €**. By what factor does the sample shrink?
+- Keep σ at 20 € and ask for an MDE of **2,5 %** instead of **5 %** (relative). What happens to n, and how long would
+  the test run at 5,000 visitors a day?
+
+</TryThis>
+
+For two means with the same number of users **n** per group and a common standard deviation σ:
+
+<Formula tex={String.raw`n = \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2\,\sigma^2}{\delta^2}`} />
+
+with δ the difference in means you want to detect. The sample size grows with (σ/δ)²: a noisier metric or a smaller
+effect both get expensive fast.
+
 ## Takeaway
 
 The required sample grows with 1/MDE²: detecting half the effect costs four times the traffic. So agree on a

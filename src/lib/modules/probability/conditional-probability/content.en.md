@@ -18,6 +18,14 @@ deck changes: after an ace only 3 aces are left among 51 cards, so P(B | A) = 3/
 is 4/51 ≈ 7.8 %. The two draws are then dependent, even though P(B) is still 4/52 ≈ 7.7 % when you ignore the first
 card.
 
+Switch to **Monty Hall** for a classic case where the conditional probability is surprising. You pick one of three
+doors, behind one of which is a car. The host, who knows where it is, opens a door with a goat and offers you a
+switch. Staying wins with probability 1/3, switching with 2/3. Intuition says “two doors left, so 50:50”, but the
+host’s choice is not random: he must avoid the car and your door. If your first pick was the car (1/3), he may leave
+any goat door closed; if it was a goat (2/3), the car door is the one he has to leave closed. The door he leaves
+closed therefore carries information, and conditioning on it moves the probability to 2/3. Raise the number of doors:
+the host opens all but one other door, staying wins 1/n and switching (n − 1)/n.
+
 <TryThis>
 
 - Condition on **mobile** and read the share of buyers. Then condition on **bought** and read the share of mobile
@@ -37,6 +45,10 @@ card.
 - Without replacement, press **Draw 1,000 new pairs** a few times with the condition **first ace**. About 7.7 % of
   the pairs have an ace second, but only about 5.9 % of those starting with an ace. Why is the simulated share still
   noisy around the exact value? (Only about 77 of the 1,000 pairs start with an ace, so the share rests on few pairs.)
+- Switch to **Monty Hall** and play ten rounds by hand, always switching. Then ten rounds always staying. Compare
+  your tallies, then press **+1,000 games** and compare with 1/3 and 2/3.
+- Set the doors to **10**. Staying still wins 1/10, but switching now wins 9/10. Why does the host opening 8 doors
+  make the last closed door so valuable?
 
 </TryThis>
 

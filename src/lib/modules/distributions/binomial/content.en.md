@@ -11,6 +11,10 @@ The dots show the exact probability of each number of hits; the bars show how of
 
 <Simulation />
 
+The simulation has a second example, the **Galton board** (switch it at the top of the panel). A ball falls through n rows of pegs and bounces
+right with probability p at each one. Its final bin is the number of right bounces, a sum of n Bernoulli trials, so the bins fill like a
+binomial distribution. Tick the normal approximation to see the bell curve that the binomial approaches for larger n.
+
 <TryThis>
 
 - Set **n = 1** and run 1,000 sessions. There are only two possible results, 0 and 1. How does the share of 1s compare with p?
@@ -18,6 +22,8 @@ The dots show the exact probability of each number of hits; the bars show how of
 - Set p = 0.3 and push n up to 100. What shape does the distribution take, and how do the mean and the spread change?
 - With n = 20 and p = 0.3, choose **at least k** and move k to 10. How likely are 10 or more hits? Does the simulated share agree after a few thousand sessions?
 - Change p and watch the shaded band around the mean. For which p is the spread largest at a fixed n?
+- _Galton board:_ set n = 10 and p = 0.5, then drop 1,000 balls. How close are the bars to the dots, and how does the shape change when you raise n to 20?
+- _Galton board:_ switch on the normal approximation and set p = 0.1. For which n does the curve follow the bars well, and when does it fail near 0?
 
 </TryThis>
 

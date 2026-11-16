@@ -197,13 +197,13 @@ Every module ships with one example first. More examples are added later as a sw
 | Normal distribution     | IQ-style scores (μ = 100, σ = 15), measurement error                                                       |          |
 | Binomial                | multiple-choice guessing (number of correct answers)                                                       |          |
 | A/B test simulator      | click-through rate of e-mail subject lines                                                                 |          |
-| Sample size             | continuous metric (revenue per user) via sampleSizeTwoMeans                                                |          |
+| Sample size             | continuous metric (revenue per user) via sampleSizeTwoMeans                                                | batch 2  |
 | Linear regression       | house size vs price, with a log transform option                                                           |          |
 | Central Limit Theorem   | real-world population (e.g. waiting times), sums instead of means                                          |          |
-| Binomial                | Galton board (path of falling balls → binomial → normal approximation)                                     |          |
-| Conditional probability | Monty Hall (switch or stay, simulated many times)                                                          |          |
-| Counting possibilities  | birthday problem (shared birthday in a group of n)                                                         |          |
-| Sampling bias           | survivorship bias (only the planes that came back)                                                         |          |
+| Binomial                | Galton board (path of falling balls → binomial → normal approximation)                                     | batch 2  |
+| Conditional probability | Monty Hall (switch or stay, simulated many times)                                                          | batch 2  |
+| Counting possibilities  | birthday problem (shared birthday in a group of n)                                                         | batch 2  |
+| Sampling bias           | survivorship bias (only the planes that came back)                                                         | batch 2  |
 
 ## Working with subagents
 

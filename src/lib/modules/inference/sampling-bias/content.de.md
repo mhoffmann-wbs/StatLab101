@@ -11,6 +11,13 @@ Online-Umfrage mitmachen. Diese Gruppe ist kein verkleinertes Abbild der Stadt. 
 
 <Simulation />
 
+Das Beispiel **Survivorship Bias** (Überlebensirrtum) erzählt eine andere Geschichte: Du kannst nur untersuchen, was
+durchgekommen ist. Im Zweiten Weltkrieg sah sich der Statistiker Abraham Wald Bomber an, die von Einsätzen
+zurückgekehrt waren, mit vielen Einschusslöchern an Rumpf und Flügeln. Naheliegend wäre, dort Panzerung anzubringen, wo
+die Löcher sind. Wald erkannte den Haken: Flugzeuge mit Treffern im Triebwerk oder Cockpit kamen nie zurück, die
+zurückgekehrten Maschinen konnten diese Löcher also gar nicht zeigen. Dieselbe Falle steckt in modernen Ratschlägen, die
+nur auf erfolgreichen Startups, überlebenden Apps oder Kunden beruhen, die nicht gekündigt haben.
+
 <TryThis>
 
 - Lass die **Zufallsstichprobe** bei n = 100 und zieh 200 Stichproben. Vergleiche die orange Linie (Durchschnitt der
@@ -23,6 +30,10 @@ Online-Umfrage mitmachen. Diese Gruppe ist kein verkleinertes Abbild der Stadt. 
   über-, welche unterrepräsentiert?
 - Eine echte Zufallsstichprobe ist in der Praxis schwer zu bekommen: Du bräuchtest eine Liste aller Personen, und
   jede ausgewählte Person müsste auch antworten. Warum ist das schwieriger, als es klingt?
+- Lass bei **Survivorship Bias** „Nur zurückgekehrte“ eingestellt und sieh dir Flugzeug und Karten an. Wo würdest du
+  Panzerung anbringen? Wechsle dann zu „Alle, auch abgeschossene“: Wo waren die fehlenden Löcher?
+- Stell die Tödlichkeit eines Treffers in Triebwerk oder Cockpit auf das Minimum (5 %) und erhöhe sie schrittweise. Wie
+  verändern sich die Balken der zurückgekehrten Flugzeuge, und was passiert mit den Balken für alle Flugzeuge?
 
 </TryThis>
 

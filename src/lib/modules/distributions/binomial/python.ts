@@ -6,6 +6,14 @@ export interface Params {
 	k: number;
 	mode: Mode;
 	seed: number;
+	example?: 'freethrow';
+}
+
+export interface GaltonParams {
+	n: number;
+	p: number;
+	balls: number;
+	seed: number;
 }
 
 const PROB = {
@@ -44,6 +52,41 @@ plt.plot(ks, pmf, "o", color="black", markersize=4, label="theory")
 plt.axvline(dist.mean(), linestyle="--", color="grey")
 plt.xlabel("number of hits k")
 plt.ylabel("probability")
+plt.legend()
+plt.show()
+`;
+
+export const pythonGalton = ({ n, p, balls, seed }: GaltonParams) => `import numpy as np
+import matplotlib.pyplot as plt
+from scipy import stats
+
+rng = np.random.default_rng(seed=${seed})
+n = ${n}          # rows of pegs
+p = ${p}       # probability of bouncing right at a peg
+balls = ${balls}    # number of balls to drop
+
+# Each ball bounces right (True) or left (False) at every row.
+# Its bin is the number of right bounces, which is binomial(n, p).
+bounces = rng.random((balls, n)) < p
+bins = bounces.sum(axis=1)
+counts = np.bincount(bins, minlength=n + 1)
+
+dist = stats.binom(n, p)
+ks = np.arange(n + 1)
+expected = dist.pmf(ks) * balls
+
+print(f"Simulated: mean = {bins.mean():.3f}, sd = {bins.std(ddof=1):.3f}")
+print(f"Theory:    mean = {dist.mean():.3f}, sd = {dist.std():.3f}")
+
+# Normal approximation N(n p, n p (1 - p))
+x = np.linspace(-0.5, n + 0.5, 300)
+normal_curve = stats.norm(n * p, np.sqrt(n * p * (1 - p))).pdf(x) * balls
+
+plt.bar(ks, counts, alpha=0.6, label="simulated balls")
+plt.plot(ks, expected, "o", color="black", markersize=4, label="binomial(n, p) x balls")
+plt.plot(x, normal_curve, color="orange", label="normal approximation")
+plt.xlabel("bin = number of right bounces")
+plt.ylabel("balls")
 plt.legend()
 plt.show()
 `;

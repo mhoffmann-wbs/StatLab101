@@ -9,3 +9,4 @@ export * from './regression.ts';
 export * from './resampling.ts';
 export * from './multiple.ts';
 export * from './effectsize.ts';
+export * from './probability.ts';

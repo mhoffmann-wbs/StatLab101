@@ -2,11 +2,16 @@
 	import { currentLang } from '#lib/i18n/index.ts';
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 
-	let { example = $bindable() }: { example: 'shop' | 'cards' } = $props();
+	let { example = $bindable() }: { example: 'shop' | 'cards' | 'monty' } = $props();
 
 	const text = {
-		en: { label: 'Example', shop: 'Online shop', cards: 'Drawing two cards' },
-		de: { label: 'Beispiel', shop: 'Online-Shop', cards: 'Zwei Karten ziehen' }
+		en: { label: 'Example', shop: 'Online shop', cards: 'Drawing two cards', monty: 'Monty Hall' },
+		de: {
+			label: 'Beispiel',
+			shop: 'Online-Shop',
+			cards: 'Zwei Karten ziehen',
+			monty: 'Ziegenproblem'
+		}
 	};
 	const L = $derived(text[currentLang()]);
 </script>
@@ -17,7 +22,8 @@
 		label={L.label}
 		options={[
 			{ value: 'shop', label: L.shop },
-			{ value: 'cards', label: L.cards }
+			{ value: 'cards', label: L.cards },
+			{ value: 'monty', label: L.monty }
 		]}
 		bind:value={example}
 	/>

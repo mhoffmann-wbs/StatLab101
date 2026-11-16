@@ -12,7 +12,14 @@ export interface CardsParams {
 	seed: number;
 }
 
-export type Params = ShopParams | CardsParams;
+export interface MontyParams {
+	example: 'monty';
+	doors: number;
+	games: number;
+	seed: number;
+}
+
+export type Params = ShopParams | CardsParams | MontyParams;
 
 const shopPython = ({
 	mobileShare,
@@ -114,5 +121,49 @@ print(f"P(B | A)     exact {float(p_b_given_a):.4f}   simulated {second[first ==
 print(f"P(B | not A) exact {float(p_b_given_not_a):.4f}   simulated {second[first == 0].mean():.4f}")
 `;
 
+const montyPython = ({ doors, games, seed }: MontyParams) => `import numpy as np
+import matplotlib.pyplot as plt
+
+n_doors = ${doors}
+games = ${games}
+rng = np.random.default_rng(${seed})
+
+# Each game: the car is behind a random door, you pick a random door.
+car = rng.integers(0, n_doors, size=games)
+pick = rng.integers(0, n_doors, size=games)
+
+# The host knows where the car is and opens all doors except your pick and one other door.
+# If you picked the car, the other door is a random goat door; otherwise it is the car door.
+offset = rng.integers(1, n_doors, size=games)      # 1..n-1: a random door other than your pick
+other = np.where(pick == car, (pick + offset) % n_doors, car)
+
+stay_wins = pick == car
+switch_wins = other == car
+print(f"always stay:   {stay_wins.mean():.3f}   (exact 1/n     = {1 / n_doors:.3f})")
+print(f"always switch: {switch_wins.mean():.3f}   (exact (n-1)/n = {(n_doors - 1) / n_doors:.3f})")
+
+# Conditional probability: you picked door 0 and the host opened door 1.
+# Door 1 is open exactly when it is neither your pick nor the other closed door.
+cond = (pick == 0) & (other != 1)
+print(f"P(car behind the other door | picked 0, host opened 1) = {switch_wins[cond].mean():.3f}"
+      f"   from {cond.sum()} games")
+
+# Running win rate
+k = np.arange(1, games + 1)
+plt.plot(k, np.cumsum(stay_wins) / k, label="always stay")
+plt.plot(k, np.cumsum(switch_wins) / k, label="always switch")
+plt.axhline(1 / n_doors, color="gray", linestyle="--")
+plt.axhline((n_doors - 1) / n_doors, color="gray", linestyle="--")
+plt.xscale("log")
+plt.xlabel("games")
+plt.ylabel("share won")
+plt.legend()
+plt.show()
+`;
+
 export const python = (params: Params) =>
-	params.example === 'shop' ? shopPython(params) : cardsPython(params);
+	params.example === 'shop'
+		? shopPython(params)
+		: params.example === 'cards'
+			? cardsPython(params)
+			: montyPython(params);

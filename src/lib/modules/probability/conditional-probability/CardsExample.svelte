@@ -7,7 +7,7 @@
 	import ExampleSwitch from './ExampleSwitch.svelte';
 	import { python } from './python';
 
-	let { example = $bindable() }: { example: 'shop' | 'cards' } = $props();
+	let { example = $bindable() }: { example: 'shop' | 'cards' | 'monty' } = $props();
 
 	const PAIRS = 1000;
 	const ACES = 4;

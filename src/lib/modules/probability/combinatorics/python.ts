@@ -42,3 +42,28 @@ if total > limit:
     print(f"... and {total - limit:,} more")
 `;
 };
+
+export interface BirthdayPythonParams {
+	n: number;
+	seed: number;
+}
+
+export const pythonBirthday = ({ n, seed }: BirthdayPythonParams): string => `import math
+import numpy as np
+
+n, days = ${n}, 365            # people in the room, possible birthdays
+
+# Exact: order matters, no repeats  ->  365 * 364 * ... * (365 - n + 1) / 365^n
+p_no_match = math.perm(days, n) / days ** n
+print(f"P(shared birthday)     = {1 - p_no_match:.4f}")
+
+# Someone shares YOUR birthday: each of the other n - 1 people misses it with prob 364/365
+print(f"P(someone has YOURS)   = {1 - (1 - 1 / days) ** (n - 1):.4f}")
+print(f"pairs C(n, 2)          = {math.comb(n, 2)}")
+
+# Simulation: 1,000 random rooms
+rng = np.random.default_rng(${seed})
+rooms = rng.integers(0, days, size=(1000, n))
+shared = [len(set(room)) < n for room in rooms]
+print(f"simulated share        = {np.mean(shared):.4f}")
+`;
