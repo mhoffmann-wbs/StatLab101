@@ -150,7 +150,7 @@
 	const simVar = $derived(n >= 2 ? variance(counts) : undefined);
 
 	const p0 = $derived(dist.pmf(0));
-	const p5 = $derived(1 - dist.cdf(HIGH - 1));
+	const p5 = $derived(dist.sf(HIGH - 1));
 	const sim0 = $derived(counts.filter((c) => c === 0).length);
 	const sim5 = $derived(counts.filter((c) => c >= HIGH).length);
 

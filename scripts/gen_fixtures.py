@@ -68,13 +68,13 @@ fx["chi2Quantile"] = [
 ]
 
 fx["binomial"] = [
-    {"n": n, "p": p, "k": k, "pmf": f(stats.binom.pmf(k, n, p)), "cdf": f(stats.binom.cdf(k, n, p))}
+    {"n": n, "p": p, "k": k, "pmf": f(stats.binom.pmf(k, n, p)), "cdf": f(stats.binom.cdf(k, n, p)), "sf": f(stats.binom.sf(k, n, p))}
     for n, p in [(10, 0.5), (20, 0.1), (1000, 0.03), (5000, 0.5)]
     for k in sorted({0, 1, int(n * p) - 3, int(n * p), int(n * p) + 5, n - 1})
     if 0 <= k <= n
 ]
 fx["poisson"] = [
-    {"lambda": lam, "k": k, "pmf": f(stats.poisson.pmf(k, lam)), "cdf": f(stats.poisson.cdf(k, lam))}
+    {"lambda": lam, "k": k, "pmf": f(stats.poisson.pmf(k, lam)), "cdf": f(stats.poisson.cdf(k, lam)), "sf": f(stats.poisson.sf(k, lam))}
     for lam in [0.5, 4, 37.5]
     for k in [0, 1, 3, 10, 40, 80]
 ]

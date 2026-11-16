@@ -18,7 +18,7 @@
 	import { python, type Mode } from './python';
 	import ExampleSwitch from './ExampleSwitch.svelte';
 
-	let { example = $bindable() }: { example: 'freethrow' | 'galton' } = $props();
+	let { example = $bindable() }: { example: 'freethrow' | 'galton' | 'guess' } = $props();
 
 	const BATCH = 1000;
 	const MAX_SESSIONS = 20000;
@@ -168,7 +168,7 @@
 		mode === 'le' ? [0, kk] : mode === 'ge' ? [kk, n] : [kk, kk]
 	);
 	const probExact = $derived(
-		mode === 'le' ? dist.cdf(kk) : mode === 'ge' ? 1 - dist.cdf(kk - 1) : dist.pmf(kk)
+		mode === 'le' ? dist.cdf(kk) : mode === 'ge' ? dist.sf(kk - 1) : dist.pmf(kk)
 	);
 	const selCount = $derived(values.filter(inSel).length);
 	const probLabel = $derived(`P(X ${mode === 'le' ? '≤' : mode === 'ge' ? '≥' : '='} ${kk})`);

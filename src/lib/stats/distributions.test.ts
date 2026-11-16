@@ -39,14 +39,16 @@ describe('chi-square', () => {
 });
 
 describe('discrete', () => {
-	it.each(fx.binomial)('binomial n=$n p=$p at k=$k', ({ n, p, k, pmf, cdf }) => {
+	it.each(fx.binomial)('binomial n=$n p=$p at k=$k', ({ n, p, k, pmf, cdf, sf }) => {
 		const d = binomial(n, p);
 		expectClose(d.pmf(k), pmf, 1e-9, 1e-300);
 		expectClose(d.cdf(k), cdf, 1e-9, 1e-300);
+		expectClose(d.sf(k), sf, 1e-9, 1e-300);
 	});
-	it.each(fx.poisson)('poisson λ=$lambda at k=$k', ({ lambda, k, pmf, cdf }) => {
+	it.each(fx.poisson)('poisson λ=$lambda at k=$k', ({ lambda, k, pmf, cdf, sf }) => {
 		const d = poisson(lambda);
 		expectClose(d.pmf(k), pmf, 1e-9, 1e-300);
 		expectClose(d.cdf(k), cdf, 1e-9, 1e-300);
+		expectClose(d.sf(k), sf, 1e-9, 1e-300);
 	});
 });

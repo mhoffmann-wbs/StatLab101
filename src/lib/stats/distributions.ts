@@ -24,6 +24,8 @@ export interface Continuous {
 export interface Discrete {
 	pmf(k: number): number;
 	cdf(k: number): number;
+	/** P(X > k), computed directly so tiny upper tails keep their precision. */
+	sf(k: number): number;
 	mean: number;
 	sd: number;
 }
@@ -101,6 +103,12 @@ export function binomial(n: number, p: number): Discrete {
 			if (k >= n) return 1;
 			return betaInc(1 - p, n - k, k + 1);
 		},
+		sf: (k) => {
+			k = Math.floor(k);
+			if (k < 0) return 1;
+			if (k >= n) return 0;
+			return betaInc(p, k + 1, n - k);
+		},
 		mean: n * p,
 		sd: Math.sqrt(n * p * (1 - p))
 	};
@@ -115,6 +123,10 @@ export function poisson(lambda: number): Discrete {
 		cdf: (k) => {
 			k = Math.floor(k);
 			return k < 0 ? 0 : gammaQ(k + 1, lambda);
+		},
+		sf: (k) => {
+			k = Math.floor(k);
+			return k < 0 ? 1 : gammaP(k + 1, lambda);
 		},
 		mean: lambda,
 		sd: Math.sqrt(lambda)

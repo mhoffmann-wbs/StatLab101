@@ -211,7 +211,7 @@
 	const simVar = $derived(n >= 2 ? variance(counts) : undefined);
 
 	// Calculator
-	const probTheory = $derived(mode === 'eq' ? dist.pmf(k) : 1 - dist.cdf(k - 1));
+	const probTheory = $derived(mode === 'eq' ? dist.pmf(k) : dist.sf(k - 1));
 	const simHits = $derived(counts.filter((c) => (mode === 'eq' ? c === k : c >= k)).length);
 
 	const pct = (v: number, digits = 1) => `${fmt(lang, v * 100, digits)} %`;
