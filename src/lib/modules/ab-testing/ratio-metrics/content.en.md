@@ -10,7 +10,7 @@ coin flip and run the usual two-proportion test with n = number of sessions.
 
 That is wrong. Sessions of the same user belong together: some users click all the time, others never do, and some
 come back ten times while others come once. A user with many sessions and a high personal click rate pushes the
-whole group's rate up by herself. Your real sample size is closer to the number of **users** than the number of
+whole group's rate up on their own. Your real sample size is closer to the number of **users** than the number of
 sessions, so the naive standard error is too small and a test with no real difference "wins" far too often.
 
 The simulation below runs **A/A tests**. Every user has a personal click-through rate around 10 %, with a

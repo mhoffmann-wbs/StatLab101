@@ -648,8 +648,8 @@ export const terms: GlossaryTerm[] = [
 			en: 'Checking the results repeatedly during a test and stopping as soon as p falls below α. This inflates the false-positive rate far above the nominal α.',
 			de: 'Die Ergebnisse während eines Tests wiederholt anzuschauen und zu stoppen, sobald p unter α fällt. Das treibt die Rate falsch positiver Ergebnisse weit über das nominelle α.'
 		},
-		modules: ['ab-testing/peeking'],
-		see: ['p-value', 'multiple-testing', 'sample-size']
+		modules: ['ab-testing/peeking', 'ab-testing/sequential-testing'],
+		see: ['p-value', 'multiple-testing', 'sequential-test']
 	},
 	{
 		id: 'sample-ratio-mismatch',
@@ -660,6 +660,69 @@ export const terms: GlossaryTerm[] = [
 		},
 		modules: ['ab-testing/sample-ratio-mismatch'],
 		see: ['chi-square-test', 'randomization']
+	},
+	{
+		id: 'winners-curse',
+		term: { en: "Winner's curse (type M error)", de: 'Fluch des Gewinners (Typ-M-Fehler)' },
+		definition: {
+			en: 'In an underpowered test, the results that reach significance are the ones where chance pushed the estimate far out, so significant winners overstate the true effect on average – often by a factor of two or more at low power. A significant result with the wrong sign is a type S error.',
+			de: 'In einem Test mit wenig Power erreichen genau die Ergebnisse Signifikanz, bei denen der Zufall die Schätzung weit nach außen geschoben hat. Signifikante Gewinner überschätzen den wahren Effekt daher im Schnitt – bei geringer Power oft um das Doppelte oder mehr. Ein signifikantes Ergebnis mit falschem Vorzeichen ist ein Typ-S-Fehler.'
+		},
+		modules: ['ab-testing/winners-curse'],
+		see: ['power', 'regression-to-the-mean', 'effect-size']
+	},
+	{
+		id: 'sequential-test',
+		term: {
+			en: 'Sequential test (group-sequential design)',
+			de: 'Sequenzieller Test (gruppensequenzielles Design)'
+		},
+		definition: {
+			en: 'A test that is planned with several interim looks and a stricter boundary at each look (e.g. Pocock or O’Brien–Fleming), so the overall false-positive rate stays at α. A strong effect can stop the test early; the price is a slightly larger maximum sample size.',
+			de: 'Ein Test, der mit mehreren Zwischenauswertungen und einer strengeren Grenze bei jedem Blick geplant wird (z. B. Pocock oder O’Brien–Fleming), sodass die Gesamtrate falsch positiver Ergebnisse bei α bleibt. Ein starker Effekt kann den Test früh beenden; der Preis ist eine etwas größere maximale Stichprobe.'
+		},
+		modules: ['ab-testing/sequential-testing'],
+		see: ['peeking', 'type-i-error', 'sample-size']
+	},
+	{
+		id: 'cuped',
+		term: { en: 'CUPED (variance reduction)', de: 'CUPED (Varianzreduktion)' },
+		definition: {
+			en: 'Adjusting a metric with the same users’ pre-experiment data: y − θ·(x − x̄) with θ = cov(x, y)/var(x). The difference between the groups stays unbiased, but its variance shrinks by the factor 1 − ρ², so you need fewer users for the same power.',
+			de: 'Eine Metrik wird mit den Vorher-Daten derselben Nutzer bereinigt: y − θ·(x − x̄) mit θ = cov(x, y)/var(x). Der Unterschied zwischen den Gruppen bleibt unverzerrt, aber seine Varianz schrumpft um den Faktor 1 − ρ², sodass du für dieselbe Power weniger Nutzer brauchst.'
+		},
+		modules: ['ab-testing/cuped'],
+		see: ['variance', 'correlation', 'power']
+	},
+	{
+		id: 'delta-method',
+		term: { en: 'Delta method (ratio metrics)', de: 'Delta-Methode (Verhältnis-Metriken)' },
+		definition: {
+			en: 'A way to get the standard error of a ratio such as clicks per session when the randomised unit is the user. Treating sessions as independent makes the standard error too small and produces too many false winners; the delta method works with the per-user totals instead.',
+			de: 'Ein Weg zum Standardfehler eines Verhältnisses wie Klicks pro Sitzung, wenn die randomisierte Einheit der Nutzer ist. Behandelt man Sitzungen als unabhängig, wird der Standardfehler zu klein und es gibt zu viele falsche Gewinner; die Delta-Methode rechnet stattdessen mit den Summen pro Nutzer.'
+		},
+		modules: ['ab-testing/ratio-metrics'],
+		see: ['standard-error', 'randomization', 'z-test']
+	},
+	{
+		id: 'novelty-effect',
+		term: { en: 'Novelty effect', de: 'Neuheitseffekt' },
+		definition: {
+			en: 'A temporary boost after a change because returning users try out the new thing; it fades over days. Its opposite is change aversion. Both make the first days of a test unrepresentative – plot the effect by day and run whole weeks.',
+			de: 'Ein vorübergehender Schub nach einer Änderung, weil wiederkehrende Nutzer das Neue ausprobieren; er lässt über die Tage nach. Das Gegenstück ist Änderungsaversion. Beide machen die ersten Testtage wenig repräsentativ – zeichne den Effekt pro Tag und lass Tests ganze Wochen laufen.'
+		},
+		modules: ['ab-testing/novelty-effect'],
+		see: ['ab-test', 'simpsons-paradox']
+	},
+	{
+		id: 'multi-armed-bandit',
+		term: { en: 'Multi-armed bandit', de: 'Mehrarmiger Bandit' },
+		definition: {
+			en: 'An experiment that shifts traffic towards the variant that currently looks best instead of keeping a fixed split, for example with Thompson sampling. It loses fewer conversions while it runs, but learns less about the weaker variants and gives no clean effect estimate.',
+			de: 'Ein Experiment, das den Traffic zur Variante verschiebt, die gerade am besten aussieht, statt eine feste Aufteilung beizubehalten, zum Beispiel mit Thompson Sampling. Es verliert während der Laufzeit weniger Conversions, lernt aber weniger über die schwächeren Varianten und liefert keine saubere Effektschätzung.'
+		},
+		modules: ['ab-testing/bandits'],
+		see: ['ab-test', 'bayes-theorem', 'credible-interval']
 	},
 	// Models
 	{

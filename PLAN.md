@@ -181,15 +181,15 @@ Second tier (done 2026-11-16):
 
 ### Phase 12 – More experiments
 
-A/B testing (Ch5) first, in this order:
+A/B testing (Ch5) first, in this order (all done 2026-11-17):
 
-1. [ ] _Winner's curse_: many underpowered tests with a small true lift; the significant ones overestimate it
-2. [ ] _Sequential testing_: follow-up to Peeking; naive peeking vs fixed horizon vs O'Brien–Fleming / Pocock
+1. [x] _Winner's curse_: many underpowered tests with a small true lift; the significant ones overestimate it
+2. [x] _Sequential testing_: follow-up to Peeking; naive peeking vs fixed horizon vs O'Brien–Fleming / Pocock
        boundaries, false positive rate stays at α
-3. [ ] _CUPED / variance reduction_: pre-period covariate shrinks the CI; required n drops with ρ²
-4. [ ] _Multi-armed bandit vs A/B_: Thompson sampling shifts traffic; traffic share and cumulative regret
-5. [ ] _Novelty effect & day-of-week_: the lift fades over time; why tests run whole weeks
-6. [ ] _Ratio metrics & delta method_: clicks per session vs per user; naive t-test SE is wrong
+3. [x] _CUPED / variance reduction_: pre-period covariate shrinks the CI; required n drops with ρ²
+4. [x] _Multi-armed bandit vs A/B_: Thompson sampling shifts traffic; traffic share and cumulative regret
+5. [x] _Novelty effect & day-of-week_: the lift fades over time; why tests run whole weeks
+6. [x] _Ratio metrics & delta method_: clicks per session vs per user; naive t-test SE is wrong
 
 Then:
 

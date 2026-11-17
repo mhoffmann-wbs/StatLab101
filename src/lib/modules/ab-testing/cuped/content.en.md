@@ -20,7 +20,7 @@ the pooled trend. Switch the plot to the adjusted values to see the cloud flatte
 
 <TryThis>
 
-- With the default settings, press **New sample** several times. The CUPED interval is always narrower than the raw
+- With the default settings, press **New random run** several times. The CUPED interval is always narrower than the raw
   one, and the estimate usually lands closer to the true effect. How often does only CUPED reach significance?
 - Set **ρ = 0**. The adjustment now finds nothing to remove: θ is near 0 and the two intervals are almost identical.
   Then move ρ to **0.9** and watch the variance reduction and the number of users you need.

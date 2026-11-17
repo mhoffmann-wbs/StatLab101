@@ -22,7 +22,7 @@ flacher wird, und vergleiche dann die beiden Auswertungen.
 
 <TryThis>
 
-- Drücke bei den Standardwerten mehrmals auf **Neue Stichprobe**. Das CUPED-Intervall ist immer schmaler als das rohe,
+- Drücke bei den Standardwerten mehrmals auf **Neuer Zufallslauf**. Das CUPED-Intervall ist immer schmaler als das rohe,
   und die Schätzung liegt meist näher am wahren Effekt. Wie oft wird nur CUPED signifikant?
 - Stelle **ρ = 0** ein. Die Anpassung findet nichts mehr zum Abziehen: θ liegt nahe 0, und die beiden Intervalle sind
   fast gleich. Schiebe ρ dann auf **0,9** und beobachte die Varianzreduktion und die Zahl der nötigen Nutzer.
