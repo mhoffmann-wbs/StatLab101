@@ -14,7 +14,7 @@
 	import Button from '#lib/ui/Button.svelte';
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import { python } from './python';
-	import { ratioMetric } from './ratio';
+	import { ratioMetric } from '#lib/stats/experiments.ts';
 
 	const ALPHA = 0.05;
 	const CTR = 0.1;
