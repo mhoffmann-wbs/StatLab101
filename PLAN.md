@@ -179,6 +179,44 @@ Second tier (done 2026-11-16):
 - [x] _Logistic regression_ (Ch6): drag 0/1 points, fit the S-curve
 - [x] _Overfitting_ (Ch6): polynomial degree vs train/test error
 
+### Phase 12 – More experiments
+
+A/B testing (Ch5) first, in this order:
+
+1. [ ] _Winner's curse_: many underpowered tests with a small true lift; the significant ones overestimate it
+2. [ ] _Sequential testing_: follow-up to Peeking; naive peeking vs fixed horizon vs O'Brien–Fleming / Pocock
+       boundaries, false positive rate stays at α
+3. [ ] _CUPED / variance reduction_: pre-period covariate shrinks the CI; required n drops with ρ²
+4. [ ] _Multi-armed bandit vs A/B_: Thompson sampling shifts traffic; traffic share and cumulative regret
+5. [ ] _Novelty effect & day-of-week_: the lift fades over time; why tests run whole weeks
+6. [ ] _Ratio metrics & delta method_: clicks per session vs per user; naive t-test SE is wrong
+
+Then:
+
+- [ ] _t vs normal_ (Ch3): df slider, heavier tails, critical values 2.26 → 1.96; simulated (x̄−μ)/(s/√n)
+- [ ] _Maximum likelihood_ (Ch4): drag p or μ, likelihood / log-likelihood curve with each point's contribution
+- [ ] _z-scores & standardisation_ (Ch1): same score on two exams with different spread
+- [ ] _Transformations_ (Ch1): log of skewed data; shape, mean and median change
+- [ ] _Misleading charts_ (Ch1): truncated axis, 3D pie, dual axis – honest vs misleading toggle
+- [ ] _Tree diagrams & law of total probability_ (Ch2): draggable branch probabilities, leaves as areas; bridge to Bayes
+- [ ] _Random walk / gambler's ruin_ (Ch2): bankroll vs house edge, probability of ruin
+- [ ] _Geometric distribution_ (Ch3): tries until the first success; discrete twin of the exponential
+- [ ] _Beta distribution_ (Ch3): drag α and β; background for Bayesian A/B
+- [ ] _Log-normal_ (Ch3): products of random factors, multiplicative CLT
+- [ ] _Paired vs unpaired_ (Ch4): before/after data with connecting lines; same data, different verdict
+- [ ] _Standard deviation vs standard error_ (Ch4): SD stays flat, SE shrinks with n
+- [ ] _Confidence vs prediction interval_ (Ch4): why the prediction interval never shrinks to zero
+- [ ] _Rank tests (Mann–Whitney)_ (Ch4): one dragged outlier flips the t-test, not the rank test
+
+Relationships & models (Ch6) – **unlikely to be implemented anytime soon**:
+
+- [ ] _Correlation ≠ causation / confounding_: small DAG, confounder strength slider, control for it
+- [ ] _Leverage & influential points_: drag one point far along x, Cook's distance
+- [ ] _Interaction effects_: non-parallel slopes for two groups
+- [ ] _Cross-validation_: k-fold split animation, choosing the polynomial degree
+- [ ] _Regularisation (ridge/lasso)_: λ slider, coefficient paths, lasso zeros
+- [ ] _k-means clustering_: drag centroids, step through assign/update
+
 ## Additional examples (backlog)
 
 Every module ships with one example first. More examples are added later as a switch inside the same module.

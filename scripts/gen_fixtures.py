@@ -10,7 +10,7 @@ from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
-from scipy import stats
+from scipy import integrate, stats
 
 OUT = Path(__file__).resolve().parent.parent / "src/lib/stats/__fixtures__/scipy.json"
 ALTERNATIVES = ["two-sided", "greater", "less"]
@@ -300,6 +300,54 @@ for n, d in [(1, 365), (2, 365), (10, 365), (23, 365), (50, 365), (70, 365), (36
     no_match = Fraction(math.perm(d, n), d ** n) if n <= d else Fraction(0)
     you = 1 - Fraction(d - 1, d) ** (n - 1) if n >= 2 else Fraction(0)
     fx["birthday"].append({"n": n, "days": d, "p": f(float(1 - no_match)), "pYou": f(float(you))})
+
+# Significance filter (type M / S), by numerical integration over est ~ N(effect, se²).
+fx["significanceFilter"] = []
+for effect, se, alpha in [(0.5, 1.0, 0.05), (2.8, 1.0, 0.05), (-0.004, 0.003, 0.05), (1.0, 0.5, 0.01), (0.1, 1.0, 0.05)]:
+    c = stats.norm.ppf(1 - alpha / 2) * se
+    dist = stats.norm(abs(effect), se)
+    up, lo = dist.sf(c), dist.cdf(-c)
+    abs_sig = (integrate.quad(lambda x: x * dist.pdf(x), c, np.inf, epsabs=1e-14, epsrel=1e-12)[0]
+               - integrate.quad(lambda x: x * dist.pdf(x), -np.inf, -c, epsabs=1e-14, epsrel=1e-12)[0])
+    fx["significanceFilter"].append({"effect": effect, "se": se, "alpha": alpha, "power": f(up + lo),
+                                     "typeS": f(lo / (up + lo)), "meanSignificant": f(abs_sig / (up + lo)),
+                                     "exaggeration": f(abs_sig / (up + lo) / abs(effect))})
+
+# Group-sequential crossing probabilities via the multivariate normal cdf of (Z_1 … Z_K):
+# corr(Z_i, Z_j) = sqrt(t_i / t_j), E[Z_k] = drift·sqrt(t_k).
+fx["boundaryCrossing"] = []
+for bounds, drift in [([2.178, 2.178], 0.0), ([2.413] * 5, 0.0), ([4.562, 3.226, 2.634, 2.281, 2.040], 0.0),
+                      ([2.413] * 5, 2.8), ([3.0, 2.5, 2.0], 1.5)]:
+    K = len(bounds)
+    t = np.arange(1, K + 1) / K
+    cross = []
+    prev_no_cross = 1.0
+    for k in range(1, K + 1):
+        cov = np.sqrt(np.minimum.outer(t[:k], t[:k]) / np.maximum.outer(t[:k], t[:k]))
+        b = np.array(bounds[:k])
+        mvn = stats.multivariate_normal(mean=drift * np.sqrt(t[:k]), cov=cov, maxpts=2_000_000 * k,
+                                        abseps=1e-9, releps=1e-9)
+        no_cross = mvn.cdf(b, lower_limit=-b)
+        cross.append(prev_no_cross - no_cross)
+        prev_no_cross = no_cross
+    fx["boundaryCrossing"].append({"bounds": bounds, "drift": drift, "byLook": [f(c) for c in cross],
+                                   "total": f(1 - prev_no_cross)})
+
+# CUPED and delta-method ratio metric on fixed random data.
+rng_fx = np.random.default_rng(7)
+pre = rng_fx.gamma(2.0, 10.0, size=60)
+post = 5 + 0.8 * pre + rng_fx.normal(0, 6, size=60)
+theta = np.cov(pre, post, ddof=1)[0, 1] / np.var(pre, ddof=1)
+fx["cuped"] = {"x": [float(v) for v in pre], "y": [float(v) for v in post], "theta": f(theta),
+               "adjusted": [f(v) for v in post - theta * (pre - pre.mean())],
+               "varianceReduction": f(np.corrcoef(pre, post)[0, 1] ** 2)}
+sessions = rng_fx.poisson(3.0, size=80) + 1
+clicks = rng_fx.binomial(sessions * 4, 0.1)
+r = clicks.sum() / sessions.sum()
+n_u, mx = len(sessions), sessions.mean()
+var_r = (np.var(clicks, ddof=1) - 2 * r * np.cov(sessions, clicks, ddof=1)[0, 1] + r * r * np.var(sessions, ddof=1)) / (n_u * mx * mx)
+fx["ratioMetric"] = {"numerator": [int(v) for v in clicks], "denominator": [int(v) for v in sessions],
+                     "ratio": f(r), "se": f(np.sqrt(var_r))}
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(fx, indent=1))
