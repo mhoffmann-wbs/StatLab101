@@ -11,6 +11,7 @@ import {
 	quantile,
 	scottBandwidth,
 	sd,
+	skewness,
 	variance
 } from './descriptive.ts';
 import {
@@ -178,5 +179,11 @@ describe('prediction intervals', () => {
 		expectClose(r.fit, fit, 1e-10);
 		r.ci.forEach((v, i) => expectClose(v, ci[i], 1e-10));
 		r.pi.forEach((v, i) => expectClose(v, pi[i], 1e-10));
+	});
+});
+
+describe('skewness', () => {
+	it.each(fx.skewness)('matches scipy.stats.skew (n=$values.length)', ({ values, skew }) => {
+		expectClose(skewness(values), skew, 1e-10);
 	});
 });

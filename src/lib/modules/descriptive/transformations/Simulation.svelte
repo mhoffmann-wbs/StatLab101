@@ -2,7 +2,7 @@
 	import { max, min, scaleLinear, ticks } from 'd3';
 	import { currentLang, fmt, t } from '#lib/i18n/index.ts';
 	import { randomSeed } from '#lib/stats/rng.ts';
-	import { boxStats, mean, median, sd } from '#lib/stats/descriptive.ts';
+	import { boxStats, mean, median, sd, skewness } from '#lib/stats/descriptive.ts';
 	import Chart from '#lib/viz/Chart.svelte';
 	import AxisX from '#lib/viz/AxisX.svelte';
 	import AxisY from '#lib/viz/AxisY.svelte';
@@ -15,7 +15,7 @@
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import { python } from './python';
-	import { N, apply, inverse, makeData, skewness, type Transform } from './data.ts';
+	import { N, apply, inverse, makeData, type Transform } from './data.ts';
 
 	const text = {
 		en: {
@@ -116,7 +116,7 @@
 	const avg = $derived(mean(values));
 	const med = $derived(median(values));
 	const box = $derived(boxStats(values));
-	const skew = $derived(skewness(values, avg, sd(values, 0)));
+	const skew = $derived(skewness(values));
 	const geo = $derived(10 ** mean(raw.map(Math.log10)));
 
 	const domain = $derived.by((): [number, number] => {

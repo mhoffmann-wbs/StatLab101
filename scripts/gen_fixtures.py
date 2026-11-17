@@ -349,6 +349,8 @@ var_r = (np.var(clicks, ddof=1) - 2 * r * np.cov(sessions, clicks, ddof=1)[0, 1]
 fx["ratioMetric"] = {"numerator": [int(v) for v in clicks], "denominator": [int(v) for v in sessions],
                      "ratio": f(r), "se": f(np.sqrt(var_r))}
 
+fx["skewness"] = [{"values": [float(v) for v in xs], "skew": f(stats.skew(xs))} for xs in samples[:3]]
+
 # Geometric (trials up to the first success) and log-normal.
 fx["geometric"] = [
     {"p": pp, "k": k, "pmf": f(stats.geom.pmf(k, pp)), "cdf": f(stats.geom.cdf(k, pp)), "sf": f(stats.geom.sf(k, pp)),

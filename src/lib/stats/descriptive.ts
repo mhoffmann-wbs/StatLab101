@@ -121,6 +121,16 @@ export function normalQQ(xs: ArrayLike<number>): NormalQQ {
 	return { points, slope, intercept: quantile(s, 0.25) - slope * z1 };
 }
 
+/** Skewness as the mean of the cubed z-scores, with the population sd (as scipy.stats.skew). */
+export function skewness(xs: ArrayLike<number>): number {
+	const n = xs.length;
+	const m = mean(xs);
+	const s = sd(xs, 0);
+	let sum = 0;
+	for (let i = 0; i < n; i++) sum += ((xs[i] - m) / s) ** 3;
+	return sum / n;
+}
+
 /** Sample covariance (n − 1 in the denominator). */
 export function covariance(xs: ArrayLike<number>, ys: ArrayLike<number>): number {
 	const n = xs.length;

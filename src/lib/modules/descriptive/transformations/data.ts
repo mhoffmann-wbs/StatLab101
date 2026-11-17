@@ -23,8 +23,3 @@ export const inverse: Record<Transform, (y: number) => number> = {
 	sqrt: (y) => y * y,
 	log10: (y) => 10 ** y
 };
-
-/** Skewness as the mean of the cubed z-scores (population sd, like scipy.stats.skew). */
-export function skewness(xs: number[], mean: number, sdPop: number): number {
-	return xs.reduce((s, x) => s + ((x - mean) / sdPop) ** 3, 0) / xs.length;
-}
