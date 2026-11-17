@@ -13,6 +13,7 @@ export default {
 	related: [
 		'ab-testing/bayesian-ab',
 		'ab-testing/conversion-simulator',
-		'ab-testing/multiple-variants'
+		'ab-testing/multiple-variants',
+		'ab-testing/winners-curse'
 	]
 } satisfies ModuleMetaInput;
