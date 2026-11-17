@@ -191,22 +191,22 @@ A/B testing (Ch5) first, in this order (all done 2026-11-17):
 5. [x] _Novelty effect & day-of-week_: the lift fades over time; why tests run whole weeks
 6. [x] _Ratio metrics & delta method_: clicks per session vs per user; naive t-test SE is wrong
 
-Then:
+Then (all done 2026-11-17):
 
 - [x] _t vs normal_ (Ch3): df slider, heavier tails, critical values 2.26 → 1.96; simulated (x̄−μ)/(s/√n)
 - [x] _Maximum likelihood_ (Ch4): drag p or μ, likelihood / log-likelihood curve with each point's contribution
-- [ ] _z-scores & standardisation_ (Ch1): same score on two exams with different spread
-- [ ] _Transformations_ (Ch1): log of skewed data; shape, mean and median change
-- [ ] _Misleading charts_ (Ch1): truncated axis, 3D pie, dual axis – honest vs misleading toggle
-- [ ] _Tree diagrams & law of total probability_ (Ch2): draggable branch probabilities, leaves as areas; bridge to Bayes
-- [ ] _Random walk / gambler's ruin_ (Ch2): bankroll vs house edge, probability of ruin
+- [x] _z-scores & standardisation_ (Ch1): same score on two exams with different spread
+- [x] _Transformations_ (Ch1): log of skewed data; shape, mean and median change
+- [x] _Misleading charts_ (Ch1): truncated axis, 3D pie, dual axis – honest vs misleading toggle
+- [x] _Tree diagrams & law of total probability_ (Ch2): draggable branch probabilities, leaves as areas; bridge to Bayes
+- [x] _Random walk / gambler's ruin_ (Ch2): bankroll vs house edge, probability of ruin
 - [x] _Geometric distribution_ (Ch3): tries until the first success; discrete twin of the exponential
 - [x] _Beta distribution_ (Ch3): drag α and β; background for Bayesian A/B
 - [x] _Log-normal_ (Ch3): products of random factors, multiplicative CLT
 - [x] _Paired vs unpaired_ (Ch4): before/after data with connecting lines; same data, different verdict
 - [x] _Standard deviation vs standard error_ (Ch4): SD stays flat, SE shrinks with n
-- [ ] _Confidence vs prediction interval_ (Ch4): why the prediction interval never shrinks to zero
-- [ ] _Rank tests (Mann–Whitney)_ (Ch4): one dragged outlier flips the t-test, not the rank test
+- [x] _Confidence vs prediction interval_ (Ch4): why the prediction interval never shrinks to zero
+- [x] _Rank tests (Mann–Whitney)_ (Ch4): one dragged outlier flips the t-test, not the rank test
 
 Relationships & models (Ch6) – **unlikely to be implemented anytime soon**:
 

@@ -157,6 +157,16 @@ export const terms: GlossaryTerm[] = [
 		modules: ['models/covariance-vs-correlation'],
 		see: ['correlation']
 	},
+	{
+		id: 'log-transformation',
+		term: { en: 'Log transformation', de: 'Log-Transformation' },
+		definition: {
+			en: 'Replacing each value x by log(x). It compresses large values and spreads small ones, so right-skewed positive data often become roughly symmetric, and multiplicative effects become additive. Results are read back as ratios or as the geometric mean.',
+			de: 'Jeder Wert x wird durch log(x) ersetzt. Das staucht große Werte und streckt kleine, sodass rechtsschiefe positive Daten oft ungefähr symmetrisch werden und multiplikative Effekte additiv. Ergebnisse liest man als Verhältnisse oder als geometrisches Mittel zurück.'
+		},
+		modules: ['descriptive/transformations', 'distributions/log-normal'],
+		see: ['log-normal-distribution', 'median', 'outlier']
+	},
 	// Probability
 	{
 		id: 'probability',
@@ -237,6 +247,26 @@ export const terms: GlossaryTerm[] = [
 		},
 		modules: ['probability/bayes'],
 		see: ['bayes-theorem', 'sensitivity', 'specificity']
+	},
+	{
+		id: 'law-of-total-probability',
+		term: { en: 'Law of total probability', de: 'Satz von der totalen Wahrscheinlichkeit' },
+		definition: {
+			en: 'If the groups A₁, …, Aₖ split all cases, then P(B) = Σ P(Aᵢ)·P(B | Aᵢ): the overall probability is a weighted average of the group-wise probabilities. In a tree diagram you multiply along each path and add the paths that end in B.',
+			de: 'Teilen die Gruppen A₁, …, Aₖ alle Fälle auf, gilt P(B) = Σ P(Aᵢ)·P(B | Aᵢ): Die Gesamtwahrscheinlichkeit ist ein gewichteter Mittelwert der Wahrscheinlichkeiten in den Gruppen. Im Baumdiagramm multiplizierst du entlang jedes Pfads und addierst die Pfade, die in B enden.'
+		},
+		modules: ['probability/tree-diagrams', 'probability/bayes'],
+		see: ['conditional-probability', 'bayes-theorem', 'simpsons-paradox']
+	},
+	{
+		id: 'random-walk',
+		term: { en: "Random walk (gambler's ruin)", de: 'Irrfahrt (Ruin des Spielers)' },
+		definition: {
+			en: 'A path that moves one step up with probability p and one step down otherwise. Played until it hits 0 or a target, even a fair game (p = ½) reaches the target only with probability start/target, and a small disadvantage makes far targets almost unreachable.',
+			de: 'Ein Pfad, der mit Wahrscheinlichkeit p einen Schritt nach oben und sonst einen nach unten geht. Spielt man, bis er 0 oder ein Ziel erreicht, erreicht selbst ein faires Spiel (p = ½) das Ziel nur mit Wahrscheinlichkeit Start/Ziel, und ein kleiner Nachteil macht ferne Ziele fast unerreichbar.'
+		},
+		modules: ['probability/random-walk'],
+		see: ['expected-value', 'law-of-large-numbers', 'probability']
 	},
 	// Distributions
 	{
@@ -326,7 +356,7 @@ export const terms: GlossaryTerm[] = [
 			en: 'The number of standard deviations a value lies above (positive) or below (negative) the mean: z = (x − μ) / σ. It makes values from different scales comparable.',
 			de: 'Die Anzahl der Standardabweichungen, die ein Wert über (positiv) oder unter (negativ) dem Mittelwert liegt: z = (x − μ) / σ. Er macht Werte unterschiedlicher Skalen vergleichbar.'
 		},
-		modules: ['distributions/normal'],
+		modules: ['descriptive/z-scores', 'distributions/normal'],
 		see: ['normal-distribution', 'standard-deviation', 'z-test']
 	},
 	{
@@ -583,6 +613,26 @@ export const terms: GlossaryTerm[] = [
 		},
 		modules: ['inference/paired-test'],
 		see: ['t-test', 'welch-t-test', 'cuped']
+	},
+	{
+		id: 'prediction-interval',
+		term: { en: 'Prediction interval', de: 'Prognoseintervall' },
+		definition: {
+			en: 'A range that contains a single new observation with a given probability, e.g. 95 %. Unlike a confidence interval for the mean, it does not shrink to zero with more data, because individual values keep scattering: for a mean it is x̄ ± t·s·√(1 + 1/n).',
+			de: 'Ein Bereich, der eine einzelne neue Beobachtung mit einer gegebenen Wahrscheinlichkeit enthält, z. B. 95 %. Anders als ein Konfidenzintervall für den Mittelwert schrumpft es mit mehr Daten nicht auf null, weil einzelne Werte weiter streuen: Für einen Mittelwert ist es x̄ ± t·s·√(1 + 1/n).'
+		},
+		modules: ['inference/prediction-interval'],
+		see: ['confidence-interval', 'standard-error', 'regression']
+	},
+	{
+		id: 'mann-whitney-test',
+		term: { en: 'Mann–Whitney U test', de: 'Mann-Whitney-U-Test' },
+		definition: {
+			en: 'A rank test for two groups (also called Wilcoxon rank-sum test): the values are replaced by their ranks, and U counts how often a value from B beats one from A. It is robust to outliers and works for ordinal data; U/(n_A·n_B) estimates P(B > A).',
+			de: 'Ein Rangtest für zwei Gruppen (auch Wilcoxon-Rangsummentest): Die Werte werden durch ihre Ränge ersetzt, und U zählt, wie oft ein Wert aus B einen aus A schlägt. Er ist robust gegen Ausreißer und eignet sich für ordinale Daten; U/(n_A·n_B) schätzt P(B > A).'
+		},
+		modules: ['inference/rank-test'],
+		see: ['t-test', 'outlier', 'permutation-test']
 	},
 	// A/B testing
 	{
