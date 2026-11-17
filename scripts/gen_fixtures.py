@@ -349,6 +349,78 @@ var_r = (np.var(clicks, ddof=1) - 2 * r * np.cov(sessions, clicks, ddof=1)[0, 1]
 fx["ratioMetric"] = {"numerator": [int(v) for v in clicks], "denominator": [int(v) for v in sessions],
                      "ratio": f(r), "se": f(np.sqrt(var_r))}
 
+# Geometric (trials up to the first success) and log-normal.
+fx["geometric"] = [
+    {"p": pp, "k": k, "pmf": f(stats.geom.pmf(k, pp)), "cdf": f(stats.geom.cdf(k, pp)), "sf": f(stats.geom.sf(k, pp)),
+     "mean": f(stats.geom.mean(pp)), "sd": f(stats.geom.std(pp))}
+    for pp in [0.5, 1 / 6, 0.02] for k in [0, 1, 2, 5, 40, 400]
+]
+fx["logNormal"] = [
+    {"mu": mu, "sigma": sg, "x": x, "pdf": f(stats.lognorm.pdf(x, sg, scale=np.exp(mu))),
+     "cdf": f(stats.lognorm.cdf(x, sg, scale=np.exp(mu))), "sf": f(stats.lognorm.sf(x, sg, scale=np.exp(mu))),
+     "mean": f(stats.lognorm.mean(sg, scale=np.exp(mu))), "sd": f(stats.lognorm.std(sg, scale=np.exp(mu)))}
+    for mu, sg in [(0.0, 1.0), (3.5, 0.6)] for x in [0.05, 1.0, 2.5, 33.0, 200.0]
+]
+fx["logNormalQuantile"] = [{"mu": 3.5, "sigma": 0.6, "p": q, "x": f(stats.lognorm.ppf(q, 0.6, scale=np.exp(3.5)))}
+                           for q in [0.001, 0.25, 0.5, 0.9, 0.999]]
+
+# Log-likelihoods via scipy's logpdf / logpmf.
+ll_x = [float(v) for v in samples[1][:15]]
+fx["logLikelihood"] = {
+    "x": ll_x,
+    "normal": [{"mu": mu, "sigma": sg, "ll": f(stats.norm.logpdf(ll_x, mu, sg).sum())} for mu, sg in [(50, 10), (45, 3)]],
+    "bernoulli": [{"k": k, "n": n, "p": pp, "ll": f(stats.binom.logpmf(k, n, pp) - math.log(math.comb(n, k)))}
+                  for k, n, pp in [(7, 20, 0.3), (0, 10, 0.2), (10, 10, 0.9)]],
+    "exponential": [{"rate": r, "ll": f(stats.expon.logpdf(np.abs(ll_x), scale=1 / r).sum())} for r in [0.02, 0.5]],
+}
+
+# Paired t-test and Mann–Whitney U (B vs A).
+rng_p = np.random.default_rng(11)
+before = rng_p.normal(70, 12, size=14)
+after = before + rng_p.normal(2, 4, size=14)
+fx["pairedT"] = []
+for alt in ALTERNATIVES:
+    res = stats.ttest_rel(after, before, alternative=alt)
+    fx["pairedT"].append({"before": [float(v) for v in before], "after": [float(v) for v in after], "alternative": alt,
+                          "t": f(res.statistic), "pValue": f(res.pvalue), "df": int(res.df)})
+fx["mannWhitney"] = []
+for a, b in [(rng_p.normal(0, 1, 12), rng_p.normal(0.8, 1, 15)),
+             ([1, 2, 2, 3, 3, 3, 4, 7], [2, 3, 4, 4, 5, 5, 6, 9, 9]),
+             (rng_p.exponential(1, 30), rng_p.exponential(1, 25) + 5)]:
+    a = [float(v) for v in a]; b = [float(v) for v in b]
+    for alt in ALTERNATIVES:
+        res = stats.mannwhitneyu(b, a, alternative=alt, method="asymptotic", use_continuity=True)
+        fx["mannWhitney"].append({"a": a, "b": b, "alternative": alt, "u": f(res.statistic), "pValue": f(res.pvalue)})
+
+# Prediction interval for a new observation, and regression bands (statsmodels).
+import statsmodels.api as sm
+xs_pi = samples[1]
+m, s_, n_ = np.mean(xs_pi), np.std(xs_pi, ddof=1), len(xs_pi)
+tq = stats.t.ppf(0.975, n_ - 1)
+fx["predictionInterval"] = {"values": [float(v) for v in xs_pi],
+                            "pi": [f(m - tq * s_ * np.sqrt(1 + 1 / n_)), f(m + tq * s_ * np.sqrt(1 + 1 / n_))]}
+rx = np.arange(1.0, 21.0)
+ry = 3 + 0.7 * rx + rng_p.normal(0, 2, size=20)
+ols = sm.OLS(ry, sm.add_constant(rx)).fit()
+fx["regressionBand"] = []
+for x0 in [0.0, 10.5, 30.0]:
+    fr = ols.get_prediction(np.array([[1.0, x0]])).summary_frame(alpha=0.05).iloc[0]
+    fx["regressionBand"].append({"x": [float(v) for v in rx], "y": [float(v) for v in ry], "x0": x0, "fit": f(fr["mean"]),
+                                 "ci": [f(fr["mean_ci_lower"]), f(fr["mean_ci_upper"])],
+                                 "pi": [f(fr["obs_ci_lower"]), f(fr["obs_ci_upper"])]})
+
+# Gambler's ruin by solving the linear system of first-step equations (independent of the closed form).
+fx["gamblersRuin"] = []
+for start, target, pp in [(5, 10, 0.5), (10, 20, 18 / 37), (3, 30, 0.6), (50, 100, 0.49), (1, 2, 0.3)]:
+    N = target
+    A = np.zeros((N + 1, N + 1)); bw = np.zeros(N + 1); bd = np.zeros(N + 1)
+    A[0, 0] = A[N, N] = 1; bw[N] = 1
+    for i in range(1, N):
+        A[i, i] = 1; A[i, i + 1] = -pp; A[i, i - 1] = -(1 - pp); bd[i] = 1
+    win = np.linalg.solve(A, bw)[start]
+    dur = np.linalg.solve(A, bd)[start]
+    fx["gamblersRuin"].append({"start": start, "target": target, "p": pp, "win": f(win), "rounds": f(dur)})
+
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(fx, indent=1))
 print(f"wrote {OUT.relative_to(Path.cwd()) if OUT.is_relative_to(Path.cwd()) else OUT}: "

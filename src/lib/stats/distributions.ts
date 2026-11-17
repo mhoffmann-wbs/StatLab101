@@ -145,6 +145,38 @@ export function exponential(rate: number): Continuous {
 	};
 }
 
+/** Geometric: number of trials up to and including the first success (k = 1, 2, …), as in scipy.stats.geom. */
+export function geometric(p: number): Discrete {
+	const logQ = Math.log1p(-p);
+	return {
+		pmf: (k) => (k < 1 || !Number.isInteger(k) ? 0 : p * Math.exp((k - 1) * logQ)),
+		cdf: (k) => {
+			k = Math.floor(k);
+			return k < 1 ? 0 : -Math.expm1(k * logQ);
+		},
+		sf: (k) => {
+			k = Math.floor(k);
+			return k < 1 ? 1 : Math.exp(k * logQ);
+		},
+		mean: 1 / p,
+		sd: Math.sqrt(1 - p) / p
+	};
+}
+
+/** Log-normal: X = e^Y with Y ~ N(mu, sigma²); mu and sigma are on the log scale. */
+export function logNormal(mu: number, sigma: number): Continuous {
+	const z = (x: number) => (Math.log(x) - mu) / sigma;
+	const m = Math.exp(mu + (sigma * sigma) / 2);
+	return {
+		pdf: (x) => (x <= 0 ? 0 : Math.exp(-0.5 * z(x) ** 2) / (x * sigma * Math.sqrt(2 * Math.PI))),
+		cdf: (x) => (x <= 0 ? 0 : normalCdfStd(z(x))),
+		sf: (x) => (x <= 0 ? 1 : normalSfStd(z(x))),
+		quantile: (p) => (p <= 0 ? 0 : p >= 1 ? Infinity : Math.exp(mu + sigma * normalQuantileStd(p))),
+		mean: m,
+		sd: m * Math.sqrt(Math.expm1(sigma * sigma))
+	};
+}
+
 /** Beta(a, b) on [0, 1], e.g. the posterior of a conversion rate. */
 export function beta(a: number, b: number): Continuous {
 	const lnB = lgamma(a) + lgamma(b) - lgamma(a + b);
@@ -163,6 +195,27 @@ export function beta(a: number, b: number): Continuous {
 		mean: m,
 		sd: Math.sqrt((m * (1 - m)) / (a + b + 1))
 	};
+}
+
+/** Log-likelihood of an i.i.d. normal sample: Σ log φ((xᵢ − μ)/σ)/σ. */
+export function normalLogLikelihood(xs: ArrayLike<number>, mu: number, sigma: number): number {
+	let ss = 0;
+	for (let i = 0; i < xs.length; i++) ss += (xs[i] - mu) ** 2;
+	return -xs.length * Math.log(sigma * Math.sqrt(2 * Math.PI)) - ss / (2 * sigma * sigma);
+}
+
+/** Log-likelihood of k successes in n Bernoulli trials (without the constant log C(n, k)). */
+export function bernoulliLogLikelihood(k: number, n: number, p: number): number {
+	const yes = k === 0 ? 0 : k * Math.log(p);
+	const no = k === n ? 0 : (n - k) * Math.log1p(-p);
+	return yes + no;
+}
+
+/** Log-likelihood of i.i.d. exponential waiting times with the given rate. */
+export function exponentialLogLikelihood(xs: ArrayLike<number>, rate: number): number {
+	let s = 0;
+	for (let i = 0; i < xs.length; i++) s += xs[i];
+	return xs.length * Math.log(rate) - rate * s;
 }
 
 export interface DiscreteMoments {

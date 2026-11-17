@@ -151,6 +151,80 @@ export function oneSampleTTest(
 	return tResult(s.mean - mu0, s.sd / Math.sqrt(s.n), s.n - 1, alternative, confidence);
 }
 
+/** Paired t-test on after − before: a one-sample t-test of the differences against 0. */
+export function pairedTTest(
+	before: ArrayLike<number>,
+	after: ArrayLike<number>,
+	options: { alternative?: Alternative; confidence?: number } = {}
+): TTestResult {
+	const d = Array.from(after, (v, i) => v - before[i]);
+	return oneSampleTTest(summarize(d), 0, options);
+}
+
+/** Ranks 1…n with ties sharing their average rank. */
+export function ranks(xs: ArrayLike<number>): number[] {
+	const order = Array.from(xs, (_, i) => i).sort((i, j) => xs[i] - xs[j]);
+	const r = new Array<number>(xs.length);
+	for (let i = 0; i < order.length;) {
+		let j = i;
+		while (j + 1 < order.length && xs[order[j + 1]] === xs[order[i]]) j++;
+		for (let k = i; k <= j; k++) r[order[k]] = (i + j) / 2 + 1;
+		i = j + 1;
+	}
+	return r;
+}
+
+export interface MannWhitneyResult {
+	/** U of group B: the number of (a, b) pairs with b > a, ties counting ½. */
+	u: number;
+	/** u / (nA·nB): estimated P(B > A) + ½·P(B = A). */
+	probabilityOfSuperiority: number;
+	z: number;
+	pValue: number;
+}
+
+/**
+ * Mann–Whitney U test (Wilcoxon rank-sum) for B vs A, normal approximation with tie and
+ * continuity correction – scipy.stats.mannwhitneyu(b, a, method='asymptotic').
+ */
+export function mannWhitneyU(
+	a: ArrayLike<number>,
+	b: ArrayLike<number>,
+	alternative: Alternative = 'two-sided'
+): MannWhitneyResult {
+	const nA = a.length;
+	const nB = b.length;
+	const n = nA + nB;
+	const r = ranks([...Array.from(b), ...Array.from(a)]);
+	let rankSumB = 0;
+	for (let i = 0; i < nB; i++) rankSumB += r[i];
+	const u = rankSumB - (nB * (nB + 1)) / 2;
+	const mu = (nA * nB) / 2;
+	const counts = new Map<number, number>();
+	for (const v of r) counts.set(v, (counts.get(v) ?? 0) + 1);
+	let tie = 0;
+	for (const t of counts.values()) tie += t * t * t - t;
+	const sd = Math.sqrt(((nA * nB) / 12) * (n + 1 - tie / (n * (n - 1))));
+	const z =
+		alternative === 'greater'
+			? (u - mu - 0.5) / sd
+			: alternative === 'less'
+				? (u - mu + 0.5) / sd
+				: (Math.abs(u - mu) - 0.5) / sd;
+	const p =
+		alternative === 'two-sided'
+			? Math.min(1, 2 * STD_NORMAL.sf(z))
+			: alternative === 'greater'
+				? STD_NORMAL.sf(z)
+				: STD_NORMAL.cdf(z);
+	return {
+		u,
+		probabilityOfSuperiority: u / (nA * nB),
+		z: sd > 0 ? z : 0,
+		pValue: sd > 0 ? p : 1
+	};
+}
+
 export interface ChiSquareResult {
 	statistic: number;
 	df: number;

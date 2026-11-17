@@ -16,12 +16,15 @@ import {
 import {
 	chiSquareTest,
 	oneSampleTTest,
+	mannWhitneyU,
+	pairedTTest,
+	ranks,
 	summarize,
 	twoProportionZTest,
 	twoSampleTTest,
 	type Alternative
 } from './tests.ts';
-import { meanCI, proportionWilson } from './intervals.ts';
+import { meanCI, predictionInterval, proportionWilson, regressionBand } from './intervals.ts';
 import { expectClose, fx } from './testing.ts';
 
 describe('descriptive', () => {
@@ -141,5 +144,39 @@ describe('covariance and correlation', () => {
 		const y = [2, 1, 5, 6, 9];
 		expectClose(covariance(x, y), 9.75);
 		expectClose(correlation(x, y), 0.9489079182260424);
+	});
+});
+
+describe('paired t-test', () => {
+	it.each(fx.pairedT)('$alternative', ({ before, after, alternative, t, pValue, df }) => {
+		const r = pairedTTest(before, after, { alternative: alternative as Alternative });
+		expectClose(r.t, t, 1e-10);
+		expectClose(r.pValue, pValue, 1e-9);
+		expect(r.df).toBe(df);
+	});
+});
+
+describe('Mann–Whitney U', () => {
+	it('averages tied ranks', () => {
+		expect(ranks([3, 1, 3, 2])).toEqual([3.5, 1, 3.5, 2]);
+	});
+	it.each(fx.mannWhitney)('$alternative (nA=$a.length)', ({ a, b, alternative, u, pValue }) => {
+		const r = mannWhitneyU(a, b, alternative as Alternative);
+		expectClose(r.u, u);
+		expectClose(r.pValue, pValue, 1e-9);
+	});
+});
+
+describe('prediction intervals', () => {
+	it('for a new observation', () => {
+		const [lo, hi] = predictionInterval(summarize(fx.predictionInterval.values));
+		expectClose(lo, fx.predictionInterval.pi[0], 1e-10);
+		expectClose(hi, fx.predictionInterval.pi[1], 1e-10);
+	});
+	it.each(fx.regressionBand)('regression band at x0=$x0', ({ x, y, x0, fit, ci, pi }) => {
+		const r = regressionBand(x, y, x0);
+		expectClose(r.fit, fit, 1e-10);
+		r.ci.forEach((v, i) => expectClose(v, ci[i], 1e-10));
+		r.pi.forEach((v, i) => expectClose(v, pi[i], 1e-10));
 	});
 });
