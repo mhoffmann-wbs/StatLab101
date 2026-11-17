@@ -359,6 +359,46 @@ export const terms: GlossaryTerm[] = [
 		modules: ['inference/small-numbers'],
 		see: ['standard-error', 'law-of-large-numbers', 'multiple-testing']
 	},
+	{
+		id: 't-distribution',
+		term: { en: 't-distribution', de: 't-Verteilung' },
+		definition: {
+			en: 'The distribution of (x̄ − μ)/(s/√n) when the standard deviation is estimated from the sample. It has heavier tails than the normal distribution, so small samples need larger critical values (2.26 instead of 1.96 at n = 10); with n − 1 ≈ 30 degrees of freedom the difference is small.',
+			de: 'Die Verteilung von (x̄ − μ)/(s/√n), wenn die Standardabweichung aus der Stichprobe geschätzt wird. Sie hat breitere Ränder als die Normalverteilung, deshalb brauchen kleine Stichproben größere kritische Werte (2,26 statt 1,96 bei n = 10); ab etwa n − 1 = 30 Freiheitsgraden ist der Unterschied klein.'
+		},
+		modules: ['distributions/t-distribution'],
+		see: ['normal-distribution', 't-test', 'confidence-interval']
+	},
+	{
+		id: 'geometric-distribution',
+		term: { en: 'Geometric distribution', de: 'Geometrische Verteilung' },
+		definition: {
+			en: 'The number of trials up to and including the first success when each trial succeeds with probability p: P(X = k) = (1 − p)^(k−1)·p, mean 1/p. It is memoryless – past failures do not make a success more likely.',
+			de: 'Die Anzahl der Versuche bis einschließlich zum ersten Erfolg, wenn jeder Versuch mit Wahrscheinlichkeit p gelingt: P(X = k) = (1 − p)^(k−1)·p, Erwartungswert 1/p. Sie ist gedächtnislos – vergangene Misserfolge machen einen Erfolg nicht wahrscheinlicher.'
+		},
+		modules: ['distributions/geometric'],
+		see: ['binomial-distribution', 'exponential-distribution']
+	},
+	{
+		id: 'log-normal-distribution',
+		term: { en: 'Log-normal distribution', de: 'Log-Normalverteilung' },
+		definition: {
+			en: 'A positive, right-skewed distribution whose logarithm is normal. It arises when many independent factors multiply (growth, incomes, response times). Its mean lies above its median, so typical values are better described by the median or the geometric mean.',
+			de: 'Eine positive, rechtsschiefe Verteilung, deren Logarithmus normalverteilt ist. Sie entsteht, wenn sich viele unabhängige Faktoren multiplizieren (Wachstum, Einkommen, Antwortzeiten). Ihr Mittelwert liegt über dem Median, typische Werte beschreibt daher besser der Median oder das geometrische Mittel.'
+		},
+		modules: ['distributions/log-normal'],
+		see: ['normal-distribution', 'central-limit-theorem', 'median']
+	},
+	{
+		id: 'beta-distribution',
+		term: { en: 'Beta distribution', de: 'Beta-Verteilung' },
+		definition: {
+			en: 'A distribution on [0, 1] that describes uncertainty about a rate. Beta(α, β) has mean α/(α + β); after s successes and f failures it becomes Beta(α + s, β + f), which makes it the standard prior and posterior for conversion rates.',
+			de: 'Eine Verteilung auf [0, 1], die die Unsicherheit über eine Rate beschreibt. Beta(α, β) hat den Erwartungswert α/(α + β); nach s Erfolgen und f Misserfolgen wird sie zu Beta(α + s, β + f) und ist daher der übliche Prior und Posterior für Conversion-Raten.'
+		},
+		modules: ['distributions/beta', 'ab-testing/bayesian-ab'],
+		see: ['bayes-theorem', 'credible-interval', 'binomial-distribution']
+	},
 	// Inference
 	{
 		id: 'population',
@@ -398,9 +438,9 @@ export const terms: GlossaryTerm[] = [
 			de: 'Die Standardabweichung einer Schätzung über wiederholte Stichproben. Beim Mittelwert beträgt er σ / √n, vervierfachst du den Stichprobenumfang, halbiert er sich.'
 		},
 		modules: [
+			'inference/standard-error',
 			'inference/central-limit-theorem',
-			'inference/confidence-intervals',
-			'inference/bootstrap'
+			'inference/confidence-intervals'
 		],
 		see: ['standard-deviation', 'confidence-interval', 'central-limit-theorem', 'bootstrap']
 	},
@@ -523,6 +563,26 @@ export const terms: GlossaryTerm[] = [
 		},
 		modules: ['inference/effect-size'],
 		see: ['p-value', 'power', 'standard-deviation']
+	},
+	{
+		id: 'maximum-likelihood',
+		term: { en: 'Maximum likelihood', de: 'Maximum Likelihood' },
+		definition: {
+			en: 'Estimating a parameter by the value under which the observed data are most probable. In practice you maximise the log-likelihood, the sum of the log-densities; for a normal mean the result is x̄, for a proportion k/n.',
+			de: 'Ein Parameter wird durch den Wert geschätzt, unter dem die beobachteten Daten am wahrscheinlichsten sind. In der Praxis maximiert man die Log-Likelihood, die Summe der logarithmierten Dichten; für einen normalverteilten Mittelwert ergibt das x̄, für einen Anteil k/n.'
+		},
+		modules: ['inference/maximum-likelihood', 'models/logistic-regression'],
+		see: ['logistic-regression', 'confidence-interval']
+	},
+	{
+		id: 'paired-test',
+		term: { en: 'Paired t-test', de: 'Gepaarter t-Test' },
+		definition: {
+			en: 'A t-test on the differences within pairs, for example the same people before and after. It removes the variation between the units and is far more powerful than an unpaired test on the same data when the paired values are strongly correlated.',
+			de: 'Ein t-Test auf die Differenzen innerhalb von Paaren, zum Beispiel derselben Personen vorher und nachher. Er entfernt die Streuung zwischen den Einheiten und hat deutlich mehr Power als ein ungepaarter Test auf denselben Daten, wenn die gepaarten Werte stark korrelieren.'
+		},
+		modules: ['inference/paired-test'],
+		see: ['t-test', 'welch-t-test', 'cuped']
 	},
 	// A/B testing
 	{
