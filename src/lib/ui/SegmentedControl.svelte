@@ -2,21 +2,24 @@
 	let {
 		options,
 		value = $bindable(),
-		label
+		label,
+		disabled = false
 	}: {
 		options: { value: T; label: string }[];
 		value: T;
 		/** Accessible name of the group. */
 		label: string;
+		/** Keeps the control in place but inactive (no option highlighted). */
+		disabled?: boolean;
 	} = $props();
 
 	const name = $props.id();
 </script>
 
-<div class="seg" role="radiogroup" aria-label={label}>
+<div class="seg" class:disabled role="radiogroup" aria-label={label} aria-disabled={disabled}>
 	{#each options as o (o.value)}
 		<label>
-			<input type="radio" {name} value={o.value} bind:group={value} />
+			<input type="radio" {name} value={o.value} bind:group={value} {disabled} />
 			<span>{o.label}</span>
 		</label>
 	{/each}
@@ -56,6 +59,15 @@
 		background: var(--surface);
 		color: var(--ink);
 		box-shadow: var(--shadow);
+	}
+	.disabled label,
+	.disabled input {
+		cursor: not-allowed;
+	}
+	.disabled input:checked + span {
+		background: none;
+		color: var(--ink-2);
+		box-shadow: none;
 	}
 	input:focus-visible + span {
 		outline: 2px solid var(--accent);

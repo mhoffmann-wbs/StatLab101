@@ -11,9 +11,15 @@ import { expectClose, fx } from './testing.ts';
 
 describe('two proportions', () => {
 	it.each(fx.powerTwoProportions)(
-		'$p1 → $p2, α=$alpha, $alternative, power $power',
-		({ p1, p2, alpha, alternative, power, n, achievedPower }) => {
-			const design = { p1, p2, alpha, alternative: alternative as Alternative };
+		'$p1 → $p2, α=$alpha, $alternative, power $power, $nullVariance null variance',
+		({ p1, p2, alpha, alternative, power, nullVariance, n, achievedPower }) => {
+			const design = {
+				p1,
+				p2,
+				alpha,
+				alternative: alternative as Alternative,
+				nullVariance: nullVariance as 'pooled' | 'baseline'
+			};
 			expect(sampleSizeTwoProportions({ ...design, power })).toBe(n);
 			expectClose(powerTwoProportions({ ...design, n }), achievedPower);
 		}

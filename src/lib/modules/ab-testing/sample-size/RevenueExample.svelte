@@ -16,6 +16,8 @@
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import ExampleSwitch from './ExampleSwitch.svelte';
+	import VariantControls from './VariantControls.svelte';
+	import VariantNote from './VariantNote.svelte';
 	import { pythonMeans } from './python';
 
 	let { example = $bindable() }: { example: 'conversion' | 'revenue' } = $props();
@@ -37,7 +39,7 @@
 			alternative: 'Alternative',
 			twoSided: 'two-sided',
 			oneSided: 'one-sided (B > A)',
-			visitors: 'Visitors per day (both groups together)',
+			visitors: 'Visitors per day (all groups together)',
 			perGroup: 'Users per group',
 			total: 'Total users',
 			duration: 'Duration',
@@ -69,7 +71,7 @@
 			scenario:
 				'Dein A/B-Test verändert den Umsatz pro Nutzer. Umsatz ist schief verteilt: Die meisten Nutzer kaufen nichts, wenige kaufen viel – die Standardabweichung ist deshalb oft größer als der Mittelwert.',
 			mean: 'Basis-Umsatz pro Nutzer',
-			sd: 'Standardabweichung des Umsatzes pro Nutzer',
+			sd: 'Standardabweichung pro Nutzer',
 			mde: 'Minimal nachweisbarer Effekt (MDE)',
 			mdeKind: 'MDE angegeben als',
 			relative: 'relativ',
@@ -79,7 +81,7 @@
 			alternative: 'Alternative',
 			twoSided: 'zweiseitig',
 			oneSided: 'einseitig (B > A)',
-			visitors: 'Besucher pro Tag (beide Gruppen zusammen)',
+			visitors: 'Besucher pro Tag (alle Gruppen)',
 			perGroup: 'Nutzer pro Gruppe',
 			total: 'Nutzer insgesamt',
 			duration: 'Dauer',
@@ -122,6 +124,8 @@
 	let powerPct = $state(80);
 	let alternative = $state<'two-sided' | 'greater'>('two-sided');
 	let visitorsPerDay = $state(5000);
+	let groups = $state(2);
+	let correction = $state<'bonferroni' | 'none'>('bonferroni');
 
 	let hoverN = $state<number | null>(null);
 	let hoverEffect = $state<number | null>(null);
@@ -153,9 +157,14 @@
 	const power = $derived(powerPct / 100);
 	const problem = $derived(!(sd > 0) || !(delta > 0));
 
-	const design = $derived({ delta, sd, alpha, alternative });
+	// Each variant is compared with A; Bonferroni splits α over these comparisons.
+	const alphaTest = $derived(
+		correction === 'bonferroni' && groups > 2 ? alpha / (groups - 1) : alpha
+	);
+	const design = $derived({ delta, sd, alpha: alphaTest, alternative });
 	const n = $derived(problem ? 0 : sampleSizeTwoMeans({ ...design, power }));
-	const total = $derived(2 * n);
+	const nTwo = $derived(problem ? 0 : sampleSizeTwoMeans({ delta, sd, alpha, alternative, power }));
+	const total = $derived(groups * n);
 	const durationDays = $derived(Math.ceil(total / visitorsPerDay));
 	const powerAtN = $derived(problem ? 0 : powerTwoMeans({ ...design, n }));
 	const ratio = $derived(problem ? 0 : sd / delta);
@@ -178,7 +187,7 @@
 	const effectDomain = $derived<[number, number]>(
 		alternative === 'greater' ? [0, 3 * delta] : [-2 * delta, 2 * delta]
 	);
-	const powerAtEffect = (d: number) => powerTwoMeans({ delta: d, sd, n, alpha, alternative });
+	const powerAtEffect = (d: number) => powerTwoMeans({ ...design, delta: d, n });
 	const effectCurve = $derived.by(() => {
 		if (problem) return [];
 		const [lo, hi] = effectDomain;
@@ -237,6 +246,7 @@
 			max={100000000}
 			step={100}
 		/>
+		<VariantControls part="groups" bind:groups bind:correction />
 		<div class="field">
 			<span class="label">{L.alpha}</span>
 			<SegmentedControl label={L.alpha} options={alphaOptions} bind:value={alpha} />
@@ -245,6 +255,7 @@
 			<span class="label">{L.alternative}</span>
 			<SegmentedControl label={L.alternative} options={altOptions} bind:value={alternative} />
 		</div>
+		<VariantControls part="correction" bind:groups bind:correction />
 	</div>
 
 	<section class="result card" class:invalid={problem}>
@@ -277,6 +288,9 @@
 					</dd>
 				</div>
 			</dl>
+			{#if groups > 2}
+				<VariantNote {groups} {correction} {alpha} {n} {nTwo} {visitorsPerDay} />
+			{/if}
 			<p class="sub note tabular">
 				{fill(L.ratio, { r: fmt(lang, ratio, ratio < 10 ? 1 : 0) })}
 				{#if sd > mean}{L.sdHint}{/if}
@@ -388,6 +402,8 @@
 		power,
 		alternative,
 		visitorsPerDay,
+		groups,
+		correction,
 		valid: !problem
 	})}
 />
@@ -400,7 +416,8 @@
 	}
 	.controls {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+		/* At most three columns, so the controls keep fixed positions. */
+		grid-template-columns: repeat(auto-fit, minmax(max(210px, calc((100% - 3rem) / 3)), 1fr));
 		gap: 0.75rem 1.5rem;
 		align-items: start;
 	}

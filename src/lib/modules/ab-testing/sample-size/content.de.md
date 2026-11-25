@@ -39,6 +39,42 @@ z₁₋α/₂ der Wert z₁₋α. Die Simulation nutzt dasselbe Modell, beide Za
 
 Die Differenz p₂ − p₁ steht **quadriert** im Nenner. Das ist die ganze Geschichte dieses Moduls.
 
+### Warum Online-Rechner verschiedene Zahlen liefern
+
+Rechner für die Stichprobengröße nutzen alle diese Idee, unterscheiden sich aber im Detail – deshalb liefern sie für
+dieselben Eingaben leicht verschiedene Zahlen. Der häufigste Unterschied: welche Rate in die Varianz unter H₀ eingeht.
+Die Formel oben nutzt die gepoolte Rate p̄, passend zum z-Test, den du am Ende rechnest. Manche Rechner (etwa der von
+Evan Miller) nutzen nur die Basisrate p₁. Soll die Variante besser konvertieren und liegen die Raten unter 50 %, hat p₁
+die kleinere Varianz – diese Rechner verlangen also weniger Nutzer. Stelle **Varianz unter H0 aus** auf _nur der
+Basisrate_, um zu vergleichen.
+
+<TryThis>
+
+- Setze die Basisrate auf **2 %** und den MDE auf **20 %** (relativ) und schalte die Varianz unter H0 zwischen
+  _gepoolter Rate_ und _nur der Basisrate_ hin und her. Wie viele Nutzer pro Gruppe spart die Abkürzung?
+- Drücke mit _nur der Basisrate_ auf **Per Simulation prüfen**. Die Simulation rechnet den gepoolten z-Test, den du am
+  Ende nutzen würdest. Erreicht er noch 80 % Power?
+
+</TryThis>
+
+## Mehr als zwei Versionen
+
+Bei einem A/B/C-Test landet jeder Besucher weiterhin in genau einer Gruppe, jede Gruppe bekommt also nur ein Drittel
+des Traffics. Wenn sich sonst nichts änderte, blieben die Nutzer pro Gruppe gleich und nur die Dauer würde wachsen – um
+den Faktor k/2 bei k Gruppen. Aber jede Variante wird mit A verglichen, du machst also k − 1 Tests. Nutzt jeder davon α,
+steigt die Chance auf mindestens einen Fehlalarm deutlich über α (siehe [mehrfaches Testen](../multiple-testing/)). Die
+**Bonferroni-Korrektur** testet jeden Vergleich stattdessen bei α/(k − 1) – und ein strengeres α braucht **auch mehr
+Nutzer pro Gruppe**. Mehr Versionen kosten also doppelt: Der Traffic wird aufgeteilt, und jede Gruppe muss wachsen.
+
+<TryThis>
+
+- Stelle die **Anzahl Versionen** auf **3** (A/B/C). Um welchen Faktor wächst die Dauer? Wie viel davon kommt vom Aufteilen des
+  Traffics, wie viel von der Korrektur?
+- Geh hoch bis **5** Versionen mit Bonferroni. Stelle dann die Korrektur auf _keine_: Wie viel schneller ist der Test, und
+  wie hoch steigt die Chance auf einen Fehlalarm?
+
+</TryThis>
+
 ## Eine andere Kennzahl: Umsatz pro Nutzer
 
 Nicht jeder Test zählt Conversions. Vergleichst du den **Umsatz pro Nutzer**, ist die Kennzahl stetig, und du brauchst
@@ -65,4 +101,5 @@ rauschigere Kennzahl oder ein kleinerer Effekt werden beide schnell teuer.
 ## Fazit
 
 Die nötige Stichprobe wächst mit 1/MDE²: Den halben Effekt nachzuweisen kostet den vierfachen Traffic. Leg deshalb vorab einen realistischen MDE fest, berechne die Stichprobengröße und lass den Test bis dahin laufen – wer
-früher abbricht, sobald der p-Wert gut aussieht, holt sich das Problem aus dem Simulator zurück.
+früher abbricht, sobald der p-Wert gut aussieht, holt sich das Problem aus dem Simulator zurück. Jede zusätzliche
+Version kostet mehr als ihren Anteil am Traffic – teste also nur die Varianten, an die du wirklich glaubst.

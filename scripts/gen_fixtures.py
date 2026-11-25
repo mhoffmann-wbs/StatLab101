@@ -279,20 +279,26 @@ for x, n in [(0, 10), (3, 10), (50, 100), (999, 1000)]:
     half = z / (1 + z * z / n) * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
     fx["wilson"].append({"successes": x, "n": n, "ci": [f(centre - half), f(centre + half)]})
 
-# Power / sample size for two proportions (normal approximation, pooled null variance).
+# Power / sample size for two proportions (normal approximation). The null variance uses the pooled
+# rate, or the baseline rate only (as in Evan Miller's calculator).
 fx["powerTwoProportions"] = []
-for p1, p2, alpha, alt, power in [(0.10, 0.12, 0.05, "two-sided", 0.8), (0.05, 0.055, 0.05, "two-sided", 0.9),
-                                  (0.30, 0.25, 0.01, "two-sided", 0.8), (0.10, 0.12, 0.05, "greater", 0.8)]:
+for p1, p2, alpha, alt, power, null_var in [(0.10, 0.12, 0.05, "two-sided", 0.8, "pooled"),
+                                            (0.05, 0.055, 0.05, "two-sided", 0.9, "pooled"),
+                                            (0.30, 0.25, 0.01, "two-sided", 0.8, "pooled"),
+                                            (0.10, 0.12, 0.05, "greater", 0.8, "pooled"),
+                                            (0.02, 0.024, 0.05, "two-sided", 0.8, "baseline"),
+                                            (0.30, 0.25, 0.01, "two-sided", 0.8, "baseline"),
+                                            (0.10, 0.12, 0.05, "greater", 0.9, "baseline")]:
     za = stats.norm.ppf(1 - (alpha / 2 if alt == "two-sided" else alpha))
     zb = stats.norm.ppf(power)
-    pbar = (p1 + p2) / 2
-    sd0, sd1 = np.sqrt(2 * pbar * (1 - pbar)), np.sqrt(p1 * (1 - p1) + p2 * (1 - p2))
+    p0 = p1 if null_var == "baseline" else (p1 + p2) / 2
+    sd0, sd1 = np.sqrt(2 * p0 * (1 - p0)), np.sqrt(p1 * (1 - p1) + p2 * (1 - p2))
     n = int(np.ceil(((za * sd0 + zb * sd1) / (p2 - p1)) ** 2))
     pw = stats.norm.cdf((abs(p2 - p1) * np.sqrt(n) - za * sd0) / sd1)
     if alt == "two-sided":
         pw += stats.norm.cdf((-abs(p2 - p1) * np.sqrt(n) - za * sd0) / sd1)
     fx["powerTwoProportions"].append({"p1": p1, "p2": p2, "alpha": alpha, "alternative": alt, "power": power,
-                                      "n": n, "achievedPower": f(pw)})
+                                      "nullVariance": null_var, "n": n, "achievedPower": f(pw)})
 
 # Birthday problem, exact with integer arithmetic.
 fx["birthday"] = []

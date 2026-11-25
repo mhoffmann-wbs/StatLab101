@@ -2,7 +2,8 @@ import { normal } from './distributions.ts';
 import type { Alternative } from './tests.ts';
 
 // Normal-approximation power and sample size for the two-proportion z-test: the null
-// variance uses the pooled rate p̄, the alternative variance uses p₁ and p₂ separately.
+// variance uses the pooled rate p̄ (or, as some online calculators do, the baseline p₁ only),
+// the alternative variance uses p₁ and p₂ separately.
 // One-sided alternatives assume the effect lies in the tested direction.
 
 const Z = normal();
@@ -18,13 +19,19 @@ export interface TwoProportionDesign {
 	p2: number;
 	alpha?: number;
 	alternative?: Alternative;
+	/** Rate behind the variance under H0: the pooled p̄ (default) or the baseline p₁ only. */
+	nullVariance?: 'pooled' | 'baseline';
+}
+
+function nullSd(p1: number, p2: number, nullVariance: 'pooled' | 'baseline' = 'pooled'): number {
+	const p = nullVariance === 'baseline' ? p1 : (p1 + p2) / 2;
+	return Math.sqrt(2 * p * (1 - p));
 }
 
 /** Probability of a significant result with n users per group. */
 export function powerTwoProportions(design: TwoProportionDesign & { n: number }): number {
-	const { p1, p2, n, alpha = 0.05, alternative = 'two-sided' } = design;
-	const pBar = (p1 + p2) / 2;
-	const sd0 = Math.sqrt(2 * pBar * (1 - pBar));
+	const { p1, p2, n, alpha = 0.05, alternative = 'two-sided', nullVariance } = design;
+	const sd0 = nullSd(p1, p2, nullVariance);
 	const sd1 = Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2));
 	const delta = Math.abs(p2 - p1) * Math.sqrt(n);
 	const za = zAlpha(alpha, alternative);
@@ -36,13 +43,12 @@ export function powerTwoProportions(design: TwoProportionDesign & { n: number })
 
 /** Users needed per group to reach the requested power (rounded up). */
 export function sampleSizeTwoProportions(design: TwoProportionDesign & { power?: number }): number {
-	const { p1, p2, alpha = 0.05, alternative = 'two-sided', power = 0.8 } = design;
+	const { p1, p2, alpha = 0.05, alternative = 'two-sided', power = 0.8, nullVariance } = design;
 	if (p1 === p2) return Infinity;
-	const pBar = (p1 + p2) / 2;
 	const za = zAlpha(alpha, alternative);
 	const zb = Z.quantile(power);
 	const numerator =
-		za * Math.sqrt(2 * pBar * (1 - pBar)) + zb * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2));
+		za * nullSd(p1, p2, nullVariance) + zb * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2));
 	return Math.ceil((numerator / (p2 - p1)) ** 2);
 }
 

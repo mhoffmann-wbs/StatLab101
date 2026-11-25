@@ -20,6 +20,8 @@
 	import SegmentedControl from '#lib/ui/SegmentedControl.svelte';
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import ExampleSwitch from './ExampleSwitch.svelte';
+	import VariantControls from './VariantControls.svelte';
+	import VariantNote from './VariantNote.svelte';
 	import { python } from './python';
 
 	let { example = $bindable() }: { example: 'conversion' | 'revenue' } = $props();
@@ -42,7 +44,10 @@
 			alternative: 'Alternative',
 			twoSided: 'two-sided',
 			oneSided: 'one-sided (B > A)',
-			visitors: 'Visitors per day (both groups together)',
+			nullVariance: 'Variance under H0 from',
+			pooledRate: 'pooled rate',
+			baselineRate: 'baseline rate only',
+			visitors: 'Visitors per day (all groups together)',
 			perGroup: 'Users per group',
 			total: 'Total users',
 			duration: 'Duration',
@@ -63,6 +68,8 @@
 			simCompare: 'Calculated power: {c}',
 			simHint:
 				'Simulates {r} A/B tests with the true rates {a} and {b} and counts how many are significant.',
+			simHintMulti:
+				'Simulates {r} comparisons of one variant with A (true rates {a} and {b}, each tested at α = {al}) and counts how many are significant.',
 			chartPower: 'Power against users per group',
 			chartEffect: 'Power against the true effect',
 			titlePower: 'How power grows with the sample size',
@@ -94,7 +101,10 @@
 			alternative: 'Alternative',
 			twoSided: 'zweiseitig',
 			oneSided: 'einseitig (B > A)',
-			visitors: 'Besucher pro Tag (beide Gruppen zusammen)',
+			nullVariance: 'Varianz unter H0 aus',
+			pooledRate: 'gepoolter Rate',
+			baselineRate: 'nur der Basisrate',
+			visitors: 'Besucher pro Tag (alle Gruppen)',
 			perGroup: 'Nutzer pro Gruppe',
 			total: 'Nutzer insgesamt',
 			duration: 'Dauer',
@@ -115,6 +125,8 @@
 			simCompare: 'Berechnete Power: {c}',
 			simHint:
 				'Simuliert {r} A/B-Tests mit den wahren Raten {a} und {b} und zählt, wie viele signifikant werden.',
+			simHintMulti:
+				'Simuliert {r} Vergleiche einer Variante mit A (wahre Raten {a} und {b}, jeweils getestet bei α = {al}) und zählt, wie viele signifikant werden.',
 			chartPower: 'Power in Abhängigkeit von den Nutzern pro Gruppe',
 			chartEffect: 'Power in Abhängigkeit vom wahren Effekt',
 			titlePower: 'Wie die Power mit der Stichprobe wächst',
@@ -148,7 +160,10 @@
 	let alpha = $state(0.05);
 	let powerPct = $state(80);
 	let alternative = $state<'two-sided' | 'greater'>('two-sided');
+	let nullVariance = $state<'pooled' | 'baseline'>('pooled');
 	let visitorsPerDay = $state(1000);
+	let groups = $state(2);
+	let correction = $state<'bonferroni' | 'none'>('bonferroni');
 	let seed = $state(42);
 
 	let hoverN = $state<number | null>(null);
@@ -181,9 +196,16 @@
 		!(mdeValue > 0) ? 'zero' : !(p2 > 0 && p2 < 1) ? 'range' : null
 	);
 
-	const design = $derived({ p1, p2, alpha, alternative });
+	// Each variant is compared with A; Bonferroni splits α over these comparisons.
+	const alphaTest = $derived(
+		correction === 'bonferroni' && groups > 2 ? alpha / (groups - 1) : alpha
+	);
+	const design = $derived({ p1, p2, alpha: alphaTest, alternative, nullVariance });
 	const n = $derived(problem ? 0 : sampleSizeTwoProportions({ ...design, power }));
-	const total = $derived(2 * n);
+	const nTwo = $derived(
+		problem ? 0 : sampleSizeTwoProportions({ p1, p2, alpha, alternative, nullVariance, power })
+	);
+	const total = $derived(groups * n);
 	const durationDays = $derived(Math.ceil(total / visitorsPerDay));
 	const powerAtN = $derived(problem ? 0 : powerTwoProportions({ ...design, n }));
 	const relEffect = $derived((p2 - p1) / p1);
@@ -192,7 +214,7 @@
 	const simAllowed = $derived(!problem && n <= MAX_SIM_N && simWork <= MAX_SIM_WORK);
 
 	// The result is tied to the inputs that produced it and disappears when any of them changes.
-	const simKey = $derived(JSON.stringify([p1, p2, alpha, powerPct, alternative]));
+	const simKey = $derived(JSON.stringify([p1, p2, alphaTest, powerPct, alternative, nullVariance]));
 	let sim = $state<{ key: string; k: number } | null>(null);
 	const simShown = $derived(sim && sim.key === simKey && simAllowed ? sim : null);
 	const simProp = $derived(simShown ? simShown.k / RUNS : 0);
@@ -215,7 +237,7 @@
 					nB: n,
 					alternative
 				});
-				if (test.pValue < alpha) k++;
+				if (test.pValue < alphaTest) k++;
 			}
 			sim = { key, k };
 			running = false;
@@ -254,7 +276,7 @@
 			const r = lo + ((hi - lo) * i) / POINTS;
 			const q = p1 * (1 + r);
 			if (q <= 0 || q >= 1) continue;
-			pts.push({ x: r, y: powerTwoProportions({ p1, p2: q, n, alpha, alternative }) });
+			pts.push({ x: r, y: powerTwoProportions({ ...design, p2: q, n }) });
 		}
 		return pts;
 	});
@@ -264,13 +286,17 @@
 		const r = Math.min(hi, Math.max(lo, hoverEffect));
 		const q = p1 * (1 + r);
 		if (q <= 0 || q >= 1) return null;
-		return { r, q, y: powerTwoProportions({ p1, p2: q, n, alpha, alternative }) };
+		return { r, q, y: powerTwoProportions({ ...design, p2: q, n }) };
 	});
 
 	const alphaOptions = [0.1, 0.05, 0.01].map((a) => ({ value: a, label: fmt(lang, a, 2) }));
 	const altOptions = $derived([
 		{ value: 'two-sided' as const, label: L.twoSided },
 		{ value: 'greater' as const, label: L.oneSided }
+	]);
+	const nullOptions = $derived([
+		{ value: 'pooled' as const, label: L.pooledRate },
+		{ value: 'baseline' as const, label: L.baselineRate }
 	]);
 	const modeOptions = $derived([
 		{ value: 'relative' as const, label: L.relative },
@@ -320,6 +346,7 @@
 			max={100000000}
 			step={100}
 		/>
+		<VariantControls part="groups" bind:groups bind:correction />
 		<div class="field">
 			<span class="label">{L.alpha}</span>
 			<SegmentedControl label={L.alpha} options={alphaOptions} bind:value={alpha} />
@@ -328,6 +355,11 @@
 			<span class="label">{L.alternative}</span>
 			<SegmentedControl label={L.alternative} options={altOptions} bind:value={alternative} />
 		</div>
+		<div class="field">
+			<span class="label">{L.nullVariance}</span>
+			<SegmentedControl label={L.nullVariance} options={nullOptions} bind:value={nullVariance} />
+		</div>
+		<VariantControls part="correction" bind:groups bind:correction />
 	</div>
 
 	<section class="result card" class:invalid={problem}>
@@ -360,6 +392,9 @@
 					</dd>
 				</div>
 			</dl>
+			{#if groups > 2}
+				<VariantNote {groups} {correction} {alpha} {n} {nTwo} {visitorsPerDay} />
+			{/if}
 		{/if}
 	</section>
 
@@ -383,7 +418,12 @@
 					</span>
 				{:else}
 					<span class="sub">
-						{fill(L.simHint, { r: RUNS, a: pct(p1, 1), b: pct(p2, 1) })}
+						{fill(groups > 2 ? L.simHintMulti : L.simHint, {
+							r: RUNS,
+							a: pct(p1, 1),
+							b: pct(p2, 1),
+							al: fmt(lang, alphaTest, 4)
+						})}
 					</span>
 				{/if}
 			</div>
@@ -506,7 +546,10 @@
 		alpha,
 		power,
 		alternative,
+		nullVariance,
 		visitorsPerDay,
+		groups,
+		correction,
 		seed,
 		valid: !problem
 	})}
@@ -520,7 +563,8 @@
 	}
 	.controls {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+		/* At most three columns, so the controls keep fixed positions. */
+		grid-template-columns: repeat(auto-fit, minmax(max(210px, calc((100% - 3rem) / 3)), 1fr));
 		gap: 0.75rem 1.5rem;
 		align-items: start;
 	}
