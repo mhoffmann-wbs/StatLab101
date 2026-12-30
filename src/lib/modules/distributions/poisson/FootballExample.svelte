@@ -18,7 +18,7 @@
 	import { pythonFootball } from './python';
 	import ExampleSwitch from './ExampleSwitch.svelte';
 
-	let { example = $bindable() }: { example: 'coffee' | 'football' } = $props();
+	let { example = $bindable() }: { example: 'coffee' | 'football' | 'requests' } = $props();
 
 	const MATCH = 90; // minutes
 	const HIGH = 5; // "high-scoring" threshold

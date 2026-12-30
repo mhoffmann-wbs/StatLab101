@@ -91,3 +91,55 @@ plt.ylabel("relative frequency")
 plt.legend()
 plt.show()
 `;
+
+export interface RequestsParams {
+	lambda: number;
+	capacity: number;
+	seed: number;
+}
+
+export const pythonRequests = ({ lambda, capacity, seed }: RequestsParams) => `import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import poisson
+
+rng = np.random.default_rng(seed=${seed})
+lam = ${lambda}   # average requests per second
+cap = ${capacity}   # server capacity: requests per second it can handle
+
+# Theory: a second is overloaded when more than cap requests arrive
+p_over = poisson.sf(cap, lam)          # P(X > cap)
+print(f"P(X > {cap}) = {p_over:.4%}")
+print(f"Overloaded seconds per day: {86_400 * p_over:,.2f}")
+
+# Smallest capacity with at most 1 overloaded second per day
+needed = int(poisson.isf(1 / 86_400, lam))   # smallest c with P(X > c) <= 1/86400
+while poisson.sf(needed, lam) > 1 / 86_400:
+    needed += 1
+while needed > 0 and poisson.sf(needed - 1, lam) <= 1 / 86_400:
+    needed -= 1
+headroom = needed - lam
+print(f"Capacity needed: {needed}  (headroom {headroom:.1f} = {headroom / np.sqrt(lam):.1f} * sqrt(lam))")
+
+# Simulate one minute: one Poisson draw per second
+counts = rng.poisson(lam, size=60)
+over = counts > cap
+print(f"Overloaded seconds in the simulated minute: {over.sum()} of 60 (theory: {60 * p_over:.2f})")
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8, 7))
+
+# Poisson pmf, the tail k > cap highlighted
+ks = np.arange(0, int(lam + 5 * np.sqrt(lam) + 3) + 1)
+ax1.bar(ks, poisson.pmf(ks, lam), color=np.where(ks > cap, "C1", "C0"), alpha=0.7)
+ax1.axvline(cap + 0.5, color="C1")
+ax1.set_xlabel("requests in one second")
+ax1.set_ylabel("probability")
+
+# The simulated minute, overloaded seconds highlighted
+ax2.bar(np.arange(1, 61), counts, color=np.where(over, "C1", "C0"), alpha=0.7)
+ax2.axhline(cap, color="C1")
+ax2.set_xlabel("second")
+ax2.set_ylabel("requests")
+
+plt.tight_layout()
+plt.show()
+`;

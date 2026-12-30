@@ -18,6 +18,11 @@ constant rate, and about 2.8 per match is a typical average, which is the defaul
 timeline, or play a whole season of matches at once. Note that the share of goalless matches is e^(−λ) and that a few high-scoring matches
 turn up even though the average stays below three. The numbers are a typical rate, not data from a specific league.
 
+A third example, **website requests per second**, turns the distribution into capacity planning. Requests reach a server independently at an
+average rate of λ per second, and the server can handle C of them per second. Any second with more than C requests is overloaded, which has
+probability P(X > C). Watch what it takes to keep overloaded seconds down to one per day: the extra capacity you need on top of λ, the
+headroom, grows with √λ rather than with λ, so busy servers need proportionally less reserve than small ones.
+
 <TryThis>
 
 - Set λ to **0.5** and press **Simulate 1,000 minutes**. Roughly how many minutes stay empty? Is the shape
@@ -30,7 +35,8 @@ turn up even though the average stays below three. The numbers are a typical rat
   have no customers at all while others bring six or more?
 - _Football goals:_ keep λ = 2.8 and play a season of 306 matches. How many matches end goalless, and how close is that share to e^(−λ)?
 - _Football goals:_ play a few single matches and look at the timeline. Do goals come at evenly spaced moments, or do they cluster? Then compare the share of matches with 5 or more goals with the theory.
-
+- _Website requests:_ keep λ = 20 and press **Set capacity for ≤ 1 overloaded second per day**. How much headroom above λ does that take? Then raise λ to **80**, four times the traffic: does the headroom grow four times, or about twice (√4)?
+- _Website requests:_ set C = 30 and press **Simulate 1 hour**. How many seconds are overloaded, and how close is that to 86,400 · P(X > C) scaled to an hour?
 </TryThis>
 
 ## The formula behind the bars

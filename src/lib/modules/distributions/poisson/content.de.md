@@ -19,6 +19,11 @@ konstanter Rate, und etwa 2,8 pro Spiel ist ein typischer Durchschnitt, der hier
 Zeitleiste über 90 Minuten zu sehen, oder spiele gleich eine ganze Saison. Achte darauf, dass der Anteil torloser Spiele e^(−λ) beträgt und dass
 ab und zu torreiche Spiele vorkommen, obwohl der Schnitt unter drei bleibt. Die Zahlen sind eine typische Rate, keine Daten einer bestimmten Liga.
 
+Ein drittes Beispiel, **Website-Anfragen pro Sekunde**, macht daraus Kapazitätsplanung. Anfragen erreichen einen Server unabhängig voneinander mit einer
+durchschnittlichen Rate von λ pro Sekunde, und der Server schafft C davon pro Sekunde. Jede Sekunde mit mehr als C Anfragen ist überlastet, das
+passiert mit der Wahrscheinlichkeit P(X > C). Probiere aus, was nötig ist, um überlastete Sekunden auf eine pro Tag zu drücken: Die Kapazität, die du
+zusätzlich zu λ brauchst, also die Reserve, wächst mit √λ und nicht mit λ. Stark ausgelastete Server brauchen daher im Verhältnis weniger Reserve als kleine.
+
 <TryThis>
 
 - Stelle λ auf **0,5** und drücke **1.000 Minuten simulieren**. Wie viele Minuten bleiben ungefähr leer? Ist die
@@ -32,7 +37,8 @@ ab und zu torreiche Spiele vorkommen, obwohl der Schnitt unter drei bleibt. Die 
   bleiben dann manche Minuten ganz leer, während andere sechs oder mehr Kunden bringen?
 - _Fußballtore:_ Lass λ = 2,8 und spiele eine Saison mit 306 Spielen. Wie viele Spiele enden torlos, und wie nah liegt dieser Anteil an e^(−λ)?
 - _Fußballtore:_ Spiele ein paar einzelne Spiele und schau auf die Zeitleiste. Fallen die Tore in gleichmäßigen Abständen oder ballen sie sich? Vergleiche dann den Anteil der Spiele mit 5 oder mehr Toren mit der Theorie.
-
+- _Website-Anfragen:_ Lass λ = 20 und drücke **Kapazität für ≤ 1 überlastete Sekunde pro Tag setzen**. Wie viel Reserve über λ ist dafür nötig? Erhöhe dann λ auf **80**, also das Vierfache an Verkehr: Wächst die Reserve auf das Vierfache oder nur auf etwa das Doppelte (√4)?
+- _Website-Anfragen:_ Setze C = 30 und drücke **1 Stunde simulieren**. Wie viele Sekunden sind überlastet, und wie nah liegt das an 86.400 · P(X > C), auf eine Stunde heruntergerechnet?
 </TryThis>
 
 ## Die Formel hinter den Balken

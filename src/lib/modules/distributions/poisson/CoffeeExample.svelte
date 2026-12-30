@@ -19,7 +19,7 @@
 	import { python } from './python';
 	import ExampleSwitch from './ExampleSwitch.svelte';
 
-	let { example = $bindable() }: { example: 'coffee' | 'football' } = $props();
+	let { example = $bindable() }: { example: 'coffee' | 'football' | 'requests' } = $props();
 
 	const WINDOW = 10; // minutes shown on the timeline
 	const BULK = 1000;
