@@ -72,3 +72,49 @@ plt.ylabel("customers")
 plt.legend()
 plt.show()
 `;
+
+export interface HouseParams {
+	prices: number[];
+	/** Class width in euros, or 0 for no binning. */
+	binWidth: number;
+}
+
+export const pythonHouses = ({ prices, binWidth }: HouseParams) => `import numpy as np
+import matplotlib.pyplot as plt
+from statistics import multimode
+from collections import Counter
+
+# Sale prices in euros
+prices = [${[...prices].sort((a, b) => a - b).join(', ')}]
+bin_width = ${binWidth}               # class width in euros; 0 = no classes
+
+mean = np.mean(prices)
+median = np.median(prices)
+counts = Counter(prices)
+# Raw mode: multimode lists every most frequent value; if all prices differ there is none
+modes = multimode(prices) if max(counts.values()) > 1 else []
+
+print(f"n      = {len(prices)}")
+print(f"mean   = {mean:,.0f} €")
+print(f"median = {median:,.0f} €")
+print("mode   =", ", ".join(f"{m:,} €" for m in modes) if modes else "none (all prices differ)")
+
+if bin_width:
+    # Modal class: the most frequent class. It depends on the class width you choose.
+    edges = np.arange(0, max(prices) + 2 * bin_width, bin_width)
+    freq, edges = np.histogram(prices, bins=edges)
+    top = freq.max()
+    for lo, hi, k in zip(edges[:-1], edges[1:], freq):
+        if k == top and top > 1:
+            print(f"modal class = {lo:,.0f} to {hi:,.0f} € ({k} sales)")
+    plt.hist(prices, bins=edges, color="tab:blue", alpha=0.4, label="sales per class")
+else:
+    plt.scatter(prices, np.zeros(len(prices)), s=40, label="sales")
+
+plt.axvline(mean, color="tab:orange", label="mean")
+plt.axvline(median, color="tab:green", linestyle="--", label="median")
+plt.xlabel("sale price (€)")
+plt.ylabel("number of sales")
+plt.legend()
+plt.show()
+`;

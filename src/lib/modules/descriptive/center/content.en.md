@@ -12,6 +12,8 @@ the mode. For tidy data they agree, but one extreme value can pull them apart.
 
 The simulation has a second example, **shoe sizes** (switch it at the top of the panel). A shop has to decide which size to stock most of, and each dot is one customer. The sizes form two groups, so the mean lands on a value that is not even a whole size and that almost nobody wears. The median sits in between, and only the mode points at the size that is bought most.
 
+The simulation has a third example, **house prices**. Each dot is one house sold in a town last year. Every price is different, so there is no mode, unless you group the prices into classes of equal width (**Bins**). The most frequent class is then the modal class, and it can move when you change the class width. A new luxury development shows how a mean can jump while the typical house stays the same price.
+
 <TryThis>
 
 - Press **Add the CEO** and compare the mean and the median with the start data. Which one jumped, and by how much?
@@ -24,6 +26,8 @@ The simulation has a second example, **shoe sizes** (switch it at the top of the
   categories or shoe sizes than for salaries in euros?
 - _Shoe sizes:_ Look at the mean and at how many customers wear the nearest whole size. Could the shop stock the mean? Which size should it stock instead?
 - _Shoe sizes:_ Drag dots from the right group to the left one until the mode changes or ties. How do the mean and the median react, and how does the mode?
+- _House prices:_ Choose different **Bins** widths (€25k, €50k, €100k). Does the modal class stay the same? What does that say about the mode of continuous data?
+- _House prices:_ Press **Add a new luxury development** and compare the mean and the median with the start data. Which one jumped? How would a headline about the average price read, and is it fair to the typical house?
 
 </TryThis>
 

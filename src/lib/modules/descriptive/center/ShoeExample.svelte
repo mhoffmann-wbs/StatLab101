@@ -11,7 +11,7 @@
 	import { pythonShoes } from './python';
 	import ExampleSwitch from './ExampleSwitch.svelte';
 
-	let { example = $bindable() }: { example: 'salary' | 'shoes' } = $props();
+	let { example = $bindable() }: { example: 'salary' | 'shoes' | 'houses' } = $props();
 
 	const DEFAULT = [
 		37, 37, 38, 38, 38, 38, 38, 38, 38, 39, 39, 39, 39, 39, 39, 39, 39, 40, 42, 43, 43, 43, 43, 43,

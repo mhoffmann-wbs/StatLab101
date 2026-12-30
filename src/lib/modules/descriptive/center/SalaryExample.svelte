@@ -12,7 +12,7 @@
 	import { python } from './python';
 	import ExampleSwitch from './ExampleSwitch.svelte';
 
-	let { example = $bindable() }: { example: 'salary' | 'shoes' } = $props();
+	let { example = $bindable() }: { example: 'salary' | 'shoes' | 'houses' } = $props();
 
 	const DEFAULT = [
 		1800, 2000, 2300, 2300, 2300, 2500, 2600, 2800, 3000, 3100, 3200, 3400, 3600, 3900, 4700

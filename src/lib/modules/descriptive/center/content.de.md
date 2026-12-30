@@ -13,6 +13,8 @@ aber ein einziger Extremwert kann sie auseinanderziehen.
 
 Die Simulation hat ein zweites Beispiel, die **Schuhgrößen** (oben im Panel umschalten). Ein Geschäft muss entscheiden, welche Größe es am häufigsten einkauft, und jeder Punkt ist ein Kunde. Die Größen bilden zwei Gruppen, daher landet der Mittelwert auf einem Wert, der nicht einmal eine ganze Größe ist und den fast niemand trägt. Der Median liegt dazwischen, und nur der Modus zeigt auf die Größe, die am meisten gekauft wird.
 
+Die Simulation hat ein drittes Beispiel, die **Hauspreise**. Jeder Punkt ist ein Haus, das im letzten Jahr in einer Stadt verkauft wurde. Jeder Preis ist anders, also gibt es keinen Modus, es sei denn, du fasst die Preise in Klassen gleicher Breite zusammen (**Klassenbreite**). Die häufigste Klasse ist dann die modale Klasse, und sie kann wandern, wenn du die Klassenbreite änderst. Ein neues Luxusviertel zeigt, wie der Mittelwert springen kann, obwohl das typische Haus gleich teuer bleibt.
+
 <TryThis>
 
 - Klicke auf **Chef hinzufügen** und vergleiche Mittelwert und Median mit den Ausgangsdaten. Welcher Wert ist
@@ -27,6 +29,8 @@ Die Simulation hat ein zweites Beispiel, die **Schuhgrößen** (oben im Panel um
   Kategorien oder Schuhgrößen nützlicher als bei Gehältern in Euro?
 - _Schuhgrößen:_ Schau dir den Mittelwert an und wie viele Kunden die nächste ganze Größe tragen. Könnte das Geschäft den Mittelwert einkaufen? Welche Größe sollte es stattdessen einkaufen?
 - _Schuhgrößen:_ Ziehe Punkte aus der rechten Gruppe in die linke, bis sich der Modus ändert oder es einen Gleichstand gibt. Wie reagieren Mittelwert und Median, und wie der Modus?
+- _Hauspreise:_ Wähle verschiedene **Klassenbreiten** (25, 50 oder 100 Tsd. €). Bleibt die modale Klasse gleich? Was sagt das über den Modus bei stetigen Daten?
+- _Hauspreise:_ Klicke auf **Neues Luxusviertel hinzufügen** und vergleiche Mittelwert und Median mit den Ausgangsdaten. Welcher Wert ist gesprungen? Wie würde eine Schlagzeile über den Durchschnittspreis lauten, und wird sie dem typischen Haus gerecht?
 
 </TryThis>
 
