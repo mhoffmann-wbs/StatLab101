@@ -229,10 +229,10 @@ Every module ships with one example first. More examples are added later as a sw
 | Simpson's paradox       | scatter version: positive trend within each group, negative overall (regression lines per group vs pooled) | batch 1 |
 | Confidence intervals    | proportions (conversion rate): Wald vs Wilson coverage for small n / extreme p                             | batch 1 |
 | Correlation             | Anscombe's quartet (same r, very different data)                                                           | batch 1 |
-| Mean, median, mode      | shoe sizes (mode for discrete/categorical data), house prices                                              | batch 3 |
+| Mean, median, mode      | shoe sizes (mode for discrete/categorical data), house prices                                              | ✅ all  |
 | Bayes                   | spam filter (word in e-mail → spam?)                                                                       | batch 3 |
-| Poisson                 | website requests per second, goals per football match                                                      | batch 3 |
-| Normal distribution     | IQ-style scores (μ = 100, σ = 15), measurement error                                                       | batch 3 |
+| Poisson                 | website requests per second, goals per football match                                                      | ✅ all  |
+| Normal distribution     | IQ-style scores (μ = 100, σ = 15), measurement error                                                       | ✅ all  |
 | Binomial                | multiple-choice guessing (number of correct answers)                                                       | batch 4 |
 | A/B test simulator      | click-through rate of e-mail subject lines                                                                 | batch 4 |
 | Sample size             | continuous metric (revenue per user) via sampleSizeTwoMeans                                                | batch 2 |
