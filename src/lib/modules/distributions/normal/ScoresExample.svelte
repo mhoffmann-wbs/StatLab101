@@ -15,7 +15,7 @@
 	import { pythonScores } from './python';
 	import ExampleSwitch from './ExampleSwitch.svelte';
 
-	let { example = $bindable() }: { example: 'height' | 'scores' } = $props();
+	let { example = $bindable() }: { example: 'height' | 'scores' | 'measurement' } = $props();
 
 	const X_MIN = 20;
 	const X_MAX = 180;

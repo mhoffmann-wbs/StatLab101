@@ -15,6 +15,8 @@ Unten folgt die Körpergröße Erwachsener einer Normalverteilung. Verändere μ
 
 Die Simulation hat ein zweites Beispiel, **Testwerte** auf einer Skala im IQ-Stil (oben im Panel umschalten). Solche Skalen sind so gebaut, dass die Werte μ = 100 und σ = 15 haben. Zieh am Wert und beobachte drei Zahlen: den z-Wert (wie viele σ er vom Mittelwert entfernt liegt), das Perzentil (der Anteil der Menschen darunter) und wie selten er ist, als „1 von N“. Die kleine z-Achse über dem Diagramm zeigt dieselben Stellen in Standardabweichungen.
 
+Die Simulation hat ein drittes Beispiel, **Messfehler**: Du wiegst immer wieder ein 500-g-Referenzgewicht auf einer Küchenwaage. Jeder Messwert ist der wahre Wert plus eine _Verzerrung_ (ein systematischer Fehler der Waage) plus ein _zufälliger Fehler_. Der zufällige Fehler ist die Summe vieler kleiner Störungen, deshalb ist er ungefähr normalverteilt. Die Verzerrung verschiebt die ganze Glocke weg von 500 g, und σ bestimmt ihre Breite: Eine präzise, aber falsch justierte Waage ist nicht richtig. Wenn du Gruppen von n Messwerten mittelst, streuen die Mittelwerte weniger (σ/√n), bleiben aber um den verzerrten Wert zentriert. Mehr Messwerte zu mitteln behebt nie eine falsch justierte Waage.
+
 <TryThis>
 
 - Ändere nur μ. Die ganze Kurve verschiebt sich entlang der Achse, ihre Form bleibt gleich. Die Wahrscheinlichkeit für einen festen Bereich zwischen a und b ändert sich nur, weil der Bereich jetzt anders zum Gipfel liegt.
@@ -24,6 +26,8 @@ Die Simulation hat ein zweites Beispiel, **Testwerte** auf einer Skala im IQ-Sti
 - Wähle **über b** mit b = 190. Lies den z-Wert einer 190 cm großen Person ab und vergleiche ihn mit der Fläche unter der Standardnormalkurve. Setze dann σ auf 6 cm: z ändert sich, aber bleibt die Standardnormalkurve dieselbe?
 - _Testwerte:_ Zieh den Wert auf 130. Wie groß ist z, und welcher Anteil der Menschen liegt ungefähr darüber? Probiere dann 115 und 145 und vergleiche die „1 von N“-Werte: Wie schnell wird der Rand dünn?
 - _Testwerte:_ Setze σ = 10 und lass den Wert bei 130. z ändert sich, aber markiert die z-Achse noch dieselbe Form? Welcher Wert hat jetzt dasselbe Perzentil, das 130 vorher hatte?
+- _Messfehler:_ Setze die Verzerrung auf 0 und σ auf 4 g, mach mehrmals 100 Messungen und merke dir den Anteil innerhalb von ±5 g. Setze jetzt die Verzerrung auf +8 g und σ auf 1 g. Die Waage ist viel präziser, trotzdem sinkt der Anteil innerhalb von ±5 g. Warum? (Präzision ist nicht Richtigkeit.)
+- _Messfehler:_ Setze die Verzerrung auf +3 g und n = 20 und mach einige hundert Messungen. Die Std.-Abw. der Gruppenmittelwerte sollte nahe bei σ/√n liegen, aber wo liegen die Mittelwerte? Vergleiche den Mittelwert mit dem wahren Wert: Wie viele Messungen bräuchtest du, um die Verzerrung loszuwerden?
 
 </TryThis>
 

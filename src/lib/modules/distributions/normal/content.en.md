@@ -15,6 +15,8 @@ Below, adult body height follows a normal distribution. Move μ and σ, pick a r
 
 The simulation has a second example, **test scores** on an IQ-style scale (switch it at the top of the panel). Such scales are built so that scores have μ = 100 and σ = 15. Drag the score and watch three numbers: its z-score (how many σ it lies from the mean), its percentile (the share of people below it) and how rare it is, as "1 in N". The small z axis above the plot shows the same positions in standard deviations.
 
+The simulation has a third example, **measurement error**: you weigh a 500 g reference weight again and again on a kitchen scale. Each reading is the true value plus a _bias_ (a systematic error of the scale) plus a _random error_. The random error is the sum of many small disturbances, which is why it is roughly normal. The bias shifts the whole bell away from 500 g, and σ sets how wide it is: a precise but miscalibrated scale is not an accurate one. If you average batches of n readings, the averages scatter less (σ/√n), but they stay centred on the biased value. Averaging more readings never fixes a miscalibrated scale.
+
 <TryThis>
 
 - Change only μ. The whole curve slides along the axis while its shape stays the same. The probability of a fixed range between a and b changes only because the range now sits elsewhere relative to the peak.
@@ -24,6 +26,8 @@ The simulation has a second example, **test scores** on an IQ-style scale (switc
 - Choose **above b** with b = 190. Read the z-score of a 190 cm person and compare it with the area on the standard normal curve. Then change σ to 6 cm: z changes, but is the standard normal curve still the same?
 - _Test scores:_ drag the score to 130. What is z, and about what share of people score higher? Then try 115 and 145 and compare the "1 in N" values: how quickly does the tail thin out?
 - _Test scores:_ set σ = 10 and keep the score at 130. z changes, but does the z axis still mark the same shape? Which score now has the same percentile as 130 had before?
+- _Measurement error:_ set the bias to 0 and σ to 4 g, take 100 readings a few times, and note the share within ±5 g. Now set the bias to +8 g and σ to 1 g. The scale is far more precise, yet the share within ±5 g drops. Why? (Precision is not accuracy.)
+- _Measurement error:_ set the bias to +3 g and n = 20, then take several hundred readings. The SD of the batch averages should be close to σ/√n, but where are the averages centred? Compare the mean with the true value: how many readings would you need to remove the bias?
 
 </TryThis>
 

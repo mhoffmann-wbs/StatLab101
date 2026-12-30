@@ -110,3 +110,57 @@ top = ax.secondary_xaxis("top", functions=(lambda s: (s - mu) / sigma, lambda z:
 top.set_xlabel("z")
 plt.show()
 `;
+
+export interface MeasurementParams {
+	bias: number;
+	sigma: number;
+	n: number;
+	seed: number;
+}
+
+export const pythonMeasurement = ({
+	bias,
+	sigma,
+	n,
+	seed
+}: MeasurementParams) => `import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import norm
+
+true_value = 500   # the reference weight (g)
+bias = ${bias}         # systematic error of the scale (g)
+sigma = ${sigma}        # random error: standard deviation of one reading (g)
+n = ${n}            # readings averaged in one batch
+tol = 5            # tolerance: within +/- 5 g of the true value
+
+# reading = true value + bias + random error
+rng = np.random.default_rng(seed=${seed})
+readings = true_value + bias + rng.normal(0, sigma, 1000)
+
+print(f"mean of readings: {readings.mean():.2f} g  (true value {true_value} g)")
+print(f"estimated bias: {readings.mean() - true_value:+.2f} g  (true bias {bias:+} g)")
+print(f"SD of readings: {readings.std(ddof=1):.2f} g  (sigma = {sigma} g)")
+
+# Averaging n readings: the spread shrinks, the bias stays
+m = 1000 // n * n   # drop leftover readings that do not fill a batch
+batches = readings[:m].reshape(-1, n).mean(axis=1)
+print(f"SD of batch means: {batches.std(ddof=1):.2f} g  (sigma/sqrt(n) = {sigma / np.sqrt(n):.2f} g)")
+print(f"mean of batch means: {batches.mean():.2f} g  (still {true_value + bias} g, not {true_value})")
+
+# Share of readings within the tolerance
+model = norm(true_value + bias, sigma)
+theory = model.cdf(true_value + tol) - model.cdf(true_value - tol)
+share = np.mean(np.abs(readings - true_value) <= tol)
+print(f"within +/-{tol} g: simulated {share:.3f}, theory {theory:.3f}")
+
+# Plot: histogram of the readings, the normal curve and the two reference lines
+xs = np.linspace(470, 530, 500)
+plt.hist(readings, bins=np.arange(470, 530, 1), density=True, alpha=0.4, label="readings")
+plt.plot(xs, model.pdf(xs), label="N(true value + bias, sigma)")
+plt.axvline(true_value, color="C0", label="true value")
+plt.axvline(readings.mean(), color="C1", linestyle="--", label="mean of readings")
+plt.xlabel("reading (g)")
+plt.ylabel("density")
+plt.legend()
+plt.show()
+`;
